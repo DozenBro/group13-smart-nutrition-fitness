@@ -292,8 +292,8 @@ These are documented in `SPRINT_1.md`; not repeated here. They do not participat
 
 ## Open decisions referenced by this contract
 
-- **D-03:** Bearer-token transport, 7-day lifetime, sha256 token hash, lowercase+strip email, and min-8-character password are implemented per this contract. CSRF protection is not applicable to a Bearer-header design. Initial Admin provisioning is via `manage.py create-admin`. D-03 remains open for the group's formal confirmation.
-- **D-02:** Profile field limits (age 19–78, the five activity codes) follow the S1-07 TDEE proposal. The `GET /api/health/estimate` endpoint uses the S1-07 proposed formula; if D-02 changes the equation or activity factors, that endpoint inherits the change. D-02 remains open for team confirmation.
+- **D-03 (set 3 December).** Use normalized email, bcrypt and opaque seven-day Bearer sessions with a stored token digest. Provision the local Admin through `manage.py create-admin`. Verify permissions and revocation in each module.
+- **D-02 (set 3 December).** Use the stored profile, latest measurement, ages 19–78, and the five activity codes in the [health handover](../handover/S1-07_HEALTH_HANDOVER.md).
 
 ## Related files
 

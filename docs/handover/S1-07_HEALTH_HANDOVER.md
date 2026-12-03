@@ -1,30 +1,31 @@
 # S1-07 Health Calculation Handover
 
-**21 November 2026 · Proposal for D-02 · Awaiting team review**
+**D-02 implementation baseline · 3 December 2026.** The course build uses the inputs, factors and rounding below. Thắng owns independent arithmetic review. Tuấn Anh checks integration.
 
 Tracking: [task issue #1](https://github.com/DozenBro/group13-smart-nutrition-fitness/issues/1) · [review PR #2](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/2).
 
-Prepared with AI assistance at the user's request for Tá Anh's health-module handover. Tuấn Anh reviews the integration contract; Thắng reviews the arithmetic and tests. This records a proposed implementation, not either member's approval or a completed user story.
+Prepared with AI assistance at the user's request for Tá Anh's health-module handover. Tuấn Anh reviews the integration contract; Thắng reviews the arithmetic and tests. The worked examples document expected results. Each reviewer records their own observations.
 
 ## Start Here
 
 1. Tuấn Anh: read the input contract and integration steps below before designing profile fields.
 2. Thắng: reproduce the two worked examples independently, then run the unit tests.
-3. The group: resolve the D-02 checklist before adding the calculation to the API and UI.
+3. Compare actual behavior with D-02 and report discrepancies.
 
-The existing demo already calculates BMI, saves measurements, and lists shared history. This handover adds a standalone TDEE function. Account/profile APIs, authentication, ownership, database changes, and UI integration remain separate Sprint 1 tasks.
+The backend uses this helper for the current estimate. See the [Sprint 1 verification record](../testing/SPRINT_1_TEST_PLAN.md#verification-record) for observed results.
 
-## Proposed Inputs
+<a id="proposed-inputs"></a>
+## Calculation inputs
 
 All five arguments are required for this calculation. The function has no implicit defaults.
 
-- `weight_kg`: Python `Decimal`, kilograms, greater than 0 and no more than 500; at most two significant fractional places. Reuses the demo's software limits, which still need team confirmation.
+- `weight_kg`: Python `Decimal`, kilograms, greater than 0 and no more than 500; at most two significant fractional places. Reuses the demo's software limits, adopted under D-02.
 - `height_cm`: Python `Decimal`, centimetres, 50 through 250 inclusive; at most two significant fractional places. Reuses the demo's software limits.
-- `age_years`: Python `int`, whole years, 19 through 78 inclusive. This proposed sample scope follows the age range in the original study; it is not a claim of individual suitability within that range. The team must decide how profile age is stored and kept current.
+- `age_years`: Python `int`, whole years, 19 through 78 inclusive. This project scope follows the age range in the original study; it is not a claim of individual suitability within that range. The Member edits the stored age when it changes.
 - `sex_for_equation`: exactly `male` or `female`, selecting the corresponding published equation coefficient. Do not infer this value from a name or silently map another/missing value to either equation. The profile/UI must explain what the input selects; if unavailable, show no estimate.
-- `activity_level`: exactly one of the proposed codes below. The backend owns the mapping; the browser should send the selected code rather than an arbitrary multiplier.
+- `activity_level`: exactly one of the five codes below. The backend owns the mapping; the browser should send the selected code rather than an arbitrary multiplier.
 
-Proposed activity mapping, following the labels in source 2:
+Activity mapping, following the labels in source 2:
 
 - `sedentary`: 1.2.
 - `lightly_active`: 1.375.
@@ -32,7 +33,7 @@ Proposed activity mapping, following the labels in source 2:
 - `active`: 1.725.
 - `very_active`: 1.9.
 
-These are proposed software choices for review. The original Mifflin paper supplies the resting-energy equation, not this activity-code mapping. Source 2 is a reference for the multiplier set; its clinical context does not establish validation for this project's users.
+These are the selected software factors. The original Mifflin paper supplies the resting-energy equation, not this activity-code mapping. Source 2 is a reference for the multiplier set; its clinical context does not establish validation for this project's users.
 
 ## Formulas and Rounding
 
@@ -135,8 +136,7 @@ Run the complete suite against the isolated project test database:
 
 - [ ] Tuấn Anh confirms parameter names, field storage, and error handling for integration.
 - [ ] Thắng checks H-01/H-02 independently and reviews rounding, boundaries, and rejected inputs.
-- [ ] The group accepts or revises the equation, activity mapping, age scope, and measurement limits in D-02/S1-R01.
-- [ ] The group resolves age updates and historical-profile policy before integrating history.
+- [x] D-02 records the formula, factors, age range and input limits. The current estimate uses the latest profile.
 - [ ] Actual human review and acceptance results are recorded in the issue/PR and Sprint 1 log.
 
 ## Sources
@@ -144,4 +144,4 @@ Run the complete suite against the isolated project test database:
 1. Mifflin et al. (1990), *A new predictive equation for resting energy expenditure in healthy individuals*, simplified equations and study age range. [PubMed, PMID 2305711](https://pubmed.ncbi.nlm.nih.gov/2305711/). DOI: `10.1093/ajcn/51.2.241`.
 2. Texas Health and Human Services, *Common Comparative Standards for RDs in LTC Settings*, revised October 2022, page 2, "Estimating Energy Needs", item 2: resting equations and five activity multipliers. [Official PDF](https://www.hhs.texas.gov/sites/default/files/documents/common-comparative-standards-for-rds-ltc-settings.pdf).
 
-Sources checked 21 November 2026. The project-specific choices remain proposals until the named team members review them.
+Sources checked 21 November 2026. D-02 records the project choices. Human implementation review is tracked separately.

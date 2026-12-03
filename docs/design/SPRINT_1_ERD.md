@@ -94,13 +94,13 @@ The unique email constraint supplies its lookup index. Do not expose password ha
 
 Absent/incomplete profiles are permitted so an account can exist before calculation inputs are supplied. The API reports missing inputs and leaves TDEE unavailable until all required values exist. Weight/height remain in measurement history and are not duplicated in the profile.
 
-The current helper proposal maps `sedentary` to 1.2, `lightly_active` to 1.375, `moderately_active` to 1.55, `active` to 1.725, and `very_active` to 1.9. Review these under D-02. The backend owns the mapping; the client submits a code rather than an arbitrary multiplier. A separate lookup table is not needed for this proposed fixed code list.
+The current helper proposal maps `sedentary` to 1.2, `lightly_active` to 1.375, `moderately_active` to 1.55, `active` to 1.725, and `very_active` to 1.9. D-02 adopts these values. The backend owns the mapping; the client submits a code rather than an arbitrary multiplier. A separate lookup table is not needed for this proposed fixed code list.
 
 ## sessions
 
 - `id INTEGER`: PK, NN, auto-generated, an internal row ID rather than an authentication secret.
 - `user_id INTEGER`: FK, NN, references `users.id`.
-- `token_hash TEXT`: NN, UK, a digest of an opaque random session token. The raw token is not stored in this table. Token generation, digest format, cookie/CSRF handling, and expiry duration require D-03 review.
+- `token_hash TEXT`: NN, UK, a digest of an opaque random session token. The raw token is not stored in this table. Token generation, digest format, cookie/CSRF handling, and expiry duration are specified under D-03.
 - `created_at TIMESTAMPTZ`: NN, default `now()`.
 - `expires_at TIMESTAMPTZ`: NN, CHECK greater than `created_at`.
 - `revoked_at TIMESTAMPTZ`: nullable, CHECK null or greater than/equal to `created_at`.
@@ -123,8 +123,8 @@ BMI is calculated from each measurement. TDEE requires the selected measurement 
 
 ## Decisions Required Before Implementation
 
-- **D-02:** accept/revise profile fields, age scope/update rule, equation values, activity mapping, measurement limits, and historical-profile/TDEE policy. The existing source/examples are linked in the health handover.
-- **D-03:** accept/revise normalized email rules, password hashing library, opaque session/digest design, duration, cookie/CSRF settings, and initial Admin provisioning.
+- **D-02.** Compare the schema with the adopted age, input and activity rules in the [decision register](../PROJECT_SPEC.md#open-decisions).
+- **D-03.** Check the session schema and account provisioning against the recorded seven-day Bearer design.
 - **D-05:** confirm display timezone and permitted editing/deletion of saved data.
 - **S1-03 conversion:** agree how to assign existing fictional measurements to a demo account or otherwise handle them while preserving required data. Do not make a destructive migration by assumption.
 
@@ -132,7 +132,7 @@ These pending decisions do not prevent review of the proposed relationships. The
 
 ## Implementation and Review Handoff
 
-1. Review the four tables, fields, and cardinalities with the group; record D-02/D-03/D-05 outcomes.
+1. Review the four tables, fields, and cardinalities with the group; check alignment with D-02/D-03/D-05.
 2. Extend SQLAlchemy models and add a new Alembic migration. Keep the existing applied migration intact.
 3. Implement and test the ownerless-record conversion before enforcing measurement ownership.
 4. Verify clean database creation and upgrade against isolated test data, preserving IDs, values, and ownership.
