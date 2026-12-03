@@ -14,8 +14,7 @@ The integrated flow uses Sprint 1 accounts and ownership. Exercise data, prototy
 
 | Item | Value |
 | --- | --- |
-| Start / review date | To be filled |
-| Coordinator | To be filled |
+| Workout module owner | Đạt |
 | Demo commit / review result | Unavailable |
 | Inputs from Sprint 1 | Authentication, ownership, migrations, and CI |
 
@@ -30,7 +29,7 @@ The story and task status entries below preserve the original sprint plan. For t
 - **AC1** Admins create, read, update, and delete/archive exercises and categories according to the agreed policy.
 - **AC2** Names, categories, equipment, difficulty, instructions, activity units, and sources are validated against the data template.
 - **AC3** Members calling administration APIs are rejected. Exercise edits retain the content of existing plans and logs.
-- **AC4** A reviewed seed dataset is imported. The provisional target is 40 exercises, pending S2-D04.
+- **AC4** A reviewed seed dataset is imported. The internal delivery target is at least 40 reviewed exercises (S2-D04).
 
 ### US-W01 Obtain and View a Goal-Based Plan
 
@@ -64,16 +63,16 @@ The story and task status entries below preserve the original sprint plan. For t
 
 ## Rules and Decisions
 
-| ID | Proposal | Status / owner |
+| ID | Release rule | Verification owner |
 | --- | --- | --- |
-| S2-D01 | Use reviewed templates for three goals. Define schedules, selection, units, rest between sessions, and plan regeneration/replacement | Awaiting Đạt + Tá Anh |
-| S2-D02 | Define catalog fields, deletion/archiving, and history preservation after catalog edits | Awaiting Đạt + Tuấn Anh |
-| S2-D03 | Confirm timezone with D-05, allowed completion dates, and undo/backdating. Proposed basis is server dates, counted once per day | Awaiting Đạt + Tá Anh |
-| S2-D04 | Confirm the damaged CSV symbol before 40. Use 40 exercises as the provisional seed target | Awaiting Tá Anh |
+| S2-D01 | Keep the three templates in `backend/workout.py`. Weight loss and muscle gain use four sessions, maintenance uses three. Fill from approved active exercises. Regeneration archives the previous plan and preserves its sessions and logs. The Member generates the next plan explicitly. | Baseline set 3 December. Đạt verifies all three goals. |
+| S2-D02 | Keep category, name, equipment, difficulty, instructions, prescription unit, goals, source and review status. Archive catalog entries and preserve saved session items and logs. | Baseline set 3 December. Đạt and Tuấn Anh verify historical reads after a catalog change. |
+| S2-D03 | Use the server completion date in UTC+7. A repeated completion counts once. Retain yesterday’s streak until today ends. A missed full day breaks the sequence. No backdating or undo. | Adopted under D-05. Đạt verifies midnight, repeats and missed dates. |
+| S2-D04 | Use at least 40 individually reviewed exercises as the team delivery target. The 150 imported records are the review pool. | Internal target set 3 December. Đạt records the reviewed subset and sources. |
 
-**Proposed streak calculation** — Obtain distinct dates with valid activity. If today is active, count the sequence ending today. Otherwise, if yesterday is active, retain the sequence ending yesterday. Other cases return 0. A new activity after a missed date starts a streak of 1.
+**Streak calculation** — Obtain distinct dates with valid activity. If today is active, count the sequence ending today. Otherwise, if yesterday is active, retain the sequence ending yesterday. Other cases return 0. A new activity after a missed date starts a streak of 1.
 
-Confirm S2-D03 before using this calculation as a test oracle. Tests use a fixed clock. Sprint 3 references this rule when adding meals.
+Use S2-D03 as the expected behavior. Tests use a fixed clock. Sprint 3 references this rule when adding meals.
 
 ## Design and Planned Contracts
 
@@ -139,7 +138,7 @@ The stored prescription survives catalog edits, while the explanation for an old
 
 [API test cases](../../tests/test_workout_api.py) cover catalog changes, plan generation, persisted items, repeated completion and owner-scoped reads with fixture identities. [Workout logic cases](../../tests/test_workout_logic.py) cover templates and streak dates. Live acceptance with real sessions remains pending.
 
-**Live handoff (pending).** For S2-07, Hưng and Tá Anh run the merged UI against a disposable PostgreSQL database after shared authentication is integrated. Tuấn Anh reviews. Sign in with two fictional Members, save a plan, reload it, complete one session twice, and confirm one log and one active day. Check that the other Member cannot read or complete that session. Record the commit, workout-session IDs, expected and observed responses, and UI result against US-W01 AC4, US-W04 AC1–AC3 and US-S01 AC1/AC5. Record S2-D03 before judging midnight or backdated activity.
+**Live handoff (pending).** For S2-07, Hưng and Tá Anh run the merged UI against a disposable PostgreSQL database after shared authentication is integrated. Tuấn Anh reviews. Sign in with two fictional Members, save a plan, reload it, complete one session twice, and confirm one log and one active day. Check that the other Member cannot read or complete that session. Record the commit, workout-session IDs, expected and observed responses, and UI result against US-W01 AC4, US-W04 AC1–AC3 and US-S01 AC1/AC5. Use S2-D03 for midnight and backdating checks.
 
 | Story | Required checks | Acceptance evidence recorded in the original plan |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 **Draft 0.6 · 21 November 2026 · Partially implemented**
 
-**3 December evidence update.** The planning snapshot below predates the merged Member/Admin interface. An automated browser run exercised it on 22 November. The project lead's 26 November update recorded implementation and the sprint review as Done, with S1-10 testing in progress. The independent checks and the second-machine run are still open. [Member/Admin walkthrough and results](../testing/SPRINT_1_TEST_PLAN.md#verification-record) · [Human review record](#human-review-record)
+**3 December evidence update.** Thắng’s computer passed installation, startup and the Sprint 1 Member/Admin flows, as reported by the project lead on 3 December. The run date, build and individual step logs were not supplied. D-02 and D-03 are set. Independent code review remains separate. [Test record](../testing/SPRINT_1_TEST_PLAN.md#verification-record)
 
 Read the [main specification](../PROJECT_SPEC.md) before taking a task. The original measurement baseline is `7e0f064`; source snapshot `a5de397` also includes the standalone S1-07 helper. Names follow the main specification roster. Start/review dates and task acknowledgements remain pending. Scope follows WBS 1.1–1.9 in the group plan.
 
@@ -12,13 +12,15 @@ Read the [main specification](../PROJECT_SPEC.md) before taking a task. The orig
 
 **Acceptance flow** — A Member registers, logs in, updates their profile, saves their own measurements, and views BMI/TDEE, history, and charts. An Admin lists, locks, and unlocks accounts.
 
-**Available** — Measurement/BMI demo, PostgreSQL, Alembic migrations, account registration/login/logout/session handling, profile read/write, ownership-scoped measurements, a TDEE estimate endpoint returning BMI and estimated kcal/day from the latest measurement and current profile, admin account list/lock/unlock with session revocation, and a working `seed-demo` / `create-admin` provisioning path. The latest verified suite has 143 cases covering measurements (ownership-scoped), health/TDEE, foods, auth, profiles, cross-account permissions, the estimate endpoint, and admin lock/unlock. **Open at `5afbbf9`** — Independently review the account and indicator rules (D-02/D-03), record the group decision, repeat the browser walkthrough on a second machine and resolve the staging scope (S1-10). [Human review record](#human-review-record)
+**Available** — Measurement/BMI demo, PostgreSQL, Alembic migrations, account registration/login/logout/session handling, profile read/write, ownership-scoped measurements, a TDEE estimate endpoint returning BMI and estimated kcal/day from the latest measurement and current profile, admin account list/lock/unlock with session revocation, and a working `seed-demo` / `create-admin` provisioning path. The latest verified suite has 143 cases covering measurements (ownership-scoped), health/TDEE, foods, auth, profiles, cross-account permissions, the estimate endpoint, and admin lock/unlock. **Open at `5afbbf9`** — Independently review the account and indicator rules (D-02/D-03), record reviewer findings and record any local regression (S1-10). [Human review record](#human-review-record)
 
-**S1-07 handover** — [PR #2](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/2) was merged into `main`. The [worked handover](../handover/S1-07_HEALTH_HANDOVER.md) is now available there. Merging code does not record a D-02 decision or acceptance of the complete US-H04 story; those still need explicit team evidence.
+**S1-07 handover** — [PR #2](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/2) was merged into `main`. The [worked handover](../handover/S1-07_HEALTH_HANDOVER.md) is now available there. D-02 was settled on 3 December. Peer review of the calculation and integration has its own evidence record.
 
-**Implementation order** — Finalize D-03, design authentication and its migrations, implement register/login/logout, protect measurement ownership, add profiles/TDEE, add charts and administration, then perform integration testing and review. Interface design and formula research can proceed in parallel.
+**Original implementation order** — Apply D-03, design authentication and its migrations, implement register/login/logout, protect measurement ownership, add profiles/TDEE, add charts and administration, then perform integration testing and review. Interface design and formula research can proceed in parallel.
 
 ## First Action for Each Member
+
+These were the initial assignments. For current work use the [decision register and handoffs](../PROJECT_SPEC.md#what-each-member-can-take-next).
 
 **Tá Anh:** start S1-01 by reviewing the proposed health fields/rules with Tuấn Anh and Bảo. Record accepted and unresolved choices in D-02/S1-R01. Request Thắng's independent checks of S1-07. Your first handover is a field/rule list and expected examples, followed by the reviewed calculation contract.
 
@@ -96,9 +98,9 @@ Read the [main specification](../PROJECT_SPEC.md) before taking a task. The orig
 
 ### US-H04 View TDEE
 
-**As a Member, I want to view estimated daily energy expenditure from my profile and measurements so that later planning features can use it.** Owner Tá Anh, collaborating with Tuấn Anh/Bảo, reviewer Thắng. Status Awaiting D-02. WBS 1.7.
+**As a Member, I want to view estimated daily energy expenditure from my profile and measurements so that later planning features can use it.** Owner Tá Anh, collaborating with Tuấn Anh/Bảo, reviewer Thắng. Rule set under D-02. WBS 1.7.
 
-The [S1-07 handover](../handover/S1-07_HEALTH_HANDOVER.md) proposes the equation, inputs, activity mapping, examples, and Python contract. This implements a calculation helper; it does not yet provide the Member-facing story or record human approval of D-02.
+The [S1-07 handover](../handover/S1-07_HEALTH_HANDOVER.md) records the adopted D-02 rule. An independent check of the implementation remains assigned to Thắng.
 
 - **AC1** The team documents the equation, source, inputs, activity factors, applicable population, and rounding.
 - **AC2** Unit tests verify at least two independently calculated examples before integration.
@@ -130,9 +132,9 @@ The [S1-07 handover](../handover/S1-07_HEALTH_HANDOVER.md) proposes the equation
 
 | ID | Rule | Status |
 | --- | --- | --- |
-| S1-R01 | Weight is greater than 0 and at most 500 kg. Height is 50–250 cm. Both allow at most 2 decimal places. | Used in the demo, limits await team confirmation |
+| S1-R01 | Weight above 0 through 500 kg and height 50–250 cm inclusive, both to two decimal places. | Adopted under D-02. |
 | S1-R02 | BMI = kg / (cm / 100)². The backend rounds the displayed result to 2 decimal places using ROUND_HALF_UP. | Implemented with an example test |
-| S1-R03 | Recording time is server-generated and timezone-aware. The current interface uses the viewer's local timezone. | Available in the demo, final display awaits D-05 |
+| S1-R03 | Server-generated timestamps. Display activity dates and count streaks in UTC+7. | Adopted under D-05. Check display behavior outside that timezone. |
 | S1-R04 | Members read/write their own data using backend-authenticated identity. | Target requirement, implementation pending |
 | S1-R05 | Admins manage account status. Locked users are denied access even through old sessions. | Target requirement, implementation pending |
 | S1-R06 | Invalid data returns HTTP 422 with error information. Unauthenticated requests return 401 and unauthorized requests return 403. | 422 available, 401/403 pending |
@@ -164,7 +166,7 @@ The request/response example uses fictional data. The system generates the actua
 }
 ```
 
-**Authentication changes** — Preserve valid save/read behavior and add session checks and ownership filtering to both endpoints. Tuấn Anh and Bảo document contracts for register/login/logout/current-user/profile/admin after D-03 is finalized, then use those contracts for implementation and tests.
+**Authentication changes** — Preserve valid save/read behavior and add session checks and ownership filtering to both endpoints. Tuấn Anh and Bảo document contracts for register/login/logout/current-user/profile/admin using D-03, then use those contracts for implementation and tests.
 
 ### Data Model
 
@@ -186,9 +188,9 @@ Existing fictional records have no owner. Before the authentication migration, t
 **Design proposal available:** [Detailed ERD, Figma link, constraints, and migration handoff](../design/SPRINT_1_ERD.md). This proposal awaits team review and does not complete the implementation checklist below.
 
 - [ ] Produce `docs/design/SPRINT_1_ERD.md` with a readable ERD, primary/foreign keys, nullability, uniqueness, and relationship cardinalities.
-- [ ] Detail `users`: identifier, normalized unique email, password hash, Member/Admin role, and locked status. Confirm email normalization and Admin creation in D-03 before freezing constraints.
+- [ ] Detail `users`: identifier, normalized unique email, password hash, Member/Admin role, and locked status. Check email normalization and Admin provisioning against D-03.
 - [ ] Detail `profiles`: a user relationship allowing at most one profile per account, calculation inputs following D-02, and the agreed incomplete-profile behavior. Do not guess age storage, supported values, or historical calculation policy.
-- [ ] Detail `sessions` under the proposed server-session design: user association, identifier/storage policy, expiry, and revocation. Resolve D-03 before committing to the authentication design.
+- [ ] Detail `sessions` under the adopted server-session design: user association, identifier/storage policy, expiry, and revocation. Use D-03 for session expiry and revocation.
 - [ ] Extend `measurements` with a user foreign key. Show one user to many measurements and sessions; enforce ownership in backend queries as well as relationships in the database.
 - [ ] Extend `backend/models.py` and add the next Alembic migration under `migrations/versions/`. Keep the existing applied migration; document and implement an agreed conversion for ownerless fictional measurements before enforcing required ownership.
 - [ ] Provide a documented, safe way to prepare fictional demo users/data, including a separate controlled Admin setup. Repeating data setup must not create duplicate accounts. Keep credentials out of the repository and record counts before/after upgrade.
@@ -204,16 +206,16 @@ Use **Not started → In progress → In review → Done**. Use **Blocked** with
 
 | Task | Deliverable | Assigned owner / reviewer | Dependencies | Due | Status | Issue or PR |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1-01 | Finalize criteria, limits, and D-01/D-02/D-07 | Tá Anh / Thắng | Team meeting | To be filled | Not started | Not created |
+| S1-01 | Finalize criteria, limits, and D-01/D-02/D-07 | Tá Anh / Thắng | Team meeting | To be filled | Rules recorded on 3 December | [Decision register](../PROJECT_SPEC.md#open-decisions) |
 | S1-02 | Figma auth/profile/dashboard/admin and error states | Bảo / Tá Anh | Relevant parts of S1-01 | To be filled | Not started | Not created |
 | S1-03 | User/profile/session/measurement ERD and migration | Tuấn Anh / Đạt | D-03, profile design | To be filled | In review | [PR #7](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/7) |
 | S1-04 | Registration/login/logout/current-user/profile contracts and backend | Tuấn Anh / Đạt | D-03, S1-03; D-02 for profile fields | To be filled | In review | [PR #10](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/10) |
 | S1-05 | Authentication and profile interface | Bảo + Tá Anh / Thắng | S1-04 contract, S1-02 | To be filled | Not started | Not created |
 | S1-06 | Ownership filtering for measurements and cross-account tests | Tuấn Anh + Đạt / Tá Anh | S1-03, S1-04 | To be filled | In review | [PR #11](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/11) |
-| S1-07 | Sourced TDEE equation, independent examples, and unit tests | Tá Anh / Thắng | D-02 | To be filled | In review; D-02 and human verification pending | [Issue #1](https://github.com/DozenBro/group13-smart-nutrition-fitness/issues/1), [PR #2](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/2) |
+| S1-07 | Sourced TDEE equation, independent examples, and unit tests | Tá Anh / Thắng | D-02 | To be filled | In review; independent verification outstanding | [Issue #1](https://github.com/DozenBro/group13-smart-nutrition-fitness/issues/1), [PR #2](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/2) |
 | S1-08 | BMI/TDEE dashboard and history chart | Bảo / Hưng | S1-06, S1-07 | To be filled | Not started | Not created |
 | S1-09 | Admin lock/unlock and locked-user session tests | Tuấn Anh + Bảo / Đạt | S1-04 | To be filled | In review (backend) | [PR #12](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/12) |
-| S1-10 | Second-machine setup, browser testing, and staging | Hưng / Bảo | D-06, integrated flow | To be filled | In progress (testing) | [Second-machine checks and result sheet](../testing/SPRINT_1_TEST_PLAN.md#remaining-acceptance-checks) |
+| S1-10 | Local installation and Sprint 1 Member/Admin smoke test | Hưng / Bảo | D-06, integrated flow | — | Passed on Thắng’s machine per project lead | [Test record](../testing/SPRINT_1_TEST_PLAN.md#verification-record) |
 | S1-11 | Sprint 1 review, feedback, and improvements | Tá Anh + Hưng / whole team | Acceptance results | To be filled | Done per project lead, 26 November | [Human review record](#human-review-record) |
 
 Owners can split large tasks into smaller issues linked to the original task/story. Record contributions so the team can identify who analyzed, implemented, tested, and reviewed each part.
@@ -289,7 +291,7 @@ If a named reviewer also authors part of a task, another teammate must review th
 **Owner:** Tá Anh. **Reviewer:** Thắng. **Integration reviewer:** Tuấn Anh. **Inputs:** D-02 and the merged helper/handover from PR #2.
 
 - [ ] Review the existing [formula/input contract](../handover/S1-07_HEALTH_HANDOVER.md) rather than rewriting it. Thắng independently checks examples H-01/H-02 and rounding; record actual review conclusions.
-- [ ] Resolve the proposed equation, activity mapping, age scope, profile age/history policy, and input limits with the group. Update D-02 and any affected tests if a rule changes.
+- [x] D-02 records the equation, input range, factors and rounding.
 - [ ] Run `tests/test_health.py` and hand the accepted function signature and expected examples to Tuấn Anh/Bảo. Track API/UI integration separately under S1-04/S1-08.
 
 **Handover:** reviewed rule source/examples, health helper/tests, and explicit D-02 outcome. **Verified when:** Thắng's independent result agrees and the group decision is recorded. A merged helper alone does not finish this review or US-H04.
@@ -314,16 +316,17 @@ If a named reviewer also authors part of a task, another teammate must review th
 
 **Handover:** admin API/UI, tests, and review evidence. **Verified when:** all US-AD01 criteria pass, including the old-session case.
 
-### S1-10 Setup, CI, Browser Acceptance, and Staging
+<a id="s1-10-setup-ci-browser-acceptance-and-staging"></a>
+### S1-10 Setup, CI and local browser acceptance
 
-**Owner:** Hưng. **Reviewer:** Bảo. **Backend/setup support:** Tuấn Anh. **Inputs:** current README/launcher/CI and the integrated flow; D-06 for staging.
+**Owner:** Hưng. **Reviewer:** Bảo. **Backend/setup support:** Tuấn Anh. **Inputs:** current README/launcher/CI and the integrated flow; D-06 for the local demo.
 
 - [ ] Follow installation/startup on another machine and record versions, commands, results, and needed README fixes. Keep local demo/test data separate.
 - [ ] Repeat the [Member/Admin walkthrough](../testing/SPRINT_1_TEST_PLAN.md) on a teammate’s machine. Record the commit, expected and observed values, and any failed step.
 - [ ] Verify the relevant GitHub Actions run for the demo commit and persistence after restart. Record exact CI/test links instead of a generic green-status claim.
-- [ ] Resolve D-06 and verify staging setup/URL/persistence if available. If access is blocked, record the blocker and seek an explicit acceptance/scope decision; a local run does not automatically satisfy staging.
+- [x] D-06 selects a local-only demo. Hưng maintains the local startup instructions.
 
-**Handover:** reproducible README, test plan/results, CI/browser evidence, and staging result or precise blocker. **Verified when:** Bảo reproduces setup and the acceptance checks, and the remaining environment limits are explicit.
+**Handover:** reproducible README, test plan/results, CI/browser evidence, and local demo results. **Verified when:** Bảo reproduces setup and the acceptance checks, and the remaining environment limits are explicit.
 
 ### S1-11 Sprint Review and Handover
 
@@ -344,7 +347,7 @@ If a named reviewer also authors part of a task, another teammate must review th
 | Measurement persistence | `test_save_then_read` | Restart app/database, compare records, and name the tester |
 | US-H02 | `test_invalid_input_does_not_save` (9 cases) + `test_save_then_read`, `test_newest_first_and_limit` in `test_measurements.py`, all under authenticated sessions | Ownership filtering covered by `test_measurements_scoped_to_owner`, `test_cannot_supply_other_user_id` in `tests/test_permissions.py` |
 | US-H03 AC1 | [`test_bmi_known_example` and `test_save_then_read`](../../tests/test_measurements.py) check 70 kg at 175 cm gives BMI 22.86 | Bảo repeats Member step 4 on a second machine and records the displayed BMI |
-| US-H04 (backend) | `tests/test_permissions.py`: `test_estimate_returns_nulls_when_no_measurement`, `test_estimate_returns_missing_fields_when_profile_incomplete`, `test_estimate_returns_tdee_when_profile_complete` (matches S1-07 H-01 → 2594.31), `test_estimate_uses_latest_measurement`, `test_estimate_scoped_to_own_data` | Human review of D-02 remains pending; the endpoint uses the S1-07 proposed formula |
+| US-H04 (backend) | `tests/test_permissions.py`: `test_estimate_returns_nulls_when_no_measurement`, `test_estimate_returns_missing_fields_when_profile_incomplete`, `test_estimate_returns_tdee_when_profile_complete` (matches S1-07 H-01 → 2594.31), `test_estimate_uses_latest_measurement`, `test_estimate_scoped_to_own_data` | Human review of D-02 remains pending; the endpoint uses the D-02 formula |
 | US-H05 | `test_newest_first_and_limit` | Ownership filtering, charts, and error/empty/loading states |
 | US-A01 AC1–AC2, US-A02 AC2 | [`test_register_creates_member`, `test_register_rejects_duplicate_email`, `test_login_wrong_password_returns_401`](../../tests/test_auth.py) | Record the Member sign-in result and the independent D-03 review |
 | US-H01, US-H04 | `tests/test_health.py`: independent TDEE fixtures, five factors, rounding, invalid inputs, and proposed age bounds | Human review of D-02/examples, profile/API integration, and cross-account access |
@@ -379,10 +382,10 @@ A 3 December check found zero formal GitHub reviews on PRs #2, #6, #9, #12, #14 
 | --- | --- | --- | --- | --- |
 | 21 November sprint review | Awaiting participant record | Awaiting demo commit | Awaiting review notes | Tá Anh and Hưng to link feedback and the agreed Sprint 2 action |
 
-| Open decision | Owner / independent reviewer | Evidence for the group decision |
+| Decision to verify | Owner / independent reviewer | Evidence for the group decision |
 | --- | --- | --- |
-| D-02 · US-H01 AC1, US-H04 AC1–AC2 | Tá Anh / Thắng | Thắng calculates H-01 and H-02 from the source equation, states the factors and rounding, then compares both with the helper. Record both results, any discrepancy, and the team's accepted inputs or requested changes. [Worked examples](../handover/S1-07_HEALTH_HANDOVER.md) |
-| D-03 · US-A01 AC2–AC3, US-A02 AC1/AC3, US-AD01 AC3 | Tuấn Anh / Đạt | Đạt compares the proposed email, password, session and Admin provisioning rules with the implementation and existing auth/Admin tests. Identify which rules the tests cover and which remain open. Record the team's decision and any follow-up in the [decision register](../PROJECT_SPEC.md#open-decisions). |
+| D-02 · US-H01 AC1, US-H04 AC1–AC2 | Tá Anh / Thắng | Thắng calculates H-01 and H-02 from the source equation, states the factors and rounding, then compares both with the helper. Record both results, any discrepancy, and whether the implementation matches D-02. [Worked examples](../handover/S1-07_HEALTH_HANDOVER.md) |
+| D-03 · US-A01 AC2–AC3, US-A02 AC1/AC3, US-AD01 AC3 | Tuấn Anh / Đạt | Đạt compares the proposed email, password, session and Admin provisioning rules with the implementation and existing auth/Admin tests. Identify which rules the tests cover and which remain open. Record the reviewer conclusion and any follow-up in the [decision register](../PROJECT_SPEC.md#open-decisions). |
 
 ## Work Log and Evidence
 
@@ -454,7 +457,7 @@ Blockers and next steps: [if any]
 
 - Date: 21 November 2026, Asia/Bangkok. Requested by the user to prepare an ERD for later team review.
 - AI assistance: prepared the editable Figma ERD, matching Mermaid source, and data dictionary for proposed users, profiles, sessions, and measurement ownership.
-- Handover: [Sprint 1 detailed ERD](../design/SPRINT_1_ERD.md), including constraints, indexes, pending D-02/D-03/D-05 decisions, and the ownerless-record conversion checklist. Tuấn Anh implements; Đạt reviews; Tá Anh/Bảo confirm health and interface inputs.
+- Handover: [Sprint 1 detailed ERD](../design/SPRINT_1_ERD.md), including constraints, indexes, under D-02/D-03/D-05 decisions, and the ownerless-record conversion checklist. Tuấn Anh implements; Đạt reviews; Tá Anh/Bảo confirm health and interface inputs.
 - Repository baseline: `f491a31`; documentation branch `docs/S1-03-detailed-erd`. This handoff contains no application, migration, or live database changes. S1-03 implementation and human approval remain pending.
 - Verification: the embedded Mermaid matches its source; four entities, three relationships, and 14 local links were checked. Independent AI review identified missing lock/logout revocation wording, which was clarified so unlocking cannot restore old sessions. This review does not establish human acceptance.
 

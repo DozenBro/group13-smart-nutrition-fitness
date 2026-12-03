@@ -1,6 +1,8 @@
 # Project status and demo evidence
 
-**3 December 2026.** The workout and food screens are on `main` at `5afbbf9`. A one-machine Edge run demonstrated workout generation and completion after loading the exercise catalog. The human second-machine walkthrough and sprint acceptance remain pending. [Merge commit](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/5afbbf96ed8d1f500317a211487d25b0d0fe7a92) · [Definition of Done](PROJECT_SPEC.md#definition-of-done)
+**3 December 2026.** The workout and food screens are on `main` at `5afbbf9`. A one-machine Edge run demonstrated workout generation and completion after loading the exercise catalog. The lead later reported a successful run on Thắng’s computer. See the Sprint 1 test record for its scope. [Merge commit](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/5afbbf96ed8d1f500317a211487d25b0d0fe7a92) · [Definition of Done](PROJECT_SPEC.md#definition-of-done)
+
+**Local release decisions, 3 December.** Thắng’s computer passed installation, startup and the Sprint 1 Member/Admin flows, as reported by the project lead on 3 December. The run date, build and individual step logs were not supplied. Challenges are deferred. Meal generation remains implementation work. [Decision register](PROJECT_SPEC.md#open-decisions)
 
 ## What can we demonstrate?
 
@@ -31,5 +33,5 @@ On 3 December, the six sampled GitHub PRs (#2, #6, #9, #12, #14 and #15) each sh
 
 ## Next handoffs
 
-- **Hưng with Bảo.** Run the walkthrough on a second machine. Record tester, OS, commit, catalog counts before and after import, expected and observed results, and what persisted after restart. [Sprint 1 test plan](testing/SPRINT_1_TEST_PLAN.md)
+- **Hưng with Bảo.** Prepare the local demo using the run reported on Thắng’s computer and repeat the affected checks after any release fixes. [Sprint 1 test record](testing/SPRINT_1_TEST_PLAN.md)
 - **Story owners and reviewers.** Record the outcome of each open check against its acceptance criterion and identify any decision that still needs the team. [Member assignments](PROJECT_SPEC.md#what-each-member-can-take-next) · [Definition of Done](PROJECT_SPEC.md#definition-of-done)

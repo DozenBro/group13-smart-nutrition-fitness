@@ -13,7 +13,7 @@ Use this with the running app and a new fictional Member. The Member flow takes 
 | 5 · Check validation and refresh | Reload the page. Try saving **70 kg** with height **0 cm**. | Reload restores both rows and the estimate. The invalid height produces an error. The table still has two rows. |
 | 6 · Check persistence after restart | Stop the server with `Ctrl+C`. From the repo root run `.\.venv\Scripts\python.exe manage.py stop-db`, then `.\START.cmd`. Open the app and sign back into the same account if prompted. | Both measurements, the saved profile, BMI **22.86** and TDEE **2594.31 kcal/day** are still present. |
 
-**What to explain during the demo.** BMI uses the latest weight and height. For 70 kg at 1.75 m, `70 / 1.75²` rounds to `22.86`. For this profile the proposed equation gives resting energy of `1673.75` and an activity factor of `1.55`, yielding `2594.31 kcal/day`. The backend calculates the numbers. React displays them. The group still needs to record its D-02 decision. [Worked calculation and assumptions](../handover/S1-07_HEALTH_HANDOVER.md)
+**What to explain during the demo.** BMI uses the latest weight and height. For 70 kg at 1.75 m, `70 / 1.75²` rounds to `22.86`. For this profile the D-02 equation gives resting energy of `1673.75` and an activity factor of `1.55`, yielding `2594.31 kcal/day`. The backend calculates the numbers. React displays them. Thắng independently verifies the worked examples. [Worked calculation and assumptions](../handover/S1-07_HEALTH_HANDOVER.md)
 
 To check the arithmetic separately, follow the [formula-only test command](../handover/S1-07_HEALTH_HANDOVER.md#verification-and-review). Its 47 cases are part of the 143-case suite.
 
@@ -40,16 +40,20 @@ To check the arithmetic separately, follow the [formula-only test command](../ha
 
 **29 November 2026 · `5afbbf9`.** The local backend suite passed 143 tests with one warning in 22.81 seconds. Vite built 36 modules. On one Windows machine, automated Edge showed an empty food catalog after `seed-demo` alone, and workout generation reported that it needed five exercises and found zero. After separate imports of 150 exercises and 755 foods, the browser displayed four workout sessions. Completing one showed a streak of one. Both catalogs displayed 100 entries and every food shown under the 20,000 VND maximum met the filter. [CI at `5afbbf9`](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/46154159494)
 
+**Second-machine result (lead report received 3 December).** Thắng’s computer passed installation, startup and the Sprint 1 Member/Admin flows, as reported by the project lead on 3 December. The run date, build and individual step logs were not supplied. Workout and Foods have their own evidence above.
+
+**3 December automated check.** The health and workout logic suites passed all 62 cases using `python -m pytest --noconftest -q tests/test_health.py tests/test_workout_logic.py`. This check uses no database.
+
 ### Remaining acceptance checks
 
 | Check and acceptance criteria | Owner / reviewer | Evidence to record |
 | --- | --- | --- |
-| S1-10 · Member steps 1–6 and Admin steps 1–3 on a teammate’s machine. US-A01 AC1, US-H01 AC2, US-H02 AC2–AC3, US-H03 AC1, US-H04 AC3–AC4, US-H05 AC2, US-AD01 AC1/AC4 | Hưng prepares the README handoff / Bảo independently installs and runs it | Record versions, commit, commands and actual results. A passing run reproduces the expected values, chart order, restart persistence, zero-height rejection and lock/unlock outcomes above. |
+| S1-10 · Installation and Sprint 1 Member/Admin flows | Thắng’s machine / project lead report | Passed at flow level. Use the worksheet below for subsequent regression runs. |
 | Session, account and recovery checks · US-A02 AC3–AC4, US-H05 AC3–AC4, US-AD01 AC2–AC3 | Tuấn Anh and Bảo / Đạt | Link the existing regression test or browser observation for each criterion. Record the actual outcome and a defect or next action for each failed or blocked check. |
-| D-02 calculation and D-03 account rules · US-H04 AC1–AC2, US-A01 AC2–AC3, US-A02 AC1/AC3 | Tá Anh / Thắng for D-02 and Tuấn Anh / Đạt for D-03 | Enter the independent checks and the team's decision in the [Sprint 1 human review record](../sprints/SPRINT_1.md#human-review-record). |
-| S1-10 staging scope and S1-11 evidence | Hưng / Tá Anh with the team | Record the D-06 decision, environment or blocker, remaining defects and the actual reviewer conclusion. |
+| D-02 calculation and D-03 account rules · US-H04 AC1–AC2, US-A01 AC2–AC3, US-A02 AC1/AC3 | Tá Anh / Thắng for D-02 and Tuấn Anh / Đạt for D-03 | Enter the independent implementation checks in the [Sprint 1 human review record](../sprints/SPRINT_1.md#human-review-record). |
+| S1-10 local environment and S1-11 evidence | Hưng / Tá Anh | D-06 is local-only. Link the tested build and any outstanding release findings. |
 
-For the second-machine run, enter the tester, date, commit, OS, browser and tool versions once. Copy the row for each walkthrough step or AC checked. If setup stops early, record the first failing command or step, mark the later steps pending, and name the follow-up owner. [Sprint 1 backlog](../sprints/SPRINT_1.md#testing-and-acceptance) · [Definition of Done](../PROJECT_SPEC.md#definition-of-done)
+For any later regression run, enter the tester, date, commit, OS, browser and tool versions once. Copy the row for each walkthrough step or AC checked. If setup stops early, record the first failing command or step, mark the later steps pending, and name the follow-up owner. [Sprint 1 backlog](../sprints/SPRINT_1.md#testing-and-acceptance) · [Definition of Done](../PROJECT_SPEC.md#definition-of-done)
 
 Tester / date: _____ · Commit: _____ · OS / browser / tool versions: _____
 
