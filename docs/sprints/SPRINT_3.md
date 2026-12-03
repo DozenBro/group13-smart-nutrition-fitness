@@ -1,12 +1,14 @@
 # Sprint 3 Vietnamese Meals and Release
 
-**Draft 0.3 · 20 November 2026 · Implementation pending**
+**Draft 0.4 · 3 December 2026 · Implementation in progress, acceptance pending**
 
 Read the [main specification](../PROJECT_SPEC.md), TDEE/ownership in [Sprint 1](SPRINT_1.md), and streak/completion in [Sprint 2](SPRINT_2.md). Scope follows WBS 3.1–3.7. Final acceptance references WBS 4.1–4.2.
 
+**Current implementation.** The food table and migration, catalog API, importer and seeder are on `main`. Merge `5afbbf9` added a food catalog screen for listing, filtering, creating and archiving rows. Editing, Admin authorization, meal generation, completion and release remain open. [PR #15](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/15) · [Food screen](../../frontend/src/components/FoodsView.jsx)
+
 ## Goal and Dependencies
 
-**Demo flow** — Member has a profile and energy target → enters preferences/budget → receives a meal plan → records completion → activity/streak updates. The complete health → workout → meal flow works on staging.
+**Demo flow** — Member has a profile and energy target → enters preferences/budget → receives a meal plan → records completion → activity/streak updates. The intended acceptance environment for the complete health → workout → meal flow is staging.
 
 Reuse Sprint 1 authentication/profile data and Sprint 2 date/streak rules. Data collection and independent meal-algorithm experiments can start early. Names follow the main specification roster. The team must record task acknowledgements, reviewer availability, actual status, and dates below.
 
@@ -18,6 +20,8 @@ Reuse Sprint 1 authentication/profile data and Sprint 2 date/streak rules. Data 
 | Coordinator / acceptance tester | To be filled |
 
 ## User Stories and Acceptance Criteria
+
+The story and task status entries below preserve the original sprint plan. See [Implemented food catalog](#implemented-food-catalog) for the shipped operations and [Proposed meal schema and API](#proposed-meal-schema-and-api-for-review) for the outstanding contracts.
 
 ### US-AD03 Manage Vietnamese Foods
 
@@ -76,15 +80,27 @@ Continue streak behavior under S2-D03. Changes to shared workout/meal rules requ
 
 ## Design and Data
 
-| Component | Design deliverable |
-| --- | --- |
-| UI | Preferences, budget, suggested plan, details, no-match, completion, and errors |
-| Database | foods, meal_plans, meal_plan_items, meal_logs, and activity/user relationships |
-| History | Retain portion/kcal/price values, rules, and inputs needed when creating plans |
-| API | Admin foods, plan creation/retrieval, meal completion, and combined streak contracts |
-| Integrity | Foreign keys, ownership, unique completions, and consistent log/activity transactions |
+### Implemented food catalog
 
-Document methods/paths, requests/responses, authentication, and error codes in the design issue before integration. This API group is planned sprint work and awaits implementation.
+`GET /api/foods` returns active rows ordered by name and ID. It accepts `meal_slot`, `max_price_vnd`, `tag` and `limit` (default 100, maximum 200). `POST /api/foods` accepts the portion, nutrients, price, slot, tags and sources, returning 201 or 409 for a duplicate name. `DELETE /api/foods/{food_id}` sets `is_active=false`, returning 204 or 404 for a missing or inactive row. `foods.name` is unique. All three routes are public. US-AD03 AC1/AC3 require server-enforced Admin writes and an edit operation. [Routes and schemas](../../backend/main.py) · [Food model](../../backend/models.py) · [Migration](../../migrations/versions/64cae5288649_add_foods_table.py) · [Existing catalog tests](../../tests/test_foods.py)
+
+### Proposed meal schema and API for review
+
+The following tables, paths and response examples are design proposals. Thắng and Tuấn Anh own the schema and contracts under S3-02, with Đạt reviewing. Confirm the target rule (D-02/S3-D01), supported preferences, portions and replacement policy (S3-D02), and catalog archiving (S3-D03) before implementation.
+
+| Proposed table | Relationships, ownership and history |
+| --- | --- |
+| `meal_plans` | Each plan has a foreign key to `users.id`. Save the service date, calorie target, tolerance, budget, preferences and rule version when the plan is created. |
+| `meal_plan_items` | Each item references one plan and one food. For the three-slot prototype, make (plan ID, slot) unique and store food name, quantity, portion, kcal and price snapshots. An archived food or later price change leaves a readable plan (US-AD03 AC5, US-M01 AC4/AC5). |
+| `meal_logs` | Each log references a plan item and records completion time and activity date. One row per item makes completion retries idempotent. Resolve the owner through item → plan → user. Combine distinct meal and workout activity dates for that user under S2-D03 (US-M02 AC1–AC4). |
+
+| Proposed operation | Request, response and failure cases |
+| --- | --- |
+| `POST /api/meal-plans` ([US-M01 AC1–AC4](#us-m01-obtain-and-view-meal-suggestions)) | Use the signed-in Member's server-side energy target plus the submitted daily budget and preference. On a match, persist the plan and items in one transaction and return 201 with plan ID, items, quantities, kcal and VND totals. Return 200 with a `no_match` result when valid inputs have no feasible combination. Return 422 with field guidance for invalid inputs or a missing target. |
+| `GET /api/meal-plans/{plan_id}` ([US-M01 AC5](#us-m01-obtain-and-view-meal-suggestions)) | Return 200 with the saved inputs and item snapshots. Require the plan owner's session. A missing or inaccessible plan returns 404. |
+| `POST /api/meal-plan-items/{item_id}/complete` ([US-M02 AC1–AC4](#us-m02-record-meals-and-update-activity)) | Resolve the owner, apply the agreed activity-date rule, commit one log and return the combined streak. Return 201 for the first completion, 200 for a repeat and 404 for an inaccessible item. Extend the existing `GET /api/streak` to use both log sources once shared authentication is integrated. All private operations require a valid session (401 otherwise). |
+
+**Worked request for S3-01 (fictional fixture).** For a test Member with a 2,000 kcal target, send `{"budget_vnd":100000,"preference":"vegetarian"}`. Assume the ±10% band includes both limits and the test catalog contains three compatible portions. A proposed 201 response includes plan ID 17 and three items totaling 1,950 kcal and 90,000 VND (450/20,000 at breakfast, 750/40,000 at lunch and 750/30,000 at dinner). The Member opens plan 17 after refresh to see the same portions and prices. With the same catalog and a 50,000 VND budget, if 90,000 VND is the cheapest qualifying combination, return 200 with `{"status":"no_match","detail":"No combination meets this budget and calorie range. Try a higher budget."}` and write no plan or items. Both branches await implementation and review.
 
 **Food template** — `id`, Vietnamese name, portion description/weight, kcal, protein/carbohydrate/fat on the same portion basis, VND per portion, meal slot, preference tags, nutrition source, price source/context/date, and reviewer. Label price estimates. Complete missing data or select an appropriately sourced replacement before seeding.
 
@@ -105,7 +121,11 @@ S3-08 covers final acceptance milestones WBS 4.1–4.2. Schedule these milestone
 
 ## Testing, Review, and Handover
 
-| Test area | Required cases | Current evidence |
+[Food catalog tests](../../tests/test_foods.py) cover listing, creation, duplicate names, filtering, archiving and seed idempotency. Meal-generation, combined-streak and release acceptance remain open.
+
+**Live handoff (pending implementation).** Thắng and Bảo take the two fixture branches through the browser for S3-03, with Đạt reviewing US-M01 AC1/AC3/AC5. Check saved portions and totals after refresh and confirm the no-match request leaves the plan count unchanged. For S3-04, Thắng and Đạt complete a meal twice and a workout once on the same activity date. Tuấn Anh reviews the single meal log, one active day and denial of another Member's completion (US-M02 AC1–AC4). Hưng records the environment, commit, expected and actual results during S3-06.
+
+| Test area | Required cases | Acceptance evidence recorded in the original plan |
 | --- | --- | --- |
 | Data | Units/portions, sources, missing fields, negatives, duplicate import, historical price edits | None yet |
 | Meal search | Feasible/no-match, invalid preference, missing target, exact budget, and both calorie boundaries | None yet |
@@ -159,3 +179,4 @@ Blockers / next steps: [details]
 | 0.1 | 19 November 2026 | Expand WBS 3.1–3.7 and final acceptance WBS 4.1–4.2 | Draft prepared with AI, awaiting team confirmation |
 | 0.2 | 19 November 2026 | Translate into English and update navigation links | Awaiting team review |
 | 0.3 | 20 November 2026 | Synchronize named owners and reviewers with the main specification roster | Names supplied by the user; task acknowledgements and reviews pending |
+| 0.4 | 3 December 2026 | Document the merged food catalog and propose meal tables, API outcomes, fixtures and acceptance handoffs | Catalog checked against `5afbbf9`. Meal implementation and team review pending. |

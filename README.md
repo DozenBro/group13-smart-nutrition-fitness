@@ -4,7 +4,9 @@
 
 A web application for recording body measurements, planning workouts, and suggesting Vietnamese meals. Developed by **Group 13** for the Software Engineering course.
 
-The current version records weight and height, calculates BMI, stores measurement history in PostgreSQL, and provides account and profile APIs with bearer-token sessions. Workouts, TDEE integration, charts, and meals are planned in the sprint specifications.
+Members can record measurements, view BMI and estimated TDEE, generate a workout plan after importing exercises, and browse or filter the food catalog. Admins can manage account status. Meal recommendations and meal logging are pending.
+
+For the project brief and work to assign, see the [original course description](<docs/Project Description.docx>), [problem and scope](docs/PROJECT_SPEC.md#problem-statement), and [decisions and checks for each member](docs/PROJECT_SPEC.md#what-each-member-can-take-next).
 
 ## Features
 
@@ -16,7 +18,7 @@ The current version records weight and height, calculates BMI, stores measuremen
 - Explore the API using Swagger UI.
 - Run automated tests and frontend builds through GitHub Actions.
 
-> The demo uses fictional data. Measurement ownership filtering, admin account management, charts, and TDEE integration remain Sprint 1 milestones. See [SPRINT_1.md](docs/sprints/SPRINT_1.md).
+> The demo uses fictional data. The [verification record](docs/testing/SPRINT_1_TEST_PLAN.md#verification-record) lists the tested commit, the observed browser results, and the checks assigned to the team.
 
 ## Tech Stack
 
@@ -147,8 +149,8 @@ The measurement and food endpoints are documented below. The account and profile
 
 | Method | Endpoint | Auth | Purpose |
 | --- | --- | --- | --- |
-| `POST` | `/api/measurements` | no¹ | Save a measurement and return BMI |
-| `GET` | `/api/measurements` | no¹ | Read measurement history |
+| `POST` | `/api/measurements` | Bearer | Save a measurement for the signed-in Member and return BMI |
+| `GET` | `/api/measurements` | Bearer | Read the signed-in Member's measurement history |
 | `POST` | `/api/auth/register` | no | Create a Member account |
 | `POST` | `/api/auth/login` | no | Issue a bearer token (7-day lifetime) |
 | `POST` | `/api/auth/logout` | Bearer | Revoke the current session |
@@ -159,7 +161,7 @@ The measurement and food endpoints are documented below. The account and profile
 | `POST` | `/api/foods` | no | Create a food item (Sprint 3 prep) |
 | `DELETE` | `/api/foods/{id}` | no | Deactivate a food item |
 
-¹ Measurement endpoints currently attribute writes to the Demo User. Ownership filtering (S1-06) will require an authenticated session.
+Use a fictional Member to test the measurement flow. The backend assigns each saved measurement to the authenticated account. [Second-machine walkthrough](docs/testing/SPRINT_1_TEST_PLAN.md#member-walkthrough)
 
 Example body for `POST /api/measurements`:
 
@@ -190,7 +192,7 @@ Fields, limits, and acceptance criteria are documented in the [project specifica
 .\.venv\Scripts\python.exe manage.py test
 ```
 
-The command uses `fitness_test`, applies migrations, and runs pytest. The current suite has 82 cases covering BMI, TDEE calculation, persistence/retrieval, invalid input, history ordering, food catalog filtering, auth (register/login/logout/current-user), and profile read/update.
+The command uses `fitness_test`, applies migrations, and runs pytest. The 29 November run on `5afbbf9` passed 143 cases. [Verification record](docs/testing/SPRINT_1_TEST_PLAN.md#verification-record)
 
 The [Build and test](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/workflows/ci.yml) workflow runs on pushes and pull requests. It initializes PostgreSQL, applies migrations, runs backend tests, and builds the frontend.
 

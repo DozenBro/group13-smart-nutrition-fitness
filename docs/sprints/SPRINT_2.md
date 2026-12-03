@@ -1,8 +1,10 @@
 # Sprint 2 Workout Planning and Streaks
 
-**Draft 0.3 · 20 November 2026 · Implementation pending**
+**Draft 0.4 · 3 December 2026 · Implementation in progress, acceptance pending**
 
 Read the [main specification](../PROJECT_SPEC.md) and the authentication/ownership sections of [Sprint 1](SPRINT_1.md). This draft expands WBS 2.1–2.8 for refinement. Named owners and reviewers follow the main specification roster. Task acknowledgements, reviewer availability, dates, and algorithms require confirmation.
+
+**Current implementation.** The workout API, six workout tables, goal templates, completion and streak logic are on `main`. Merge `5afbbf9` added Member exercise browsing, plan generation, workout completion and the streak display. Shared session authentication, Admin catalog screens, data review and browser acceptance remain open. [PR #15](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/15) · [Workout screen](../../frontend/src/components/WorkoutsView.jsx)
 
 ## Goal and Dependencies
 
@@ -18,6 +20,8 @@ The integrated flow uses Sprint 1 accounts and ownership. Exercise data, prototy
 | Inputs from Sprint 1 | Authentication, ownership, migrations, and CI |
 
 ## User Stories and Acceptance Criteria
+
+The story and task status entries below preserve the original sprint plan. For the shipped behavior at `5afbbf9`, see [Implemented workout API and schema](#implemented-workout-api-and-schema).
 
 ### US-AD02 Manage the Exercise Catalog
 
@@ -73,15 +77,46 @@ Confirm S2-D03 before using this calculation as a test oracle. Tests use a fixed
 
 ## Design and Planned Contracts
 
-| Component | Design deliverable |
-| --- | --- |
-| UI | Figma goal selection, weekly schedule, session details, completion, and errors |
-| Database | exercises/categories, workout_plans, workout_sessions, plan_items, workout_logs, and activity storage/retrieval |
-| Integrity | Foreign keys, ownership, history rules, and unique completion per user/session |
-| API | Exercise administration, plan creation/retrieval, session completion, and streak contracts |
-| Sequence diagram | Completion flow, authorization, log storage, and activity calculation/update |
+### Implemented workout API and schema
 
-These API groups define planned design work. Record methods/paths, requests/responses, errors, and examples in the design issue before frontend/backend integration. Reuse Sprint 1 authentication. Migrations must preserve existing account and measurement data.
+All paths in this table share the `/api` prefix. FastAPI routes handle requests and persistence. The workout module selects exercises from approved catalog entries and calculates the streak from distinct activity dates. The router currently trusts caller-supplied identity and role. Tuấn Anh and Đạt must connect Sprint 1 session authentication before accepting owner or Admin isolation. [Routes](../../backend/workout_api.py) · [Schemas](../../backend/schemas/workout.py) · [Workout rules](../../backend/workout.py)
+
+| Story and criteria | Method and path | Result |
+| --- | --- | --- |
+| [US-AD02 AC1–AC3](#us-ad02-manage-the-exercise-catalog) | `GET /exercise-categories`, `GET /exercises`, `GET /admin/exercises` | Member lists show active categories and approved, active exercises in active categories. The Admin list can include archived exercises. |
+| [US-AD02 AC1, AC4](#us-ad02-manage-the-exercise-catalog) | `POST /admin/exercise-categories`, `PUT` or `DELETE /admin/exercise-categories/{category_id}`<br>`POST /admin/exercises`, `PUT` or `DELETE /admin/exercises/{exercise_id}`, `POST /admin/exercises/import` | Creation returns 201, edits return 200 and archival returns 204. A category with active exercises returns 409 on archival. Import returns counts for created and skipped exercises. |
+| [US-W01 AC1–AC5](#us-w01-obtain-and-view-a-goal-based-plan) | `POST /workout-plans`, `GET /workout-plans/current`, `GET /workout-plans/{plan_id}` | A request such as `{"goal":"maintenance"}` replaces any active plan and returns 201 with sessions and prescribed items. Missing or invalid goals and insufficient catalog data return 422. A missing or inaccessible plan returns 404. |
+| [US-W04 AC1–AC5](#us-w04-record-workout-completion), [US-S01 AC1–AC5](#us-s01-view-the-activity-streak) | `POST /workout-sessions/{session_id}/complete`, `GET /streak` | Completion returns the session ID, activity date, duplicate flag and streak. An archived plan returns 409 on completion. The streak read returns `current_streak`, `active_today`, `last_active_date` and `as_of`. |
+
+```mermaid
+erDiagram
+    exercise_categories ||--o{ exercises : groups
+    exercises ||--o{ plan_items : supplies
+    workout_plans ||--o{ workout_sessions : schedules
+    workout_sessions ||--o{ plan_items : prescribes
+    workout_sessions ||--o{ workout_logs : records
+```
+
+`workout_plans.user_id` and `workout_logs.user_id` are integer owner IDs without foreign keys to `users`. A partial unique index permits one active plan per user. A plan item retains the exercise name, instructions and prescription. Each user/session pair has at most one completion row. The workout migration also changes measurement ownership constraints. PostgreSQL migration review remains pending. [SQLAlchemy models](../../backend/models.py) · [Workout migration](../../migrations/versions/3df7e9b8317c_add_workout_tables.py)
+
+```mermaid
+sequenceDiagram
+    participant UI as Workout screen
+    participant API as Workout API
+    participant DB as PostgreSQL
+    UI->>API: Complete a saved session
+    API->>DB: Find session under this owner and check active plan
+    API->>DB: Insert completion with server activity date
+    alt First completion
+        DB-->>API: Commit succeeded
+    else Existing completion
+        API->>DB: Roll back attempted insert and read existing log
+    end
+    API->>DB: Read distinct activity dates for owner
+    API-->>UI: Return streak and completion (201 first, 200 repeat)
+```
+
+The stored prescription survives catalog edits, while the explanation for an old plan is generated from the current template. Recurrence and permitted completion dates remain open under S2-D01 and S2-D03. [Plan output](../../backend/workout_api.py)
 
 ### Exercise Data Template
 
@@ -102,7 +137,11 @@ These API groups define planned design work. Record methods/paths, requests/resp
 
 ## Testing and Review
 
-| Story | Required checks | Current evidence |
+[API test cases](../../tests/test_workout_api.py) cover catalog changes, plan generation, persisted items, repeated completion and owner-scoped reads with fixture identities. [Workout logic cases](../../tests/test_workout_logic.py) cover templates and streak dates. Live acceptance with real sessions remains pending.
+
+**Live handoff (pending).** For S2-07, Hưng and Tá Anh run the merged UI against a disposable PostgreSQL database after shared authentication is integrated. Tuấn Anh reviews. Sign in with two fictional Members, save a plan, reload it, complete one session twice, and confirm one log and one active day. Check that the other Member cannot read or complete that session. Record the commit, workout-session IDs, expected and observed responses, and UI result against US-W01 AC4, US-W04 AC1–AC3 and US-S01 AC1/AC5. Record S2-D03 before judging midnight or backdated activity.
+
+| Story | Required checks | Acceptance evidence recorded in the original plan |
 | --- | --- | --- |
 | US-AD02 | Admin CRUD, Member denial, repeat seed import, history after edits/deletion | None yet |
 | US-W01 | Three goals, invalid/empty goal, insufficient exercises, refresh, another user's plan | None yet |
@@ -146,3 +185,4 @@ Blockers / next steps: [details]
 | 0.1 | 19 November 2026 | Expand WBS 2.1–2.8, retaining story IDs from the execution guide | Draft prepared with AI, awaiting team confirmation |
 | 0.2 | 19 November 2026 | Translate into English and update navigation links | Awaiting team review |
 | 0.3 | 20 November 2026 | Synchronize named owners and reviewers with the main specification roster | Names supplied by the user; task acknowledgements and reviews pending |
+| 0.4 | 3 December 2026 | Describe the merged workout UI, API contracts, relational model and completion flow at `5afbbf9` | Source review only. Team decisions and live acceptance pending. |

@@ -2,6 +2,8 @@
 
 **Draft 0.6 · 21 November 2026 · Partially implemented**
 
+**3 December evidence update.** The planning snapshot below predates the merged Member/Admin interface. An automated browser run exercised it on 22 November. The project lead's 26 November update recorded implementation and the sprint review as Done, with S1-10 testing in progress. The independent checks and the second-machine run are still open. [Member/Admin walkthrough and results](../testing/SPRINT_1_TEST_PLAN.md#verification-record) · [Human review record](#human-review-record)
+
 Read the [main specification](../PROJECT_SPEC.md) before taking a task. The original measurement baseline is `7e0f064`; source snapshot `a5de397` also includes the standalone S1-07 helper. Names follow the main specification roster. Start/review dates and task acknowledgements remain pending. Scope follows WBS 1.1–1.9 in the group plan.
 
 **Start here:** [your first action](#first-action-for-each-member) · [database work](#database-deliverables-for-s1-03) · [task checklists](#implementation-checklists) · [review checklist](#review-checklist). The stories define required behavior; the task checklists explain how to deliver and verify it.
@@ -10,7 +12,7 @@ Read the [main specification](../PROJECT_SPEC.md) before taking a task. The orig
 
 **Acceptance flow** — A Member registers, logs in, updates their profile, saves their own measurements, and views BMI/TDEE, history, and charts. An Admin lists, locks, and unlocks accounts.
 
-**Available** — Measurement/BMI demo, PostgreSQL, Alembic migrations, account registration/login/logout/session handling, profile read/write, ownership-scoped measurements, a TDEE estimate endpoint returning BMI and estimated kcal/day from the latest measurement and current profile, admin account list/lock/unlock with session revocation, and a working `seed-demo` / `create-admin` provisioning path. The latest verified suite has 143 cases covering measurements (ownership-scoped), health/TDEE, foods, auth, profiles, cross-account permissions, the estimate endpoint, and admin lock/unlock. **Pending** — Frontend integration for login/profile (S1-05), dashboard and chart (S1-08), admin UI (Bảo's S1-09 share), browser acceptance and staging (S1-10), and formal team decisions on D-02/D-03.
+**Available** — Measurement/BMI demo, PostgreSQL, Alembic migrations, account registration/login/logout/session handling, profile read/write, ownership-scoped measurements, a TDEE estimate endpoint returning BMI and estimated kcal/day from the latest measurement and current profile, admin account list/lock/unlock with session revocation, and a working `seed-demo` / `create-admin` provisioning path. The latest verified suite has 143 cases covering measurements (ownership-scoped), health/TDEE, foods, auth, profiles, cross-account permissions, the estimate endpoint, and admin lock/unlock. **Open at `5afbbf9`** — Independently review the account and indicator rules (D-02/D-03), record the group decision, repeat the browser walkthrough on a second machine and resolve the staging scope (S1-10). [Human review record](#human-review-record)
 
 **S1-07 handover** — [PR #2](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/2) was merged into `main`. The [worked handover](../handover/S1-07_HEALTH_HANDOVER.md) is now available there. Merging code does not record a D-02 decision or acceptance of the complete US-H04 story; those still need explicit team evidence.
 
@@ -211,8 +213,8 @@ Use **Not started → In progress → In review → Done**. Use **Blocked** with
 | S1-07 | Sourced TDEE equation, independent examples, and unit tests | Tá Anh / Thắng | D-02 | To be filled | In review; D-02 and human verification pending | [Issue #1](https://github.com/DozenBro/group13-smart-nutrition-fitness/issues/1), [PR #2](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/2) |
 | S1-08 | BMI/TDEE dashboard and history chart | Bảo / Hưng | S1-06, S1-07 | To be filled | Not started | Not created |
 | S1-09 | Admin lock/unlock and locked-user session tests | Tuấn Anh + Bảo / Đạt | S1-04 | To be filled | In review (backend) | [PR #12](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/12) |
-| S1-10 | Second-machine setup, browser testing, and staging | Hưng / Bảo | D-06, integrated flow | To be filled | Not started | Not created |
-| S1-11 | Sprint 1 review, feedback, and improvements | Tá Anh + Hưng / whole team | Acceptance results | To be filled | Not started | Not created |
+| S1-10 | Second-machine setup, browser testing, and staging | Hưng / Bảo | D-06, integrated flow | To be filled | In progress (testing) | [Second-machine checks and result sheet](../testing/SPRINT_1_TEST_PLAN.md#remaining-acceptance-checks) |
+| S1-11 | Sprint 1 review, feedback, and improvements | Tá Anh + Hưng / whole team | Acceptance results | To be filled | Done per project lead, 26 November | [Human review record](#human-review-record) |
 
 Owners can split large tasks into smaller issues linked to the original task/story. Record contributions so the team can identify who analyzed, implemented, tested, and reviewed each part.
 
@@ -317,7 +319,7 @@ If a named reviewer also authors part of a task, another teammate must review th
 **Owner:** Hưng. **Reviewer:** Bảo. **Backend/setup support:** Tuấn Anh. **Inputs:** current README/launcher/CI and the integrated flow; D-06 for staging.
 
 - [ ] Follow installation/startup on another machine and record versions, commands, results, and needed README fixes. Keep local demo/test data separate.
-- [ ] Write `docs/testing/SPRINT_1_TEST_PLAN.md` with scenario, expected/actual result, tester/date, commit, and evidence. Cover the Sprint 1 stories, including invalid input and access denial; coordinate automated browser coverage as the UI becomes available.
+- [ ] Repeat the [Member/Admin walkthrough](../testing/SPRINT_1_TEST_PLAN.md) on a teammate’s machine. Record the commit, expected and observed values, and any failed step.
 - [ ] Verify the relevant GitHub Actions run for the demo commit and persistence after restart. Record exact CI/test links instead of a generic green-status claim.
 - [ ] Resolve D-06 and verify staging setup/URL/persistence if available. If access is blocked, record the blocker and seek an explicit acceptance/scope decision; a local run does not automatically satisfy staging.
 
@@ -328,7 +330,7 @@ If a named reviewer also authors part of a task, another teammate must review th
 **Leads:** Tá Anh and Hưng. **Reviewers:** whole team. **Inputs:** acceptance evidence from S1-01 through S1-10.
 
 - [ ] Execute the review checklist below against a named commit and identify Done, partial, blocked, and pending items accurately.
-- [ ] Record the Member/Admin demo, ERD/API explanation, tests/CI, actual contributions, AI assistance, defects, and feedback in `docs/reviews/SPRINT_1_REVIEW.md`.
+- [ ] Record the demonstrated commit, participants, feedback and outcome under [Human review record](#human-review-record). Link the relevant Member/Admin demo, ERD/API, tests, CI and contributor or AI log entries.
 - [ ] Assign follow-up owners/dates and one concrete improvement for Sprint 2. Update task/story status only against acceptance evidence and the shared Definition of Done.
 
 **Handover:** review report, demonstrated commit, traceable evidence, and revised backlog. **Verified when:** teammates can reproduce the reported results and every unfinished item has a clear next action.
@@ -341,13 +343,13 @@ If a named reviewer also authors part of a task, another teammate must review th
 | --- | --- | --- |
 | Measurement persistence | `test_save_then_read` | Restart app/database, compare records, and name the tester |
 | US-H02 | `test_invalid_input_does_not_save` (9 cases) + `test_save_then_read`, `test_newest_first_and_limit` in `test_measurements.py`, all under authenticated sessions | Ownership filtering covered by `test_measurements_scoped_to_owner`, `test_cannot_supply_other_user_id` in `tests/test_permissions.py` |
-| US-H03 | `test_bmi_known_example`, `test_save_then_read` | Member-owned flow and agreed boundary cases |
+| US-H03 AC1 | [`test_bmi_known_example` and `test_save_then_read`](../../tests/test_measurements.py) check 70 kg at 175 cm gives BMI 22.86 | Bảo repeats Member step 4 on a second machine and records the displayed BMI |
 | US-H04 (backend) | `tests/test_permissions.py`: `test_estimate_returns_nulls_when_no_measurement`, `test_estimate_returns_missing_fields_when_profile_incomplete`, `test_estimate_returns_tdee_when_profile_complete` (matches S1-07 H-01 → 2594.31), `test_estimate_uses_latest_measurement`, `test_estimate_scoped_to_own_data` | Human review of D-02 remains pending; the endpoint uses the S1-07 proposed formula |
 | US-H05 | `test_newest_first_and_limit` | Ownership filtering, charts, and error/empty/loading states |
-| US-A01, US-A02 | None yet | Duplicate email, invalid login, logout, expiry, and Admin permissions |
+| US-A01 AC1–AC2, US-A02 AC2 | [`test_register_creates_member`, `test_register_rejects_duplicate_email`, `test_login_wrong_password_returns_401`](../../tests/test_auth.py) | Record the Member sign-in result and the independent D-03 review |
 | US-H01, US-H04 | `tests/test_health.py`: independent TDEE fixtures, five factors, rounding, invalid inputs, and proposed age bounds | Human review of D-02/examples, profile/API integration, and cross-account access |
 | US-AD01 | tests/test_admin.py: no-auth 401, member 403, admin list, lock sets is_locked, lock revokes old sessions, locked login 403, unlock allows re-login with data preserved, unlock does not restore old tokens, 404 on missing user | Admin UI (Bảo) still pending; direct API acceptance by Đạt per S1-09 checklist item 3 |
-| CI | EV-01 | Successful CI for the demonstrated commit |
+| CI | At `5afbbf9` on 29 November, 143 backend tests passed with one warning. Vite built 36 modules. [GitHub Actions](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/46154159494) | Bảo records the commit and run link for the second-machine walkthrough. [Prior browser runs](../testing/SPRINT_1_TEST_PLAN.md#verification-record) |
 
 Existing tests are in [tests/test_measurements.py](../../tests/test_measurements.py). Run from the repository root on Windows.
 
@@ -366,6 +368,21 @@ Apply the [shared Definition of Done](../PROJECT_SPEC.md#definition-of-done). St
 - [ ] Demonstrate Member denial on admin APIs, account locking/unlocking, and old-session checks.
 - [ ] Show the ERD, API contracts, migrations, and tests/CI for the demo commit.
 - [ ] Record feedback, open defects, and improvements for Sprint 2.
+
+#### Human review record
+
+The coordinator recorded the 21 November review as Done. The demonstrated commit and participants’ feedback are still to be entered. Tá Anh and Hưng can link dated meeting notes or a teammate’s PR comment. Record one row per finding or decision and identify who independently checked it.
+
+A 3 December check found zero formal GitHub reviews on PRs #2, #6, #9, #12, #14 and #15. Any feedback given in a meeting or another channel still needs a link or a dated note here. [Health handover PR](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/2) · [Dashboard and Admin PR](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/14)
+
+| Story/AC or decision | Reviewer and date | Commit or PR | Finding or feedback | Outcome, follow-up owner/date and evidence |
+| --- | --- | --- | --- | --- |
+| 21 November sprint review | Awaiting participant record | Awaiting demo commit | Awaiting review notes | Tá Anh and Hưng to link feedback and the agreed Sprint 2 action |
+
+| Open decision | Owner / independent reviewer | Evidence for the group decision |
+| --- | --- | --- |
+| D-02 · US-H01 AC1, US-H04 AC1–AC2 | Tá Anh / Thắng | Thắng calculates H-01 and H-02 from the source equation, states the factors and rounding, then compares both with the helper. Record both results, any discrepancy, and the team's accepted inputs or requested changes. [Worked examples](../handover/S1-07_HEALTH_HANDOVER.md) |
+| D-03 · US-A01 AC2–AC3, US-A02 AC1/AC3, US-AD01 AC3 | Tuấn Anh / Đạt | Đạt compares the proposed email, password, session and Admin provisioning rules with the implementation and existing auth/Admin tests. Identify which rules the tests cover and which remain open. Record the team's decision and any follow-up in the [decision register](../PROJECT_SPEC.md#open-decisions). |
 
 ## Work Log and Evidence
 

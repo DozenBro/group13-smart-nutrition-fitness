@@ -1,0 +1,58 @@
+# Sprint 1 test plan and demo walkthrough
+
+Use this with the running app and a new fictional Member. The Member flow takes you from an empty account to a saved profile, two measurements and a chart. The Admin flow uses the same fictional account. Start the app and prepare the optional Admin account using the [README](../../README.md#running-the-application).
+
+## Member walkthrough
+
+| Step | What to do in the browser | What you should see |
+| --- | --- | --- |
+| 1 · Create an account | Open the app, select **Register**, enter a fresh fictional email and a fictional password such as `CourseDemo25!`, and press **Register** under the form. Then use **Log in** with the same details. | The login form reports that the account was created. After login, your email appears in the header. **Dashboard & history** shows the first-measurement prompt. |
+| 2 · Get a BMI before adding a profile | Enter **69 kg** and **175 cm**, then select **Save measurement**. | The table contains one record with BMI **22.53**. **Estimated TDEE** lists the missing age, sex and activity level. |
+| 3 · Complete the profile | Select **Go to Health profile**. Enter **25** years, **Male** and **Moderately active (3–5 days/week)**. Select **Save profile** and wait until **Saved profile** displays the values. | Age, sex and activity level appear under **Saved profile**. |
+| 4 · Compare two measurements | Return to **Dashboard & history**, enter **70 kg** and **175 cm**, then save. Switch the chart between **Weight (kg)** and **BMI**. | Latest BMI is **22.86** and estimated TDEE is **2594.31 kcal/day**. The newest table row is 70 kg. The weight chart goes **69 → 70** and the BMI chart **22.53 → 22.86** from left to right. |
+| 5 · Check validation and refresh | Reload the page. Try saving **70 kg** with height **0 cm**. | Reload restores both rows and the estimate. The invalid height produces an error. The table still has two rows. |
+| 6 · Check persistence after restart | Stop the server with `Ctrl+C`. From the repo root run `.\.venv\Scripts\python.exe manage.py stop-db`, then `.\START.cmd`. Open the app and sign back into the same account if prompted. | Both measurements, the saved profile, BMI **22.86** and TDEE **2594.31 kcal/day** are still present. |
+
+**What to explain during the demo.** BMI uses the latest weight and height. For 70 kg at 1.75 m, `70 / 1.75²` rounds to `22.86`. For this profile the proposed equation gives resting energy of `1673.75` and an activity factor of `1.55`, yielding `2594.31 kcal/day`. The backend calculates the numbers. React displays them. The group still needs to record its D-02 decision. [Worked calculation and assumptions](../handover/S1-07_HEALTH_HANDOVER.md)
+
+To check the arithmetic separately, follow the [formula-only test command](../handover/S1-07_HEALTH_HANDOVER.md#verification-and-review). Its 47 cases are part of the 143-case suite.
+
+## Admin walkthrough
+
+1. Log out of the fictional Member account. Log in with the local Admin fixture from the README and open **Admin**.
+2. Find the **fictional Member you just created**. Select **Lock**. Their row should change from **Active** to **Locked** and offer **Unlock**.
+3. Select **Unlock** on that same row. It should return to **Active**. Log out, sign back in as the Member, and check that both measurements are still visible.
+
+## Verification record
+
+**22 November 2026 · application commit `cf6bfa0` · automated review on one Windows machine.** Headless Microsoft Edge 158 used the built React interface, FastAPI and a freshly migrated PostgreSQL 18 database on isolated localhost ports. The browser steps below used the actual API except where a simulated connection failure is named.
+
+| Scope | Observed result | Related stories |
+| --- | --- | --- |
+| Registration, login, valid profile, missing-profile guidance | New Member reached an empty dashboard, then saw the three missing fields and could save the profile. | US-A01, US-A02, US-H01, US-H04 |
+| Measurements, formulas and chart | Two rows, correct ordering in table and both chart modes, expected BMI/TDEE, refresh retained rows, zero height rejected. | US-H02, US-H03, US-H04, US-H05 |
+| API and PostgreSQL restart | Both processes restarted against the same isolated database. A fresh browser login recovered the profile, both measurements and the expected estimate. | US-H01, US-H02, US-H05 |
+| Sequential Admin actions | Admin listed accounts and locked/unlocked the fictional Member. The Member could log in again and see their measurements. | US-AD01 |
+| Failed reads and interrupted logout | Simulated `503` responses produced misleading empty states for a saved profile and the account list. When the logout request was interrupted before delivery, the sign-in screen appeared with no warning. | US-A02, US-H01, US-AD01; see the recovery checks below |
+| Build and backend tests | A clean `npm ci` and Vite build succeeded with 34 modules. npm flagged esbuild’s install script for review. The existing Python suite passed 143 cases with one Starlette/httpx deprecation warning. | S1-10 |
+
+**23 November follow-up.** Commit `1661aab` changed the README only. A local documentation check compared 15 generated OpenAPI operations and 20 JSON examples. The browser run above belongs to `cf6bfa0`. [Sprint 1 API contract](../design/SPRINT_1_API.md) · [CI at `1661aab`](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/45037131136)
+
+**29 November 2026 · `5afbbf9`.** The local backend suite passed 143 tests with one warning in 22.81 seconds. Vite built 36 modules. On one Windows machine, automated Edge showed an empty food catalog after `seed-demo` alone, and workout generation reported that it needed five exercises and found zero. After separate imports of 150 exercises and 755 foods, the browser displayed four workout sessions. Completing one showed a streak of one. Both catalogs displayed 100 entries and every food shown under the 20,000 VND maximum met the filter. [CI at `5afbbf9`](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/46154159494)
+
+### Remaining acceptance checks
+
+| Check and acceptance criteria | Owner / reviewer | Evidence to record |
+| --- | --- | --- |
+| S1-10 · Member steps 1–6 and Admin steps 1–3 on a teammate’s machine. US-A01 AC1, US-H01 AC2, US-H02 AC2–AC3, US-H03 AC1, US-H04 AC3–AC4, US-H05 AC2, US-AD01 AC1/AC4 | Hưng prepares the README handoff / Bảo independently installs and runs it | Record versions, commit, commands and actual results. A passing run reproduces the expected values, chart order, restart persistence, zero-height rejection and lock/unlock outcomes above. |
+| Session, account and recovery checks · US-A02 AC3–AC4, US-H05 AC3–AC4, US-AD01 AC2–AC3 | Tuấn Anh and Bảo / Đạt | Link the existing regression test or browser observation for each criterion. Record the actual outcome and a defect or next action for each failed or blocked check. |
+| D-02 calculation and D-03 account rules · US-H04 AC1–AC2, US-A01 AC2–AC3, US-A02 AC1/AC3 | Tá Anh / Thắng for D-02 and Tuấn Anh / Đạt for D-03 | Enter the independent checks and the team's decision in the [Sprint 1 human review record](../sprints/SPRINT_1.md#human-review-record). |
+| S1-10 staging scope and S1-11 evidence | Hưng / Tá Anh with the team | Record the D-06 decision, environment or blocker, remaining defects and the actual reviewer conclusion. |
+
+For the second-machine run, enter the tester, date, commit, OS, browser and tool versions once. Copy the row for each walkthrough step or AC checked. If setup stops early, record the first failing command or step, mark the later steps pending, and name the follow-up owner. [Sprint 1 backlog](../sprints/SPRINT_1.md#testing-and-acceptance) · [Definition of Done](../PROJECT_SPEC.md#definition-of-done)
+
+Tester / date: _____ · Commit: _____ · OS / browser / tool versions: _____
+
+| Step or AC | Command or browser action | Expected | Observed | Pass / fail / blocked / pending | Evidence or issue and follow-up owner |
+| --- | --- | --- | --- | --- | --- |
+| _Next team run_ | | | | Pending | |
