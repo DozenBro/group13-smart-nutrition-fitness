@@ -12,7 +12,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Leg_Diagonal_Bound/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=p3x_hrbay8o"
     },
     {
       "name": "Backward Medicine Ball Throw",
@@ -26,7 +28,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Backward_Medicine_Ball_Throw/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=j2iNY9aLmys"
     },
     {
       "name": "Bench Jump",
@@ -40,7 +44,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Jump/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=HJZh-12p6vg"
     },
     {
       "name": "Bench Sprint",
@@ -54,7 +60,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Sprint/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=fC4GiRdITqE"
     },
     {
       "name": "Bicycling",
@@ -68,7 +76,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bicycling/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=dieOsJlsvpM"
     },
     {
       "name": "Bicycling, Stationary",
@@ -82,7 +92,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bicycling_Stationary/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=NAJXdxxxJiU"
     },
     {
       "name": "Box Jump (Multiple Response)",
@@ -96,7 +108,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Box_Jump_Multiple_Response/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=OubJ6uPofF0"
     },
     {
       "name": "Box Skip",
@@ -110,7 +124,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Box_Skip/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=bXgFx93CGow"
     },
     {
       "name": "Carioca Quick Step",
@@ -124,7 +140,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Carioca_Quick_Step/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=5UtlTl-7bio"
     },
     {
       "name": "Catch and Overhead Throw",
@@ -138,7 +156,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Catch_and_Overhead_Throw/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=70KELwsUjMA"
     },
     {
       "name": "Chest Push from 3 point stance",
@@ -152,7 +172,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chest_Push_from_3_point_stance/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=GtpCF3n_3Qw"
     },
     {
       "name": "Chest Push (multiple response)",
@@ -166,7 +188,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chest_Push_multiple_response/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=VesHgJR14E8"
     },
     {
       "name": "Chest Push (single response)",
@@ -180,7 +204,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chest_Push_single_response/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=8uEWEYahoXg"
     },
     {
       "name": "Chest Push with Run Release",
@@ -194,7 +220,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chest_Push_with_Run_Release/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=8fXfwG4ftaQ"
     },
     {
       "name": "Depth Jump Leap",
@@ -208,7 +236,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Depth_Jump_Leap/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=V2e-wz6AIhk"
     },
     {
       "name": "Double Leg Butt Kick",
@@ -222,7 +252,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Double_Leg_Butt_Kick/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ShhQ7uV9gT8"
     },
     {
       "name": "Drop Push",
@@ -236,7 +268,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Drop_Push/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=bvwg4D9UWGI"
     },
     {
       "name": "Dumbbell Seated Box Jump",
@@ -250,7 +284,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Seated_Box_Jump/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=XswKRtk4mGc"
     },
     {
       "name": "Elliptical Trainer",
@@ -264,7 +300,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Elliptical_Trainer/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=YWfswVvOaiI"
     },
     {
       "name": "Fast Skipping",
@@ -278,7 +316,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Fast_Skipping/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=vEJ7XbbAMAg"
     },
     {
       "name": "Front Box Jump",
@@ -292,7 +332,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Box_Jump/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=G-bxQY57mKc"
     },
     {
       "name": "Front Cone Hops (or hurdle hops)",
@@ -306,7 +348,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Cone_Hops_or_hurdle_hops/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=FXb-dUkGL5o"
     },
     {
       "name": "Heavy Bag Thrust",
@@ -320,7 +364,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Heavy_Bag_Thrust/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=7EHSN5T-ZQE"
     },
     {
       "name": "Hurdle Hops",
@@ -334,7 +380,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hurdle_Hops/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=MRieBuzWWG8"
     },
     {
       "name": "Incline Push-Up Depth Jump",
@@ -348,7 +396,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up_Depth_Jump/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=NEdo_I3OuVk"
     },
     {
       "name": "Isometric Chest Squeezes",
@@ -362,7 +412,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Isometric_Chest_Squeezes/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=nHLI2INhwmY"
     },
     {
       "name": "Jogging, Treadmill",
@@ -376,7 +428,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Jogging_Treadmill/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=K6I24WgiiPw"
     },
     {
       "name": "Knee Tuck Jump",
@@ -390,7 +444,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Knee_Tuck_Jump/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=4hXaSh2WlyE"
     },
     {
       "name": "Kneeling Arm Drill",
@@ -404,7 +460,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Kneeling_Arm_Drill/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ZeLS3ASvMDU"
     },
     {
       "name": "Lateral Bound",
@@ -418,7 +476,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lateral_Bound/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ZkYORFHgRTw"
     },
     {
       "name": "Lateral Box Jump",
@@ -432,7 +492,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lateral_Box_Jump/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=G-bxQY57mKc"
     },
     {
       "name": "Lateral Cone Hops",
@@ -446,7 +508,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lateral_Cone_Hops/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=IjDguatdRKw"
     },
     {
       "name": "Linear 3-Part Start Technique",
@@ -460,7 +524,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Linear_3-Part_Start_Technique/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=dcUvm0wKUao"
     },
     {
       "name": "Linear Acceleration Wall Drill",
@@ -474,7 +540,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Linear_Acceleration_Wall_Drill/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=Qt6q--Lx4KM"
     },
     {
       "name": "Linear Depth Jump",
@@ -488,7 +556,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Linear_Depth_Jump/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=V2e-wz6AIhk"
     },
     {
       "name": "Medicine Ball Chest Pass",
@@ -502,7 +572,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Medicine_Ball_Chest_Pass/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=IeOeonCFarM"
     },
     {
       "name": "Medicine Ball Full Twist",
@@ -516,7 +588,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Medicine_Ball_Full_Twist/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=CWpO0XcS484"
     },
     {
       "name": "Medicine Ball Scoop Throw",
@@ -530,7 +604,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Medicine_Ball_Scoop_Throw/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=HLwSkCBM_xY"
     },
     {
       "name": "Mountain Climbers",
@@ -544,7 +620,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Mountain_Climbers/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=hZb6jTbCLeE"
     },
     {
       "name": "Moving Claw Series",
@@ -558,7 +636,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Moving_Claw_Series/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=d6M3mfAt90E"
     },
     {
       "name": "Overhead Slam",
@@ -572,7 +652,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Overhead_Slam/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=uuIJroNfvdQ"
     },
     {
       "name": "Plyo Push-up",
@@ -586,7 +668,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plyo_Push-up/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=Y-uF4F3mQIs"
     },
     {
       "name": "Prowler Sprint",
@@ -600,7 +684,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Prowler_Sprint/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=QaTrePoCT4g"
     },
     {
       "name": "Quick Leap",
@@ -614,7 +700,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Quick_Leap/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=j0nl5dWuqN4"
     },
     {
       "name": "Recumbent Bike",
@@ -628,7 +716,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Recumbent_Bike/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=XugMoMDxyhM"
     },
     {
       "name": "Return Push from Stance",
@@ -642,7 +732,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Return_Push_from_Stance/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=YSuIZ6CbOQs"
     },
     {
       "name": "Rocket Jump",
@@ -656,7 +748,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rocket_Jump/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=uphATRHKIoo"
     },
     {
       "name": "Rope Jumping",
@@ -670,7 +764,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rope_Jumping/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=vEJ7XbbAMAg"
     },
     {
       "name": "Rowing, Stationary",
@@ -684,7 +780,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rowing_Stationary/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ZN0J6qKCIrI"
     },
     {
       "name": "Running, Treadmill",
@@ -698,7 +796,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Running_Treadmill/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=K6I24WgiiPw"
     },
     {
       "name": "Alternate Hammer Curl",
@@ -712,7 +812,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Hammer_Curl/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=Hy5L3-QJETc"
     },
     {
       "name": "Alternate Incline Dumbbell Curl",
@@ -726,7 +828,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Incline_Dumbbell_Curl/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=uCUaRFlA9vE"
     },
     {
       "name": "Alternating Cable Shoulder Press",
@@ -740,7 +844,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternating_Cable_Shoulder_Press/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ERgUy2_D_aM"
     },
     {
       "name": "Alternating Deltoid Raise",
@@ -754,7 +860,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternating_Deltoid_Raise/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=UFcaodmbXd8"
     },
     {
       "name": "Alternating Floor Press",
@@ -768,7 +876,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternating_Floor_Press/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=mj9lh8cdTWc"
     },
     {
       "name": "Alternating Hang Clean",
@@ -782,7 +892,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternating_Hang_Clean/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=frSZNeT0FIk"
     },
     {
       "name": "Alternating Kettlebell Press",
@@ -796,7 +908,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternating_Kettlebell_Press/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ykyeHMRKQPU"
     },
     {
       "name": "Alternating Kettlebell Row",
@@ -810,7 +924,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternating_Kettlebell_Row/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=JEC5QU-_t1Q"
     },
     {
       "name": "Alternating Renegade Row",
@@ -824,7 +940,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternating_Renegade_Row/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=YUMXGLL2IKE"
     },
     {
       "name": "Anti-Gravity Press",
@@ -838,7 +956,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Anti-Gravity_Press/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=3YVs5FYe0sY"
     },
     {
       "name": "Arnold Dumbbell Press",
@@ -852,7 +972,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Arnold_Dumbbell_Press/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=Tux8PGVa9wQ"
     },
     {
       "name": "Around The Worlds",
@@ -866,7 +988,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Around_The_Worlds/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=kaZR4a52bog"
     },
     {
       "name": "Back Flyes - With Bands",
@@ -880,7 +1004,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Back_Flyes_-_With_Bands/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=DCw8_gkPnuo"
     },
     {
       "name": "Backward Drag",
@@ -893,7 +1019,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Backward_Drag/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=k7JsvdG9sSo"
     },
     {
       "name": "Balance Board",
@@ -907,7 +1035,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Balance_Board/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=OYT91K6WwT0"
     },
     {
       "name": "Ball Leg Curl",
@@ -921,7 +1051,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ball_Leg_Curl/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=_lgE0gPvbik"
     },
     {
       "name": "Band Assisted Pull-Up",
@@ -935,7 +1067,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Assisted_Pull-Up/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=pZozI1iaW0k"
     },
     {
       "name": "Band Good Morning",
@@ -948,7 +1082,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Good_Morning/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=rQmkPvfcaSU"
     },
     {
       "name": "Band Good Morning (Pull Through)",
@@ -961,7 +1097,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Good_Morning_Pull_Through/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=rQmkPvfcaSU"
     },
     {
       "name": "Band Hip Adductions",
@@ -975,7 +1113,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Hip_Adductions/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=z1TDh_QyPK8"
     },
     {
       "name": "Band Pull Apart",
@@ -989,7 +1129,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Pull_Apart/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=stwYTTPXubo"
     },
     {
       "name": "Band Skull Crusher",
@@ -1003,7 +1145,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Skull_Crusher/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=cGTHzM1eJdo"
     },
     {
       "name": "Barbell Bench Press - Medium Grip",
@@ -1017,7 +1161,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ukDEXCXJxdM"
     },
     {
       "name": "Barbell Curl",
@@ -1031,7 +1177,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Curl/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=54x2WF1_Suc"
     },
     {
       "name": "Barbell Curls Lying Against An Incline",
@@ -1045,7 +1193,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Curls_Lying_Against_An_Incline/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=5X4JDhlPOXk"
     },
     {
       "name": "Barbell Full Squat",
@@ -1059,7 +1209,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Full_Squat/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=dW3zj79xfrc"
     },
     {
       "name": "Barbell Glute Bridge",
@@ -1072,7 +1224,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Glute_Bridge/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=0od5lwWMGV8"
     },
     {
       "name": "Barbell Guillotine Bench Press",
@@ -1086,7 +1240,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Guillotine_Bench_Press/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=JoQzYjQP7uU"
     },
     {
       "name": "Barbell Hack Squat",
@@ -1100,7 +1256,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hack_Squat/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ctsudqH6YEM"
     },
     {
       "name": "Barbell Hip Thrust",
@@ -1113,7 +1271,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hip_Thrust/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=7oZ_S73UdXU"
     },
     {
       "name": "Barbell Incline Bench Press - Medium Grip",
@@ -1127,7 +1287,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=98HWfiRonkE"
     },
     {
       "name": "Barbell Incline Shoulder Raise",
@@ -1141,7 +1303,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Incline_Shoulder_Raise/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=V3BNe4vJX60"
     },
     {
       "name": "Barbell Lunge",
@@ -1155,7 +1319,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Lunge/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=NcDtORTfVNQ"
     },
     {
       "name": "Barbell Rear Delt Row",
@@ -1169,7 +1335,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Rear_Delt_Row/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=HRo7m_Dfpxw"
     },
     {
       "name": "Barbell Seated Calf Raise",
@@ -1183,7 +1351,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Seated_Calf_Raise/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=gpXQwBBzRz0"
     },
     {
       "name": "Barbell Shoulder Press",
@@ -1197,7 +1367,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Shoulder_Press/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=zoN5EH50Dro"
     },
     {
       "name": "Barbell Shrug",
@@ -1211,7 +1383,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Shrug/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=0Jmi-byV8ns"
     },
     {
       "name": "Barbell Shrug Behind The Back",
@@ -1225,7 +1399,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Shrug_Behind_The_Back/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=nd8eNnkFOKU"
     },
     {
       "name": "Barbell Side Split Squat",
@@ -1239,7 +1415,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Side_Split_Squat/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=or1frhkjBDc"
     },
     {
       "name": "Barbell Squat",
@@ -1253,7 +1431,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=dW3zj79xfrc"
     },
     {
       "name": "Barbell Squat To A Bench",
@@ -1267,7 +1447,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat_To_A_Bench/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=tNUq6b5t11Q"
     },
     {
       "name": "Barbell Step Ups",
@@ -1281,7 +1463,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Step_Ups/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=PzDbmqL6qo8"
     },
     {
       "name": "Barbell Walking Lunge",
@@ -1295,7 +1479,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Walking_Lunge/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=La8YR6wCsEE"
     },
     {
       "name": "Battling Ropes",
@@ -1309,7 +1495,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Battling_Ropes/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=X5g7P_M8Wo4"
     },
     {
       "name": "Bear Crawl Sled Drags",
@@ -1322,7 +1510,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bear_Crawl_Sled_Drags/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=PpQFyr4IBjw"
     },
     {
       "name": "Bench Dips",
@@ -1336,7 +1526,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Dips/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=4ua3MzaU0QU"
     },
     {
       "name": "Bench Press - Powerlifting",
@@ -1349,7 +1541,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Press_-_Powerlifting/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=hWbUlkb5Ms4"
     },
     {
       "name": "Bench Press - With Bands",
@@ -1363,7 +1557,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Press_-_With_Bands/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=Go9VC4bH8Ac"
     },
     {
       "name": "Bench Press with Chains",
@@ -1376,7 +1572,9 @@
         "muscle_gain"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Press_with_Chains/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=hWbUlkb5Ms4"
     },
     {
       "name": "Bent-Arm Barbell Pullover",
@@ -1390,7 +1588,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent-Arm_Barbell_Pullover/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=3QiBnN2r51I"
     },
     {
       "name": "3/4 Sit-Up",
@@ -1405,7 +1605,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/3_4_Sit-Up/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=vvmcVK0CfHc"
     },
     {
       "name": "90/90 Hamstring",
@@ -1418,7 +1620,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/90_90_Hamstring/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=Ce0UbD1mh-c"
     },
     {
       "name": "Ab Crunch Machine",
@@ -1433,7 +1637,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ab_Crunch_Machine/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=3zJxX6PvwCc"
     },
     {
       "name": "Ab Roller",
@@ -1448,7 +1654,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ab_Roller/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=MinlHnG7j4k"
     },
     {
       "name": "Adductor",
@@ -1461,7 +1669,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Adductor/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ktLkqP1upq0"
     },
     {
       "name": "Adductor/Groin",
@@ -1474,7 +1684,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Adductor_Groin/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=2lB5RL91yWo"
     },
     {
       "name": "Advanced Kettlebell Windmill",
@@ -1489,7 +1701,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Advanced_Kettlebell_Windmill/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=MP9GRrr18Yc"
     },
     {
       "name": "Air Bike",
@@ -1504,7 +1718,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Air_Bike/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=KC-ZSfOmXgE"
     },
     {
       "name": "All Fours Quad Stretch",
@@ -1517,7 +1733,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/All_Fours_Quad_Stretch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=APcg5AOOqKo"
     },
     {
       "name": "Alternate Heel Touchers",
@@ -1532,7 +1750,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Heel_Touchers/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=i-BBrCVNT9A"
     },
     {
       "name": "Ankle Circles",
@@ -1545,7 +1765,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ankle_Circles/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=9tFDZqo-X3o"
     },
     {
       "name": "Ankle On The Knee",
@@ -1558,7 +1780,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ankle_On_The_Knee/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ElrpduJn92Y"
     },
     {
       "name": "Anterior Tibialis-SMR",
@@ -1571,7 +1795,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Anterior_Tibialis-SMR/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=pQcvW08rnAk"
     },
     {
       "name": "Arm Circles",
@@ -1584,7 +1810,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Arm_Circles/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=UVMEnIaY8aU"
     },
     {
       "name": "Atlas Stone Trainer",
@@ -1599,7 +1827,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Atlas_Stone_Trainer/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=JqDm3nZiglk"
     },
     {
       "name": "Atlas Stones",
@@ -1614,7 +1844,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Atlas_Stones/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=JqDm3nZiglk"
     },
     {
       "name": "Axle Deadlift",
@@ -1629,7 +1861,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Axle_Deadlift/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ZaTM37cfiDs"
     },
     {
       "name": "Barbell Ab Rollout",
@@ -1644,7 +1878,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Ab_Rollout/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=AWMNii_irK0"
     },
     {
       "name": "Barbell Ab Rollout - On Knees",
@@ -1659,7 +1895,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Ab_Rollout_-_On_Knees/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=MinlHnG7j4k"
     },
     {
       "name": "Barbell Deadlift",
@@ -1674,7 +1912,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Deadlift/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ZaTM37cfiDs"
     },
     {
       "name": "Barbell Rollout from Bench",
@@ -1689,7 +1929,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Rollout_from_Bench/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=3C1TRMJveXo"
     },
     {
       "name": "Barbell Side Bend",
@@ -1704,7 +1946,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Side_Bend/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=PFd64WJMGws"
     },
     {
       "name": "Behind Head Chest Stretch",
@@ -1717,7 +1961,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Behind_Head_Chest_Stretch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=h4M4XmCBFd8"
     },
     {
       "name": "Bent-Knee Hip Raise",
@@ -1732,7 +1978,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent-Knee_Hip_Raise/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=lMhAj27-n3w"
     },
     {
       "name": "Bent Press",
@@ -1747,7 +1995,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Press/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=24OrpiMWwEc"
     },
     {
       "name": "Bosu Ball Cable Crunch With Side Bends",
@@ -1762,7 +2012,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bosu_Ball_Cable_Crunch_With_Side_Bends/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=4mIbpBoWuWo"
     },
     {
       "name": "Bottoms Up",
@@ -1777,7 +2029,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bottoms_Up/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=TJjRZBpY75I"
     },
     {
       "name": "Brachialis-SMR",
@@ -1790,7 +2044,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Brachialis-SMR/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ohlVY9s2jUQ"
     },
     {
       "name": "Butt-Ups",
@@ -1805,7 +2061,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butt-Ups/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=sCqwutevC7o"
     },
     {
       "name": "Cable Crunch",
@@ -1820,7 +2078,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Crunch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=dkGwcfo9zto"
     },
     {
       "name": "Cable Judo Flip",
@@ -1835,7 +2095,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Judo_Flip/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=7XgTMad7Dp4"
     },
     {
       "name": "Cable Reverse Crunch",
@@ -1850,7 +2112,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Reverse_Crunch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=dkGwcfo9zto"
     },
     {
       "name": "Cable Russian Twists",
@@ -1865,7 +2129,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Russian_Twists/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ZUVe_Jcuos0"
     },
     {
       "name": "Cable Seated Crunch",
@@ -1880,7 +2146,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Seated_Crunch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=dkGwcfo9zto"
     },
     {
       "name": "Calf Stretch Elbows Against Wall",
@@ -1893,7 +2161,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Calf_Stretch_Elbows_Against_Wall/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=tUA4MO1kXV8"
     },
     {
       "name": "Calf Stretch Hands Against Wall",
@@ -1906,7 +2176,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Calf_Stretch_Hands_Against_Wall/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=tUA4MO1kXV8"
     },
     {
       "name": "Calves-SMR",
@@ -1919,7 +2191,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Calves-SMR/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=oqAoeFPr9As"
     },
     {
       "name": "Cat Stretch",
@@ -1932,7 +2206,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cat_Stretch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=1Y0YjXS9sKI"
     },
     {
       "name": "Chair Leg Extended Stretch",
@@ -1945,7 +2221,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chair_Leg_Extended_Stretch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=RYuWh_ALzpQ"
     },
     {
       "name": "Chair Lower Back Stretch",
@@ -1958,7 +2236,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chair_Lower_Back_Stretch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=oi4Dq7uZfEg"
     },
     {
       "name": "Chair Upper Body Stretch",
@@ -1971,7 +2251,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chair_Upper_Body_Stretch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ymOcpNW6vVY"
     },
     {
       "name": "Chest And Front Of Shoulder Stretch",
@@ -1984,7 +2266,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chest_And_Front_Of_Shoulder_Stretch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=fKrrITz4zRc"
     },
     {
       "name": "Chest Stretch on Stability Ball",
@@ -1997,7 +2281,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chest_Stretch_on_Stability_Ball/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=iMCcMGTiuGU"
     },
     {
       "name": "Child's Pose",
@@ -2010,7 +2296,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Childs_Pose/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=kH12QrSGedM"
     },
     {
       "name": "Chin To Chest Stretch",
@@ -2023,7 +2311,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chin_To_Chest_Stretch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=77XLKpynpiY"
     },
     {
       "name": "Cocoons",
@@ -2038,7 +2328,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cocoons/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=t2vQj0PmdCE"
     },
     {
       "name": "Cross-Body Crunch",
@@ -2053,7 +2345,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cross-Body_Crunch/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=t-3HyduZf1w"
     },
     {
       "name": "Crossover Reverse Lunge",
@@ -2066,7 +2360,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crossover_Reverse_Lunge/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=mzPFverp8tM"
     },
     {
       "name": "Crunch - Hands Overhead",
@@ -2081,7 +2377,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crunch_-_Hands_Overhead/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=ynYEKNQ67oU"
     },
     {
       "name": "Crunch - Legs On Exercise Ball",
@@ -2096,7 +2394,9 @@
         "maintenance"
       ],
       "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-      "review_status": "approved"
+      "review_status": "approved",
+      "image_url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crunch_-_Legs_On_Exercise_Ball/0.jpg",
+      "video_url": "https://www.youtube.com/watch?v=G1elBtmnfOY"
     }
   ]
 }

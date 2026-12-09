@@ -34,6 +34,8 @@ class ExerciseInput(BaseModel):
     activity_unit: Unit
     goal_tags: list[Goal] = Field(min_length=1)
     source: short_text(255)
+    image_url: str | None = Field(default=None, max_length=500)
+    video_url: str | None = Field(default=None, max_length=500)
     review_status: ReviewStatus = 'pending'
 
 
@@ -52,6 +54,8 @@ class ExerciseOutput(BaseModel):
     activity_unit: str
     goal_tags: list[str]
     source: str
+    image_url: str | None = None
+    video_url: str | None = None
     review_status: str
     is_active: bool
 
@@ -66,6 +70,8 @@ class PlanItemOutput(BaseModel):
     exercise_id: int
     exercise_name: str
     instructions: str
+    image_url: str | None = None
+    video_url: str | None = None
     sets: int
     reps: int | None
     duration_seconds: int | None
