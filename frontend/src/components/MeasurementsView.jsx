@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { healthApi, measurementApi } from '../api';
+import { formatVietnamDateTime } from '../dateUtils';
 import HistoryChart from './HistoryChart';
 
 const FIELD_LABELS = {
@@ -12,6 +13,10 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
   const [rows, setRows] = useState([]);
   const [estimate, setEstimate] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [estimateError, setEstimateError] = useState('');
+  const [retryingEstimate, setRetryingEstimate] = useState(false);
   const [saving, setSaving] = useState(false);
   const [weight, setWeight] = useState('');
   const [height, setHeight] = useState('');
@@ -20,22 +25,58 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
 
   async function loadDashboard() {
     setLoading(true);
-    setError('');
+    setHistoryError('');
+    setEstimateError('');
     try {
-      const [historyData, estimateData] = await Promise.all([
+      const [historyRes, estimateRes] = await Promise.allSettled([
         measurementApi.list(),
         healthApi.estimate(),
       ]);
-      setRows(historyData);
+
+      if (
+        (historyRes.status === 'rejected' && historyRes.reason?.status === 401) ||
+        (estimateRes.status === 'rejected' && estimateRes.reason?.status === 401)
+      ) {
+        onSessionExpired();
+        return;
+      }
+
+      if (historyRes.status === 'fulfilled') {
+        setRows(historyRes.value);
+        setHistoryLoaded(true);
+      } else {
+        setHistoryError(historyRes.reason?.message || 'Unable to load measurement history.');
+      }
+
+      if (estimateRes.status === 'fulfilled') {
+        setEstimate(estimateRes.value);
+      } else {
+        setEstimate(null);
+        setEstimateError(
+          estimateRes.reason?.message || 'Estimated TDEE is temporarily unavailable.'
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function retryEstimate() {
+    if (retryingEstimate) return;
+    setRetryingEstimate(true);
+    setEstimateError('');
+    try {
+      const estimateData = await healthApi.estimate();
       setEstimate(estimateData);
     } catch (e) {
       if (e.status === 401) {
         onSessionExpired();
         return;
       }
-      setError(e.message || 'Unable to connect to the server.');
+      setEstimate(null);
+      setEstimateError(e.message || 'Estimated TDEE is still unavailable.');
     } finally {
-      setLoading(false);
+      setRetryingEstimate(false);
     }
   }
 
@@ -56,10 +97,26 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
     try {
       const row = await measurementApi.create(Number(weight), Number(height));
       setRows((previous) => [row, ...previous].slice(0, 30));
-      setMessage('Measurement saved. Dashboard updated.');
+      setHistoryLoaded(true);
+      setHistoryError('');
       setWeight('');
-      const updatedEstimate = await healthApi.estimate();
-      setEstimate(updatedEstimate);
+      setMessage('Measurement saved. Dashboard updated.');
+
+      try {
+        const updatedEstimate = await healthApi.estimate();
+        setEstimate(updatedEstimate);
+        setEstimateError('');
+      } catch (estimateErr) {
+        if (estimateErr.status === 401) {
+          onSessionExpired();
+          return;
+        }
+        setEstimate(null);
+        setEstimateError(
+          estimateErr.message ||
+            'Measurement was saved, but the TDEE estimate could not be refreshed.'
+        );
+      }
     } catch (e) {
       if (e.status === 401) {
         onSessionExpired();
@@ -74,6 +131,10 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
   const missingLabels = (estimate?.tdee_missing_fields || []).map(
     (f) => FIELD_LABELS[f] || f
   );
+
+  // Per D-02: an unavailable estimate must leave saved BMI and history visible.
+  const latestBmi = estimate?.bmi ?? (rows.length > 0 ? rows[0].bmi : null);
+  const hasMeasurements = rows.length > 0 || estimate?.measurement_id != null;
 
   return (
     <div className="layout">
@@ -112,7 +173,7 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
 
       <section aria-labelledby="history-title">
         <div className="section-heading">
-          <h2 id="history-title">Health dashboard & history</h2>
+          <h2 id="history-title">Health dashboard &amp; history</h2>
           <button type="button" className="secondary" onClick={loadDashboard} disabled={loading || saving}>
             Reload
           </button>
@@ -122,14 +183,18 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
           <p role="status">Loading dashboard…</p>
         ) : (
           <>
+            {historyError && <p role="alert" className="error">{historyError}</p>}
+
             <div className="metrics-grid">
               <div className="metric-card">
                 <span className="metric-label">Latest BMI</span>
-                {estimate?.bmi != null ? (
+                {latestBmi != null ? (
                   <>
-                    <strong className="metric-value">{estimate.bmi.toFixed(2)}</strong>
+                    <strong className="metric-value">{Number(latestBmi).toFixed(2)}</strong>
                     <span className="metric-sub">kg / m²</span>
                   </>
+                ) : historyError && !historyLoaded ? (
+                  <p className="empty">Saved BMI could not be loaded.</p>
                 ) : (
                   <p className="empty">Record your first measurement to see BMI.</p>
                 )}
@@ -137,12 +202,26 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
 
               <div className="metric-card">
                 <span className="metric-label">Estimated TDEE</span>
-                {estimate?.tdee != null ? (
+                {estimateError ? (
+                  <div className="missing-prompt">
+                    <p role="alert" className="warning" style={{ margin: 0 }}>
+                      {estimateError}
+                    </p>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={retryEstimate}
+                      disabled={retryingEstimate}
+                    >
+                      {retryingEstimate ? 'Retrying…' : 'Retry estimate'}
+                    </button>
+                  </div>
+                ) : estimate?.tdee != null ? (
                   <>
                     <strong className="metric-value">{estimate.tdee.toFixed(2)} kcal/day</strong>
                     <span className="metric-sub">Daily energy expenditure estimate</span>
                   </>
-                ) : estimate?.measurement_id == null ? (
+                ) : !hasMeasurements ? (
                   <p className="empty">Record your first measurement first.</p>
                 ) : (
                   <div className="missing-prompt">
@@ -160,19 +239,26 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
 
             <HistoryChart rows={rows} />
 
-            {rows.length === 0 ? (
+            {!historyLoaded && historyError ? (
+              <div className="missing-prompt">
+                <p className="empty">Measurement history could not be loaded from the server.</p>
+                <button type="button" className="secondary" onClick={loadDashboard}>
+                  Try again
+                </button>
+              </div>
+            ) : rows.length === 0 ? (
               <p className="empty">No measurements yet. Add your first record.</p>
             ) : (
               <div className="table-scroll">
                 <table>
-                  <caption>The 30 most recent records, newest first.</caption>
+                  <caption>The 30 most recent records, newest first (UTC+7).</caption>
                   <thead>
                     <tr><th>Recorded at</th><th>kg</th><th>cm</th><th>BMI</th></tr>
                   </thead>
                   <tbody>
                     {rows.map((row) => (
                       <tr key={row.id}>
-                        <td>{new Date(row.created_at).toLocaleString('en-GB')}</td>
+                        <td>{formatVietnamDateTime(row.created_at)}</td>
                         <td>{row.weight_kg}</td>
                         <td>{row.height_cm}</td>
                         <td>{row.bmi.toFixed(2)}</td>

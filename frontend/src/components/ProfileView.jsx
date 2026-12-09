@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { profileApi } from '../api';
+import { formatVietnamDateTime } from '../dateUtils';
 
 const ACTIVITY_OPTIONS = [
   { value: 'sedentary', label: 'Sedentary (little or no exercise)' },
@@ -15,13 +16,14 @@ export default function ProfileView({ onSessionExpired }) {
   const [sex, setSex] = useState('');
   const [activityLevel, setActivityLevel] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
   async function loadProfile() {
     setLoading(true);
-    setError('');
+    setLoadError('');
     try {
       const data = await profileApi.get();
       setSavedProfile(data);
@@ -33,7 +35,7 @@ export default function ProfileView({ onSessionExpired }) {
         onSessionExpired();
         return;
       }
-      setError(e.message || 'Unable to load profile.');
+      setLoadError(e.message || 'Unable to load profile.');
     } finally {
       setLoading(false);
     }
@@ -146,18 +148,28 @@ export default function ProfileView({ onSessionExpired }) {
           </button>
         </div>
 
-        {!hasSaved ? (
+        {loadError && !savedProfile ? (
+          <div className="missing-prompt">
+            <p role="alert" className="error" style={{ margin: 0 }}>{loadError}</p>
+            <button type="button" className="secondary" onClick={loadProfile}>
+              Try again
+            </button>
+          </div>
+        ) : !hasSaved ? (
           <p className="empty">Your profile is not set yet. Complete the form to enable TDEE calculations.</p>
         ) : (
-          <dl className="profile-summary">
-            <div><dt>Age</dt><dd>{savedProfile.age_years} years</dd></div>
-            <div><dt>Sex</dt><dd>{savedProfile.sex_for_equation}</dd></div>
-            <div>
-              <dt>Activity level</dt>
-              <dd>{ACTIVITY_OPTIONS.find((o) => o.value === savedProfile.activity_level)?.label || savedProfile.activity_level}</dd>
-            </div>
-            <div><dt>Last updated</dt><dd>{new Date(savedProfile.updated_at).toLocaleString('en-GB')}</dd></div>
-          </dl>
+          <>
+            {loadError && <p role="alert" className="error">{loadError}</p>}
+            <dl className="profile-summary">
+              <div><dt>Age</dt><dd>{savedProfile.age_years} years</dd></div>
+              <div><dt>Sex</dt><dd>{savedProfile.sex_for_equation}</dd></div>
+              <div>
+                <dt>Activity level</dt>
+                <dd>{ACTIVITY_OPTIONS.find((o) => o.value === savedProfile.activity_level)?.label || savedProfile.activity_level}</dd>
+              </div>
+              <div><dt>Last updated (UTC+7)</dt><dd>{formatVietnamDateTime(savedProfile.updated_at)}</dd></div>
+            </dl>
+          </>
         )}
       </section>
     </div>

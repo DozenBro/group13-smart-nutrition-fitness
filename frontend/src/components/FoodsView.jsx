@@ -19,6 +19,7 @@ const EMPTY_FORM = {
 export default function FoodsView() {
   const [foods, setFoods] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState('');
@@ -34,7 +35,7 @@ export default function FoodsView() {
 
   async function loadFoods(overrides = null) {
     setLoading(true);
-    setError('');
+    setLoadError('');
     const params = overrides || {
       meal_slot: mealSlot.trim(),
       max_price_vnd: maxPrice.trim(),
@@ -43,7 +44,7 @@ export default function FoodsView() {
     try {
       setFoods(await foodApi.list(params));
     } catch (e) {
-      setError(e.message || 'Unable to load food list.');
+      setLoadError(e.message || 'Unable to load food list.');
     } finally {
       setLoading(false);
     }
@@ -296,6 +297,13 @@ export default function FoodsView() {
 
         {loading ? (
           <p role="status">Loading foods…</p>
+        ) : loadError ? (
+          <div className="missing-prompt">
+            <p role="alert" className="error" style={{ margin: 0 }}>{loadError}</p>
+            <button type="button" className="secondary" onClick={() => loadFoods()}>
+              Try again
+            </button>
+          </div>
         ) : foods.length === 0 ? (
           <p className="empty">No foods found.</p>
         ) : (

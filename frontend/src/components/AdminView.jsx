@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi } from '../api';
+import { formatVietnamDateTime } from '../dateUtils';
 
 export default function AdminView({ currentUser, onSessionExpired }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
   async function loadUsers() {
     setLoading(true);
+    setLoadError('');
     setError('');
     try {
       setUsers(await adminApi.listUsers());
@@ -18,7 +21,7 @@ export default function AdminView({ currentUser, onSessionExpired }) {
         onSessionExpired();
         return;
       }
-      setError(e.message || 'Unable to load accounts.');
+      setLoadError(e.message || 'Unable to load accounts.');
     } finally {
       setLoading(false);
     }
@@ -68,12 +71,19 @@ export default function AdminView({ currentUser, onSessionExpired }) {
 
       {loading ? (
         <p role="status">Loading accounts…</p>
+      ) : loadError ? (
+        <div className="missing-prompt">
+          <p role="alert" className="error" style={{ margin: 0 }}>{loadError}</p>
+          <button type="button" className="secondary" onClick={loadUsers}>
+            Try again
+          </button>
+        </div>
       ) : users.length === 0 ? (
         <p className="empty">No accounts found.</p>
       ) : (
         <div className="table-scroll">
           <table>
-            <caption>Registered accounts ordered by ID.</caption>
+            <caption>Registered accounts ordered by ID (UTC+7).</caption>
             <thead>
               <tr>
                 <th>ID</th>
@@ -97,7 +107,7 @@ export default function AdminView({ currentUser, onSessionExpired }) {
                         {u.is_locked ? 'Locked' : 'Active'}
                       </span>
                     </td>
-                    <td>{new Date(u.created_at).toLocaleString('en-GB')}</td>
+                    <td>{formatVietnamDateTime(u.created_at)}</td>
                     <td>
                       <button
                         type="button"

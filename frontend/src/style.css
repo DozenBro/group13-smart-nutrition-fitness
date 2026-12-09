@@ -31,8 +31,9 @@ th, td { padding: 12px 8px; border-bottom: 1px solid #e8eef0; white-space: nowra
 th { color: #596b75; font-size: .875rem; }
 caption { text-align: left; font-size: .875rem; margin: 10px 0; color: #596b75; }
 .empty { color: #596b75; padding: 16px 0; line-height: 1.6; }
-.error { padding: 12px; background: #fce9e7; color: #8b241c; line-height: 1.5; }
-.success { padding: 12px; background: #e5f3ec; color: #1e5b3e; line-height: 1.5; }
+.error { padding: 12px; background: #fce9e7; color: #8b241c; line-height: 1.5; border-radius: 6px; }
+.warning { padding: 12px; background: #fef7e0; color: #7c4d00; border-left: 3px solid #d97706; line-height: 1.5; border-radius: 6px; }
+.success { padding: 12px; background: #e5f3ec; color: #1e5b3e; line-height: 1.5; border-radius: 6px; }
 @media (max-width: 740px) { main { padding: 24px 16px; } .layout { grid-template-columns: 1fr; gap: 16px; } section { padding: 20px; } }
 .top-header {
   display: flex;

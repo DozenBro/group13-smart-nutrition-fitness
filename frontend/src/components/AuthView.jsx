@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { authApi, setToken } from '../api';
 
-export default function AuthView({ onLoginSuccess }) {
+export default function AuthView({ onLoginSuccess, notice = '', onClearNotice }) {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -13,6 +13,7 @@ export default function AuthView({ onLoginSuccess }) {
     setMode(nextMode);
     setError('');
     setMessage('');
+    if (onClearNotice) onClearNotice();
   }
 
   async function handleSubmit(event) {
@@ -103,6 +104,7 @@ export default function AuthView({ onLoginSuccess }) {
         </button>
       </form>
 
+      {notice && <p role="alert" className="warning">{notice}</p>}
       {error && <p role="alert" className="error">{error}</p>}
       {message && <p role="status" className="success">{message}</p>}
     </section>
