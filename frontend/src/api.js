@@ -126,7 +126,9 @@ export const workoutApi = {
   listExercises: (user, params = {}) => {
     const query = new URLSearchParams();
     if (params.category) query.set('category', params.category);
+    if (params.difficulty) query.set('difficulty', params.difficulty);
     if (params.goal) query.set('goal', params.goal);
+    if (params.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
     return request(qs ? `/api/exercises?${qs}` : '/api/exercises', {
       headers: workoutHeaders(user),
