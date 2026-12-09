@@ -47,7 +47,7 @@ class Food(Base):
     preference_tags: Mapped[str | None] = mapped_column(Text, nullable=True)  # Eg: "high-protein,no-pork"
     nutrition_source: Mapped[str] = mapped_column(String(255))
     price_source: Mapped[str] = mapped_column(String(255))
-    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    image_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default='true')
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -81,8 +81,8 @@ class Exercise(Base):
     activity_unit: Mapped[str] = mapped_column(String(20))
     goal_tags: Mapped[str] = mapped_column(Text)
     source: Mapped[str] = mapped_column(String(255))
-    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
-    video_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    image_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    video_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     review_status: Mapped[str] = mapped_column(String(20), default='pending', server_default='pending')
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

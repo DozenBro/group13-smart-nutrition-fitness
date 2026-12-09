@@ -47,7 +47,7 @@ class FoodInput(BaseModel):
     preference_tags: str | None = Field(default=None, max_length=500)
     nutrition_source: str = Field(min_length=1, max_length=255)
     price_source: str = Field(min_length=1, max_length=255)
-    image_url: str | None = Field(default=None, max_length=500)
+    image_url: str | None = Field(default=None, max_length=2000)
 
 
 class FoodOutput(BaseModel):

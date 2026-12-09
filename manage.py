@@ -97,6 +97,76 @@ def database_url(config, name):
     return f'postgresql+psycopg://fitness:{config["password"]}@127.0.0.1:{PG_PORT}/{name}'
 
 
+def sync_catalog_seed():
+    import csv
+    from decimal import Decimal
+    from sqlalchemy import select
+    from backend.database import SessionLocal
+    from backend.models import Exercise, ExerciseCategory, Food
+
+    ex_path = ROOT / 'data' / 'exercises_seed.json'
+    food_path = ROOT / 'data' / 'vietnamese_foods.csv'
+
+    with SessionLocal() as session:
+        if ex_path.exists():
+            categories = {c.name: c for c in session.scalars(select(ExerciseCategory))}
+            existing_ex = {e.name: e for e in session.scalars(select(Exercise))}
+            exercises = json.loads(ex_path.read_text(encoding='utf-8')).get('exercises', [])
+            for item in exercises:
+                cat = categories.get(item['category'])
+                if cat is None:
+                    cat = ExerciseCategory(name=item['category'])
+                    session.add(cat)
+                    session.flush()
+                    categories[item['category']] = cat
+                row = existing_ex.get(item['name'])
+                if row is None:
+                    session.add(Exercise(
+                        name=item['name'],
+                        category_id=cat.id,
+                        equipment=item['equipment'],
+                        difficulty=item['difficulty'],
+                        instructions=item['instructions'],
+                        activity_unit=item['activity_unit'],
+                        goal_tags=','.join(item['goal_tags']),
+                        source=item['source'],
+                        image_url=item.get('image_url'),
+                        video_url=item.get('video_url'),
+                        review_status=item.get('review_status', 'approved'),
+                    ))
+                else:
+                    if not row.image_url and item.get('image_url'):
+                        row.image_url = item['image_url']
+                    if not row.video_url and item.get('video_url'):
+                        row.video_url = item['video_url']
+
+        if food_path.exists():
+            existing_foods = {f.name: f for f in session.scalars(select(Food))}
+            with food_path.open('r', encoding='utf-8', newline='') as f:
+                for row_data in csv.DictReader(f):
+                    food = existing_foods.get(row_data['name'])
+                    img = row_data.get('image_url') or None
+                    if food is None:
+                        session.add(Food(
+                            name=row_data['name'],
+                            portion_desc=row_data['portion_desc'],
+                            calories=Decimal(row_data['calories']),
+                            protein_g=Decimal(row_data['protein_g']),
+                            carbs_g=Decimal(row_data['carbs_g']),
+                            fat_g=Decimal(row_data['fat_g']),
+                            price_vnd=int(row_data['price_vnd']),
+                            meal_slot=row_data['meal_slot'],
+                            preference_tags=row_data.get('preference_tags') or None,
+                            nutrition_source=row_data['nutrition_source'],
+                            price_source=row_data['price_source'],
+                            image_url=img,
+                        ))
+                    elif not food.image_url and img:
+                        food.image_url = img
+
+        session.commit()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['run', 'migrate', 'test', 'stop-db', 'create-admin', 'seed-demo'])
@@ -141,6 +211,7 @@ def main():
                 print("   Password: Admin123!")
 
     elif args.action == 'seed-demo':
+        sync_catalog_seed()
         from decimal import Decimal
         from backend.auth_utils import get_password_hash
         from backend.models import Measurement, User
@@ -184,6 +255,7 @@ def main():
     elif args.action == 'run':
         if not (ROOT / 'frontend/dist/index.html').exists():
             raise SystemExit('Build frontend first: cd frontend, npm install, npm run build.')
+        sync_catalog_seed()
         print('Open http://127.0.0.1:8013 and API docs at http://127.0.0.1:8013/docs', flush=True)
         execute([sys.executable, '-m', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', '8013'])
 

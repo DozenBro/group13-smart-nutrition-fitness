@@ -34,8 +34,8 @@ class ExerciseInput(BaseModel):
     activity_unit: Unit
     goal_tags: list[Goal] = Field(min_length=1)
     source: short_text(255)
-    image_url: str | None = Field(default=None, max_length=500)
-    video_url: str | None = Field(default=None, max_length=500)
+    image_url: str | None = Field(default=None, max_length=2000)
+    video_url: str | None = Field(default=None, max_length=2000)
     review_status: ReviewStatus = 'pending'
 
 
