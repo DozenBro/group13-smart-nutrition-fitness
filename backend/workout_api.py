@@ -1,12 +1,13 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from sqlalchemy import literal, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from .database import get_session
+from .dependencies import AdminDependency, CurrentUserDependency
 from .models import (
     Exercise, ExerciseCategory, PlanItem, WorkoutLog, WorkoutPlan, WorkoutSession,
 )
@@ -24,19 +25,8 @@ router = APIRouter(prefix='/api')
 SessionDependency = Annotated[Session, Depends(get_session)]
 
 
-def current_user_id(x_user_id: Annotated[int | None, Header()] = None) -> int:
-    if x_user_id is None:
-        raise HTTPException(status_code=401, detail='Authentication required.')
-    return x_user_id
-
-
-def require_admin(
-    user_id: Annotated[int, Depends(current_user_id)],
-    x_user_role: Annotated[str | None, Header()] = None,
-) -> int:
-    if x_user_role != 'admin':
-        raise HTTPException(status_code=403, detail='Administrator access required.')
-    return user_id
+def current_user_id(user: CurrentUserDependency) -> int:
+    return user.id
 
 
 def get_today() -> date:
@@ -44,7 +34,6 @@ def get_today() -> date:
 
 
 CurrentUser = Annotated[int, Depends(current_user_id)]
-AdminUser = Annotated[int, Depends(require_admin)]
 Today = Annotated[date, Depends(get_today)]
 
 
@@ -110,7 +99,7 @@ def list_categories(session: SessionDependency, user_id: CurrentUser):
 
 
 @router.post('/admin/exercise-categories', response_model=CategoryOutput, status_code=201)
-def create_category(data: CategoryInput, session: SessionDependency, admin: AdminUser):
+def create_category(data: CategoryInput, session: SessionDependency, admin: AdminDependency):
     row = ExerciseCategory(name=data.name)
     session.add(row)
     commit_or_conflict(session, 'A category with this name already exists.')
@@ -119,7 +108,7 @@ def create_category(data: CategoryInput, session: SessionDependency, admin: Admi
 
 
 @router.put('/admin/exercise-categories/{category_id}', response_model=CategoryOutput)
-def rename_category(category_id: int, data: CategoryInput, session: SessionDependency, admin: AdminUser):
+def rename_category(category_id: int, data: CategoryInput, session: SessionDependency, admin: AdminDependency):
     row = session.get(ExerciseCategory, category_id)
     if not row or not row.is_active:
         raise HTTPException(status_code=404, detail='Category not found.')
@@ -130,7 +119,7 @@ def rename_category(category_id: int, data: CategoryInput, session: SessionDepen
 
 
 @router.delete('/admin/exercise-categories/{category_id}', status_code=204)
-def archive_category(category_id: int, session: SessionDependency, admin: AdminUser):
+def archive_category(category_id: int, session: SessionDependency, admin: AdminDependency):
     row = session.get(ExerciseCategory, category_id)
     if not row or not row.is_active:
         raise HTTPException(status_code=404, detail='Category not found.')
@@ -157,14 +146,16 @@ def list_exercises(
         query = query.where(ExerciseCategory.name == category)
     if difficulty:
         query = query.where(Exercise.difficulty == difficulty)
+    if goal:
+        tags = literal(',') + Exercise.goal_tags + literal(',')
+        query = query.where(tags.contains(f',{goal},', autoescape=True))
     rows = session.scalars(query.order_by(Exercise.name.asc(), Exercise.id.asc()).limit(limit))
-    result = [exercise_output(r) for r in rows]
-    return [r for r in result if goal in r.goal_tags] if goal else result
+    return [exercise_output(r) for r in rows]
 
 
 @router.get('/admin/exercises', response_model=list[ExerciseOutput])
 def admin_list_exercises(
-    session: SessionDependency, admin: AdminUser,
+    session: SessionDependency, admin: AdminDependency,
     include_archived: bool = False,
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
 ):
@@ -176,7 +167,7 @@ def admin_list_exercises(
 
 
 @router.post('/admin/exercises', response_model=ExerciseOutput, status_code=201)
-def create_exercise(data: ExerciseInput, session: SessionDependency, admin: AdminUser):
+def create_exercise(data: ExerciseInput, session: SessionDependency, admin: AdminDependency):
     category = active_category(session, data.category)
     if not category:
         raise HTTPException(status_code=422, detail=f'Unknown category: {data.category}.')
@@ -194,7 +185,7 @@ def create_exercise(data: ExerciseInput, session: SessionDependency, admin: Admi
 
 
 @router.put('/admin/exercises/{exercise_id}', response_model=ExerciseOutput)
-def update_exercise(exercise_id: int, data: ExerciseInput, session: SessionDependency, admin: AdminUser):
+def update_exercise(exercise_id: int, data: ExerciseInput, session: SessionDependency, admin: AdminDependency):
     row = get_exercise_or_404(session, exercise_id)
     category = active_category(session, data.category)
     if not category:
@@ -211,7 +202,7 @@ def update_exercise(exercise_id: int, data: ExerciseInput, session: SessionDepen
 
 
 @router.delete('/admin/exercises/{exercise_id}', status_code=204)
-def archive_exercise(exercise_id: int, session: SessionDependency, admin: AdminUser):
+def archive_exercise(exercise_id: int, session: SessionDependency, admin: AdminDependency):
     row = get_exercise_or_404(session, exercise_id)
     if not row.is_active:
         raise HTTPException(status_code=404, detail='Exercise not found.')
@@ -220,7 +211,7 @@ def archive_exercise(exercise_id: int, session: SessionDependency, admin: AdminU
 
 
 @router.post('/admin/exercises/import')
-def import_exercises(data: ExerciseImport, session: SessionDependency, admin: AdminUser):
+def import_exercises(data: ExerciseImport, session: SessionDependency, admin: AdminDependency):
     existing = set(session.scalars(select(Exercise.name)))
     categories = {c.name: c for c in session.scalars(select(ExerciseCategory))}
     created = skipped = 0

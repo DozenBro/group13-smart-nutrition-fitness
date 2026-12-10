@@ -324,14 +324,14 @@ export default function WorkoutsView({ user }) {
     setError('');
     try {
       const [streakData, catData] = await Promise.all([
-        workoutApi.getStreak(user),
-        workoutApi.listCategories(user),
+        workoutApi.getStreak(),
+        workoutApi.listCategories(),
       ]);
       setStreak(streakData);
       setCategories(catData);
 
       try {
-        const current = await workoutApi.getCurrentPlan(user);
+        const current = await workoutApi.getCurrentPlan();
         setPlan(current);
         setGoal(current.goal);
         setSelectedDay((prev) =>
@@ -361,7 +361,7 @@ export default function WorkoutsView({ user }) {
     setCatalogLoading(true);
     setCatalogError('');
     try {
-      const data = await workoutApi.listExercises(user, {
+      const data = await workoutApi.listExercises({
         category: categoryValue || undefined,
         difficulty: difficultyValue || undefined,
         goal: goalValue || undefined,
@@ -393,7 +393,7 @@ export default function WorkoutsView({ user }) {
     setError('');
     setMessage('');
     try {
-      const created = await workoutApi.createPlan(user, goal);
+      const created = await workoutApi.createPlan(goal);
       setPlan(created);
       setSelectedDay('all');
       setMessage(`Generated new ${formatGoalLabel(goal).toLowerCase()} workout plan.`);
@@ -410,7 +410,7 @@ export default function WorkoutsView({ user }) {
     setError('');
     setMessage('');
     try {
-      const res = await workoutApi.completeSession(user, sessionId);
+      const res = await workoutApi.completeSession(sessionId);
       setPlan((prev) =>
         prev
           ? {
