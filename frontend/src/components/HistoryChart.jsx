@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatVietnamShortDate } from '../dateUtils';
 
 export default function HistoryChart({ rows }) {
   const [metric, setMetric] = useState('weight_kg');
@@ -34,10 +35,7 @@ export default function HistoryChart({ rows }) {
         : padLeft + (idx / (chronological.length - 1)) * chartW;
     const val = Number(row[metric]);
     const y = padTop + chartH - ((val - minVal) / (maxVal - minVal || 1)) * chartH;
-    const dateLabel = new Date(row.created_at).toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: '2-digit',
-    });
+    const dateLabel = formatVietnamShortDate(row.created_at);
     return { x, y, val, dateLabel, id: row.id };
   });
 

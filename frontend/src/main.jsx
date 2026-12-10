@@ -14,6 +14,7 @@ function App() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [activeTab, setActiveTab] = useState('measurements');
   const [loggingOut, setLoggingOut] = useState(false);
+  const [authNotice, setAuthNotice] = useState('');
 
   useEffect(() => {
     async function checkSession() {
@@ -37,19 +38,25 @@ function App() {
   function handleSessionExpired() {
     clearToken();
     setUser(null);
+    setAuthNotice('Your session expired or was revoked. Please sign in again.');
   }
 
   async function handleLogout() {
     if (loggingOut) return;
     setLoggingOut(true);
+    let logoutWarning = '';
     try {
       await authApi.logout();
-    } catch {
-      // Token may already be expired or revoked
+    } catch (e) {
+      if (e?.status !== 401) {
+        logoutWarning =
+          'Signed out on this device, but server-side session revocation could not be confirmed. Please sign in and log out again once the connection is restored.';
+      }
     } finally {
       clearToken();
       setUser(null);
       setActiveTab('measurements');
+      setAuthNotice(logoutWarning);
       setLoggingOut(false);
     }
   }
@@ -74,7 +81,15 @@ function App() {
       {checkingAuth ? (
         <p role="status">Checking session…</p>
       ) : !user ? (
-        <AuthView onLoginSuccess={(u) => { setUser(u); setActiveTab('measurements'); }} />
+        <AuthView
+          notice={authNotice}
+          onClearNotice={() => setAuthNotice('')}
+          onLoginSuccess={(u) => {
+            setAuthNotice('');
+            setUser(u);
+            setActiveTab('measurements');
+          }}
+        />
       ) : (
         <>
           <nav className="nav-tabs" aria-label="Main navigation">

@@ -126,12 +126,57 @@ export const workoutApi = {
   listExercises: (user, params = {}) => {
     const query = new URLSearchParams();
     if (params.category) query.set('category', params.category);
+    if (params.difficulty) query.set('difficulty', params.difficulty);
     if (params.goal) query.set('goal', params.goal);
+    if (params.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
     return request(qs ? `/api/exercises?${qs}` : '/api/exercises', {
       headers: workoutHeaders(user),
     });
   },
+  adminCreateCategory: (user, name) =>
+    request('/api/admin/exercise-categories', {
+      method: 'POST',
+      headers: workoutHeaders(user),
+      body: JSON.stringify({ name }),
+    }),
+  adminRenameCategory: (user, categoryId, name) =>
+    request(`/api/admin/exercise-categories/${categoryId}`, {
+      method: 'PUT',
+      headers: workoutHeaders(user),
+      body: JSON.stringify({ name }),
+    }),
+  adminArchiveCategory: (user, categoryId) =>
+    request(`/api/admin/exercise-categories/${categoryId}`, {
+      method: 'DELETE',
+      headers: workoutHeaders(user),
+    }),
+  adminListExercises: (user, params = {}) => {
+    const query = new URLSearchParams();
+    if (params.include_archived) query.set('include_archived', 'true');
+    if (params.limit) query.set('limit', String(params.limit));
+    const qs = query.toString();
+    return request(qs ? `/api/admin/exercises?${qs}` : '/api/admin/exercises', {
+      headers: workoutHeaders(user),
+    });
+  },
+  adminCreateExercise: (user, payload) =>
+    request('/api/admin/exercises', {
+      method: 'POST',
+      headers: workoutHeaders(user),
+      body: JSON.stringify(payload),
+    }),
+  adminUpdateExercise: (user, exerciseId, payload) =>
+    request(`/api/admin/exercises/${exerciseId}`, {
+      method: 'PUT',
+      headers: workoutHeaders(user),
+      body: JSON.stringify(payload),
+    }),
+  adminArchiveExercise: (user, exerciseId) =>
+    request(`/api/admin/exercises/${exerciseId}`, {
+      method: 'DELETE',
+      headers: workoutHeaders(user),
+    }),
 };
 
 export const foodApi = {

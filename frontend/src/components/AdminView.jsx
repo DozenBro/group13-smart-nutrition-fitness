@@ -1,15 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi } from '../api';
+import { formatVietnamDateTime } from '../dateUtils';
+import AdminExerciseCatalog from './AdminExerciseCatalog';
 
 export default function AdminView({ currentUser, onSessionExpired }) {
+  const [section, setSection] = useState('accounts');
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
   async function loadUsers() {
     setLoading(true);
+    setLoadError('');
     setError('');
     try {
       setUsers(await adminApi.listUsers());
@@ -18,7 +23,7 @@ export default function AdminView({ currentUser, onSessionExpired }) {
         onSessionExpired();
         return;
       }
-      setError(e.message || 'Unable to load accounts.');
+      setLoadError(e.message || 'Unable to load accounts.');
     } finally {
       setLoading(false);
     }
@@ -55,71 +60,105 @@ export default function AdminView({ currentUser, onSessionExpired }) {
   }
 
   return (
-    <section aria-labelledby="admin-title">
-      <div className="section-heading">
-        <h2 id="admin-title">Account administration</h2>
-        <button type="button" className="secondary" onClick={loadUsers} disabled={loading || busyId !== null}>
-          Reload
+    <div className="stack">
+      <div className="tabs admin-subtabs" role="tablist" aria-label="Administration sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={section === 'accounts'}
+          className={section === 'accounts' ? 'day-pill active' : 'day-pill'}
+          onClick={() => setSection('accounts')}
+        >
+          User accounts
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={section === 'exercises'}
+          className={section === 'exercises' ? 'day-pill active' : 'day-pill'}
+          onClick={() => setSection('exercises')}
+        >
+          Exercise catalog
         </button>
       </div>
 
-      {error && <p role="alert" className="error">{error}</p>}
-      {message && <p role="status" className="success">{message}</p>}
-
-      {loading ? (
-        <p role="status">Loading accounts…</p>
-      ) : users.length === 0 ? (
-        <p className="empty">No accounts found.</p>
+      {section === 'exercises' ? (
+        <AdminExerciseCatalog currentUser={currentUser} />
       ) : (
-        <div className="table-scroll">
-          <table>
-            <caption>Registered accounts ordered by ID.</caption>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Created at</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => {
-                const isSelf = currentUser && u.id === currentUser.id;
-                return (
-                  <tr key={u.id}>
-                    <td>{u.id}</td>
-                    <td>{u.email}</td>
-                    <td>{u.role}</td>
-                    <td>
-                      <span className={u.is_locked ? 'badge locked' : 'badge active'}>
-                        {u.is_locked ? 'Locked' : 'Active'}
-                      </span>
-                    </td>
-                    <td>{new Date(u.created_at).toLocaleString('en-GB')}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="secondary"
-                        disabled={busyId !== null || isSelf}
-                        title={isSelf ? 'Cannot lock your own account' : ''}
-                        onClick={() => toggleLock(u)}
-                      >
-                        {busyId === u.id
-                          ? 'Updating…'
-                          : u.is_locked
-                            ? 'Unlock'
-                            : 'Lock'}
-                      </button>
-                    </td>
+        <section aria-labelledby="admin-title">
+          <div className="section-heading">
+            <h2 id="admin-title">Account administration</h2>
+            <button type="button" className="secondary" onClick={loadUsers} disabled={loading || busyId !== null}>
+              Reload
+            </button>
+          </div>
+
+          {error && <p role="alert" className="error">{error}</p>}
+          {message && <p role="status" className="success">{message}</p>}
+
+          {loading ? (
+            <p role="status">Loading accounts…</p>
+          ) : loadError ? (
+            <div className="missing-prompt">
+              <p role="alert" className="error" style={{ margin: 0 }}>{loadError}</p>
+              <button type="button" className="secondary" onClick={loadUsers}>
+                Try again
+              </button>
+            </div>
+          ) : users.length === 0 ? (
+            <p className="empty">No accounts found.</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <caption>Registered accounts ordered by ID (UTC+7).</caption>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Created at</th>
+                    <th>Action</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+                <tbody>
+                  {users.map((u) => {
+                    const isSelf = currentUser && u.id === currentUser.id;
+                    return (
+                      <tr key={u.id}>
+                        <td>{u.id}</td>
+                        <td>{u.email}</td>
+                        <td>{u.role}</td>
+                        <td>
+                          <span className={u.is_locked ? 'badge locked' : 'badge active'}>
+                            {u.is_locked ? 'Locked' : 'Active'}
+                          </span>
+                        </td>
+                        <td>{formatVietnamDateTime(u.created_at)}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="secondary"
+                            disabled={busyId !== null || isSelf}
+                            title={isSelf ? 'Cannot lock your own account' : ''}
+                            onClick={() => toggleLock(u)}
+                          >
+                            {busyId === u.id
+                              ? 'Updating…'
+                              : u.is_locked
+                                ? 'Unlock'
+                                : 'Lock'}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       )}
-    </section>
+    </div>
   );
 }
