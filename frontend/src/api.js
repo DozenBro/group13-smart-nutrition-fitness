@@ -97,85 +97,65 @@ export const adminApi = {
   unlockUser: (userId) => request(`/api/admin/users/${userId}/unlock`, { method: 'POST' }),
 };
 
-function workoutHeaders(user) {
-  if (!user) return {};
-  return {
-    'X-User-Id': String(user.id),
-    'X-User-Role': user.role,
-  };
-}
-
 export const workoutApi = {
-  getCurrentPlan: (user) =>
-    request('/api/workout-plans/current', { headers: workoutHeaders(user) }),
-  createPlan: (user, goal) =>
+  getCurrentPlan: () =>
+    request('/api/workout-plans/current'),
+  createPlan: (goal) =>
     request('/api/workout-plans', {
       method: 'POST',
-      headers: workoutHeaders(user),
       body: JSON.stringify({ goal }),
     }),
-  completeSession: (user, sessionId) =>
+  completeSession: (sessionId) =>
     request(`/api/workout-sessions/${sessionId}/complete`, {
       method: 'POST',
-      headers: workoutHeaders(user),
     }),
-  getStreak: (user) =>
-    request('/api/streak', { headers: workoutHeaders(user) }),
-  listCategories: (user) =>
-    request('/api/exercise-categories', { headers: workoutHeaders(user) }),
-  listExercises: (user, params = {}) => {
+  getStreak: () =>
+    request('/api/streak'),
+  listCategories: () =>
+    request('/api/exercise-categories'),
+  listExercises: (params = {}) => {
     const query = new URLSearchParams();
     if (params.category) query.set('category', params.category);
     if (params.difficulty) query.set('difficulty', params.difficulty);
     if (params.goal) query.set('goal', params.goal);
     if (params.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
-    return request(qs ? `/api/exercises?${qs}` : '/api/exercises', {
-      headers: workoutHeaders(user),
-    });
+    return request(qs ? `/api/exercises?${qs}` : '/api/exercises');
   },
-  adminCreateCategory: (user, name) =>
+  adminCreateCategory: (name) =>
     request('/api/admin/exercise-categories', {
       method: 'POST',
-      headers: workoutHeaders(user),
       body: JSON.stringify({ name }),
     }),
-  adminRenameCategory: (user, categoryId, name) =>
+  adminRenameCategory: (categoryId, name) =>
     request(`/api/admin/exercise-categories/${categoryId}`, {
       method: 'PUT',
-      headers: workoutHeaders(user),
       body: JSON.stringify({ name }),
     }),
-  adminArchiveCategory: (user, categoryId) =>
+  adminArchiveCategory: (categoryId) =>
     request(`/api/admin/exercise-categories/${categoryId}`, {
       method: 'DELETE',
-      headers: workoutHeaders(user),
     }),
-  adminListExercises: (user, params = {}) => {
+  adminListExercises: (params = {}) => {
     const query = new URLSearchParams();
     if (params.include_archived) query.set('include_archived', 'true');
     if (params.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
-    return request(qs ? `/api/admin/exercises?${qs}` : '/api/admin/exercises', {
-      headers: workoutHeaders(user),
-    });
+    return request(qs ? `/api/admin/exercises?${qs}` : '/api/admin/exercises');
   },
-  adminCreateExercise: (user, payload) =>
+  adminCreateExercise: (payload) =>
     request('/api/admin/exercises', {
       method: 'POST',
-      headers: workoutHeaders(user),
       body: JSON.stringify(payload),
     }),
-  adminUpdateExercise: (user, exerciseId, payload) =>
+  adminUpdateExercise: (exerciseId, payload) =>
     request(`/api/admin/exercises/${exerciseId}`, {
       method: 'PUT',
-      headers: workoutHeaders(user),
       body: JSON.stringify(payload),
     }),
-  adminArchiveExercise: (user, exerciseId) =>
+  adminArchiveExercise: (exerciseId) =>
     request(`/api/admin/exercises/${exerciseId}`, {
       method: 'DELETE',
-      headers: workoutHeaders(user),
     }),
 };
 

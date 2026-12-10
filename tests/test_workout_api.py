@@ -1,20 +1,21 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
 
-from backend.database import Base, get_session
+from backend.database import Base, engine, get_session
+from backend.dependencies import hash_token
 from backend.main import app
-from backend.models import WorkoutLog
+from backend.models import Session as AuthSession, User, WorkoutLog
 from backend.workout_api import get_today
 
-MEMBER = {'X-User-Id': '1'}
-OTHER = {'X-User-Id': '2'}
-ADMIN = {'X-User-Id': '99', 'X-User-Role': 'admin'}
+MEMBER = {'Authorization': 'Bearer member-fixture'}
+OTHER = {'Authorization': 'Bearer other-fixture'}
+ADMIN = {'Authorization': 'Bearer admin-fixture'}
 START = date(2026, 11, 20)
 
 
@@ -31,10 +32,29 @@ def exercise_payload(i: int, **overrides) -> dict:
 
 
 @pytest.fixture
-def client():
-    engine = create_engine('sqlite://', poolclass=StaticPool, connect_args={'check_same_thread': False})
-    Base.metadata.create_all(engine)
-    factory = sessionmaker(engine)
+def factory():
+    assert engine.url.database == 'fitness_test'
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        try:
+            schema = 'workout_test_' + uuid4().hex
+            connection.exec_driver_sql(f'CREATE SCHEMA {schema}')
+            connection.exec_driver_sql(f'SET LOCAL search_path TO {schema}')
+            Base.metadata.create_all(connection)
+            yield sessionmaker(bind=connection, join_transaction_mode='create_savepoint')
+        finally:
+            transaction.rollback()
+
+
+@pytest.fixture
+def client(factory):
+    with factory.begin() as session:
+        for label, role in [('member', 'member'), ('other', 'member'), ('admin', 'admin')]:
+            user = User(email=f'{label}@example.test', password_hash='unused', role=role)
+            session.add(user)
+            session.flush()
+            session.add(AuthSession(user_id=user.id, token_hash=hash_token(f'{label}-fixture'),
+                                    expires_at=datetime.now(timezone.utc) + timedelta(days=1)))
     clock = {'today': START}
 
     def override_session():
@@ -290,3 +310,16 @@ def test_streak_can_be_reconciled_with_logs(client):
         dates = set(session.scalars(select(WorkoutLog.activity_date)))
     assert dates == {START, START + timedelta(days=1), START + timedelta(days=2)}
     assert client.get('/api/streak', headers=MEMBER).json()['current_streak'] == 3
+
+
+def test_goal_filter_applies_before_limit(client):
+    payload = [exercise_payload(0, goal_tags=['maintenance']), exercise_payload(1), exercise_payload(2)]
+    assert client.post('/api/admin/exercises/import', headers=ADMIN, json={'exercises': payload}).status_code == 200
+    response = client.get('/api/exercises?goal=weight_loss&limit=1', headers=MEMBER)
+    assert response.status_code == 200
+    assert [row['name'] for row in response.json()] == ['Exercise 01']
+
+
+def test_logout_removes_workout_access(client):
+    assert client.post('/api/auth/logout', headers=MEMBER).is_success
+    assert client.get('/api/streak', headers=MEMBER).status_code == 401

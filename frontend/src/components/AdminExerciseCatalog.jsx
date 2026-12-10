@@ -59,8 +59,8 @@ export default function AdminExerciseCatalog({ currentUser }) {
     setLoadError('');
     try {
       const [cats, exs] = await Promise.all([
-        workoutApi.listCategories(currentUser),
-        workoutApi.adminListExercises(currentUser, {
+        workoutApi.listCategories(),
+        workoutApi.adminListExercises({
           include_archived: withArchived,
           limit: 200,
         }),
@@ -138,7 +138,7 @@ export default function AdminExerciseCatalog({ currentUser }) {
     }
     setCatBusy(true);
     try {
-      const created = await workoutApi.adminCreateCategory(currentUser, name);
+      const created = await workoutApi.adminCreateCategory(name);
       setCategories((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
       setNewCategoryName('');
       setCatMessage(`Added category "${created.name}".`);
@@ -162,7 +162,7 @@ export default function AdminExerciseCatalog({ currentUser }) {
     setCatBusy(true);
     try {
       const prevCat = categories.find((c) => c.id === catId);
-      const updated = await workoutApi.adminRenameCategory(currentUser, catId, name);
+      const updated = await workoutApi.adminRenameCategory(catId, name);
       setCategories((prev) =>
         prev
           .map((c) => (c.id === catId ? updated : c))
@@ -192,7 +192,7 @@ export default function AdminExerciseCatalog({ currentUser }) {
     setCatMessage('');
     setCatBusy(true);
     try {
-      await workoutApi.adminArchiveCategory(currentUser, cat.id);
+      await workoutApi.adminArchiveCategory(cat.id);
       setCategories((prev) => prev.filter((c) => c.id !== cat.id));
       setCatMessage(`Archived category "${cat.name}".`);
     } catch (e) {
@@ -234,7 +234,7 @@ export default function AdminExerciseCatalog({ currentUser }) {
     setSaving(true);
     try {
       if (editingId != null) {
-        const updated = await workoutApi.adminUpdateExercise(currentUser, editingId, payload);
+        const updated = await workoutApi.adminUpdateExercise(editingId, payload);
         setExercises((prev) =>
           prev
             .map((ex) => (ex.id === updated.id ? updated : ex))
@@ -244,7 +244,7 @@ export default function AdminExerciseCatalog({ currentUser }) {
         setEditingId(null);
         setForm({ ...EMPTY_EXERCISE, category: categories[0]?.name || '' });
       } else {
-        const created = await workoutApi.adminCreateExercise(currentUser, payload);
+        const created = await workoutApi.adminCreateExercise(payload);
         setExercises((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
         setFormMessage(`Created "${created.name}".`);
         setForm({ ...EMPTY_EXERCISE, category: form.category });
@@ -262,7 +262,7 @@ export default function AdminExerciseCatalog({ currentUser }) {
     setFormError('');
     setFormMessage('');
     try {
-      await workoutApi.adminArchiveExercise(currentUser, ex.id);
+      await workoutApi.adminArchiveExercise(ex.id);
       if (includeArchived) {
         setExercises((prev) =>
           prev.map((item) => (item.id === ex.id ? { ...item, is_active: false } : item))
