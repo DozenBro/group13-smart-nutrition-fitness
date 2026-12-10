@@ -53,7 +53,8 @@ def exercise_output(row: Exercise) -> ExerciseOutput:
         id=row.id, name=row.name, category=row.category.name, equipment=row.equipment,
         difficulty=row.difficulty, instructions=row.instructions, activity_unit=row.activity_unit,
         goal_tags=[t for t in row.goal_tags.split(',') if t],
-        source=row.source, review_status=row.review_status, is_active=row.is_active,
+        source=row.source, image_url=row.image_url, video_url=row.video_url,
+        review_status=row.review_status, is_active=row.is_active,
     )
 
 
@@ -68,6 +69,8 @@ def plan_output(plan: WorkoutPlan, completed_ids: set[int]) -> PlanOutput:
                 items=[PlanItemOutput(
                     position=i.position, exercise_id=i.exercise_id,
                     exercise_name=i.exercise_name, instructions=i.instructions,
+                    image_url=i.exercise.image_url if i.exercise else None,
+                    video_url=i.exercise.video_url if i.exercise else None,
                     sets=i.sets, reps=i.reps, duration_seconds=i.duration_seconds,
                     rest_seconds=i.rest_seconds,
                 ) for i in s.items],
@@ -181,7 +184,8 @@ def create_exercise(data: ExerciseInput, session: SessionDependency, admin: Admi
         name=data.name, category_id=category.id, equipment=data.equipment,
         difficulty=data.difficulty, instructions=data.instructions,
         activity_unit=data.activity_unit, goal_tags=tags_to_text(data.goal_tags),
-        source=data.source, review_status=data.review_status,
+        source=data.source, image_url=data.image_url, video_url=data.video_url,
+        review_status=data.review_status,
     )
     session.add(row)
     commit_or_conflict(session, 'An exercise with this name already exists.')
@@ -198,7 +202,9 @@ def update_exercise(exercise_id: int, data: ExerciseInput, session: SessionDepen
     row.name, row.category_id, row.equipment = data.name, category.id, data.equipment
     row.difficulty, row.instructions = data.difficulty, data.instructions
     row.activity_unit, row.goal_tags = data.activity_unit, tags_to_text(data.goal_tags)
-    row.source, row.review_status = data.source, data.review_status
+    row.source, row.image_url, row.video_url, row.review_status = (
+        data.source, data.image_url, data.video_url, data.review_status,
+    )
     commit_or_conflict(session, 'An exercise with this name already exists.')
     session.refresh(row)
     return exercise_output(row)
@@ -232,7 +238,8 @@ def import_exercises(data: ExerciseImport, session: SessionDependency, admin: Ad
             name=item.name, category_id=category.id, equipment=item.equipment,
             difficulty=item.difficulty, instructions=item.instructions,
             activity_unit=item.activity_unit, goal_tags=tags_to_text(item.goal_tags),
-            source=item.source, review_status=item.review_status,
+            source=item.source, image_url=item.image_url, video_url=item.video_url,
+            review_status=item.review_status,
         ))
         existing.add(item.name)
         created += 1
@@ -241,7 +248,11 @@ def import_exercises(data: ExerciseImport, session: SessionDependency, admin: Ad
 
 
 def load_plan(session: Session, **filters) -> WorkoutPlan | None:
-    query = select(WorkoutPlan).options(selectinload(WorkoutPlan.sessions).selectinload(WorkoutSession.items))
+    query = select(WorkoutPlan).options(
+        selectinload(WorkoutPlan.sessions)
+        .selectinload(WorkoutSession.items)
+        .selectinload(PlanItem.exercise)
+    )
     for column, value in filters.items():
         query = query.where(getattr(WorkoutPlan, column) == value)
     return session.scalar(query.order_by(WorkoutPlan.id.desc()).limit(1))

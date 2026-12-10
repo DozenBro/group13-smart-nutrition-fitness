@@ -7,6 +7,29 @@ const GOAL_OPTIONS = [
   { value: 'maintenance', label: 'Maintenance (3 sessions/week)' },
 ];
 
+function toYouTubeEmbedUrl(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes('youtu.be')) {
+      const id = u.pathname.replace('/', '');
+      return id ? `https://www.youtube.com/embed/${id}?autoplay=1` : null;
+    }
+    if (u.hostname.includes('youtube.com')) {
+      if (u.pathname.startsWith('/embed/')) return url;
+      if (u.pathname.startsWith('/shorts/')) {
+        const id = u.pathname.split('/')[2];
+        return id ? `https://www.youtube.com/embed/${id}?autoplay=1` : null;
+      }
+      const id = u.searchParams.get('v');
+      return id ? `https://www.youtube.com/embed/${id}?autoplay=1` : null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export default function WorkoutsView({ user }) {
   const [plan, setPlan] = useState(null);
   const [streak, setStreak] = useState(null);
@@ -22,6 +45,7 @@ export default function WorkoutsView({ user }) {
   const [exercises, setExercises] = useState([]);
   const [filterCat, setFilterCat] = useState('');
   const [showCatalog, setShowCatalog] = useState(false);
+  const [activeVideo, setActiveVideo] = useState(null);
 
   async function loadWorkoutData() {
     setLoading(true);
@@ -208,21 +232,43 @@ export default function WorkoutsView({ user }) {
                   <ol className="exercise-list">
                     {s.items.map((item) => (
                       <li key={item.position}>
-                        <div>
-                          <strong>{item.exercise_name}</strong>{' '}
-                          <span className="metric-sub">
-                            — {item.sets} sets ×{' '}
-                            {item.reps != null
-                              ? `${item.reps} reps`
-                              : `${item.duration_seconds}s`}{' '}
-                            (rest {item.rest_seconds}s)
-                          </span>
+                        <div className="media-row">
+                          {item.image_url && (
+                            <img
+                              className="media-thumb-lg"
+                              src={item.image_url}
+                              alt={item.exercise_name}
+                              loading="lazy"
+                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            />
+                          )}
+                          <div>
+                            <div>
+                              <strong>{item.exercise_name}</strong>{' '}
+                              <span className="metric-sub">
+                                — {item.sets} sets ×{' '}
+                                {item.reps != null
+                                  ? `${item.reps} reps`
+                                  : `${item.duration_seconds}s`}{' '}
+                                (rest {item.rest_seconds}s)
+                              </span>
+                            </div>
+                            {item.instructions && (
+                              <p className="metric-sub" style={{ margin: '0.2rem 0 0' }}>
+                                {item.instructions}
+                              </p>
+                            )}
+                            {item.video_url && (
+                              <button
+                                type="button"
+                                className="secondary video-btn"
+                                onClick={() => setActiveVideo({ title: item.exercise_name, url: item.video_url })}
+                              >
+                                ▶ Xem video
+                              </button>
+                            )}
+                          </div>
                         </div>
-                        {item.instructions && (
-                          <p className="metric-sub" style={{ margin: '0.2rem 0 0' }}>
-                            {item.instructions}
-                          </p>
-                        )}
                       </li>
                     ))}
                   </ol>
@@ -260,16 +306,41 @@ export default function WorkoutsView({ user }) {
                     <th>Difficulty</th>
                     <th>Equipment</th>
                     <th>Goals</th>
+                    <th>Video</th>
                   </tr>
                 </thead>
                 <tbody>
                   {exercises.map((ex) => (
                     <tr key={ex.id}>
-                      <td>{ex.name}</td>
+                      <td>
+                        <div className="media-row" style={{ alignItems: 'center' }}>
+                          {ex.image_url && (
+                            <img
+                              className="media-thumb"
+                              src={ex.image_url}
+                              alt={ex.name}
+                              loading="lazy"
+                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            />
+                          )}
+                          <span>{ex.name}</span>
+                        </div>
+                      </td>
                       <td>{ex.category}</td>
                       <td>{ex.difficulty}</td>
                       <td>{ex.equipment}</td>
                       <td>{ex.goal_tags.join(', ')}</td>
+                      <td>
+                        {ex.video_url ? (
+                          <button
+                            type="button"
+                            className="secondary video-btn"
+                            onClick={() => setActiveVideo({ title: ex.name, url: ex.video_url })}
+                          >
+                            ▶ Xem video
+                          </button>
+                        ) : '—'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -277,6 +348,41 @@ export default function WorkoutsView({ user }) {
             </div>
           )}
         </section>
+      )}
+
+      {activeVideo && (
+        <div
+          className="video-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeVideo.title}
+          onClick={() => setActiveVideo(null)}
+        >
+          <div className="video-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="section-heading" style={{ marginBottom: '0.75rem' }}>
+              <h3 style={{ margin: 0 }}>{activeVideo.title}</h3>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setActiveVideo(null)}
+              >
+                ✕ Đóng
+              </button>
+            </div>
+            {toYouTubeEmbedUrl(activeVideo.url) ? (
+              <div className="video-frame-wrap">
+                <iframe
+                  src={toYouTubeEmbedUrl(activeVideo.url)}
+                  title={activeVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <video className="video-player" src={activeVideo.url} controls autoPlay />
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

@@ -47,6 +47,7 @@ class FoodInput(BaseModel):
     preference_tags: str | None = Field(default=None, max_length=500)
     nutrition_source: str = Field(min_length=1, max_length=255)
     price_source: str = Field(min_length=1, max_length=255)
+    image_url: str | None = Field(default=None, max_length=2000)
 
 
 class FoodOutput(BaseModel):
@@ -62,6 +63,7 @@ class FoodOutput(BaseModel):
     preference_tags: str | None
     nutrition_source: str
     price_source: str
+    image_url: str | None = None
     is_active: bool
     created_at: datetime
 
@@ -80,6 +82,7 @@ def food_output(row: Food) -> FoodOutput:
         preference_tags=row.preference_tags,
         nutrition_source=row.nutrition_source,
         price_source=row.price_source,
+        image_url=row.image_url,
         is_active=row.is_active,
         created_at=row.created_at,
     )
@@ -138,6 +141,8 @@ def deactivate_food(food_id: int, session: SessionDependency):
 dist = Path(__file__).resolve().parents[1] / 'frontend' / 'dist'
 if (dist / 'assets').exists():
     app.mount('/assets', StaticFiles(directory=dist / 'assets'), name='assets')
+if (dist / 'images').exists():
+    app.mount('/images', StaticFiles(directory=dist / 'images'), name='images')
 
 
 @app.get('/', include_in_schema=False)

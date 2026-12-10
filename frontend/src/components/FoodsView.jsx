@@ -13,6 +13,7 @@ const EMPTY_FORM = {
   preference_tags: '',
   nutrition_source: '',
   price_source: '',
+  image_url: '',
 };
 
 export default function FoodsView() {
@@ -99,6 +100,7 @@ export default function FoodsView() {
         preference_tags: form.preference_tags.trim() || null,
         nutrition_source: form.nutrition_source.trim(),
         price_source: form.price_source.trim(),
+        image_url: form.image_url.trim() || null,
       };
       const created = await foodApi.create(payload);
       setFoods((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
@@ -247,6 +249,15 @@ export default function FoodsView() {
             disabled={saving}
           />
 
+          <label htmlFor="food-image">Image URL (optional)</label>
+          <input
+            id="food-image"
+            placeholder="e.g. /images/foods/pho-ga.webp or https://..."
+            value={form.image_url}
+            onChange={(e) => updateField('image_url', e.target.value)}
+            disabled={saving}
+          />
+
           <button type="submit" disabled={saving}>
             {saving ? 'Adding…' : 'Add food'}
           </button>
@@ -305,8 +316,21 @@ export default function FoodsView() {
                 {foods.map((f) => (
                   <tr key={f.id}>
                     <td>
-                      <strong>{f.name}</strong>
-                      <div className="metric-sub">{f.portion_desc}</div>
+                      <div className="media-row" style={{ alignItems: 'center' }}>
+                        {f.image_url && (
+                          <img
+                            className="media-thumb"
+                            src={f.image_url}
+                            alt={f.name}
+                            loading="lazy"
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                          />
+                        )}
+                        <div>
+                          <strong>{f.name}</strong>
+                          <div className="metric-sub">{f.portion_desc}</div>
+                        </div>
+                      </div>
                     </td>
                     <td>{f.meal_slot}</td>
                     <td>{f.calories}</td>
