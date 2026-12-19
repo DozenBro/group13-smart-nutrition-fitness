@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Play } from 'lucide-react';
+import { Activity, Bike, Dumbbell, Footprints, PersonStanding, Play } from 'lucide-react';
 import Modal from './Modal';
 
 export const GOAL_OPTIONS = [
@@ -87,6 +87,14 @@ export function formatPrescription(item) {
   return { volume, rest: `Rest ${item.rest_seconds}s` };
 }
 
+export function ExerciseIcon({ title }) {
+  const Icon = /bike|cycl/i.test(title) ? Bike
+    : /jump|bound|step|\brun|walk/i.test(title) ? Footprints
+    : /stretch|squat|sit.up|plank|crunch/i.test(title) ? PersonStanding
+    : /barbell|dumbbell|curl|press/i.test(title) ? Dumbbell : Activity;
+  return <Icon aria-hidden="true" />;
+}
+
 export function ExerciseThumb({ src, alt, className, onClick, hasVideo }) {
   const [failed, setFailed] = useState(false);
 
@@ -105,9 +113,7 @@ export function ExerciseThumb({ src, alt, className, onClick, hasVideo }) {
       />
     ) : (
       <div className="exercise-thumb-placeholder" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M6.5 7v10M17.5 7v10M4 9v6M20 9v6M6.5 12h11" strokeLinecap="round" />
-        </svg>
+        <ExerciseIcon title={alt} />
       </div>
     );
 

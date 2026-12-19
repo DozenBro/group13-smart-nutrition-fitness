@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
+import MealArt, { usesIngredientPhoto } from './MealArt';
 
 export function money(value) {
   return value.toLocaleString('en-US') + ' VND';
 }
 
-export function FoodImage({ src }) {
+export function FoodImage({ src, name = '' }) {
   const [failed, setFailed] = useState(null);
+  if (usesIngredientPhoto(name, src)) return <MealArt name={name} />;
   if (src && failed !== src) {
     return <img className="dish-photo" src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(src)} />;
   }

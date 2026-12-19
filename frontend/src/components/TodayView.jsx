@@ -5,6 +5,7 @@ import { formatDate, kcal } from '../dateUtils';
 import { todaysMeals } from '../today';
 import { useSnapshot } from '../useSnapshot';
 import { FoodImage, money } from './FoodImage';
+import { ExerciseIcon } from './ExerciseGuide';
 import LogMeasurement from './LogMeasurement';
 
 const sources = {
@@ -57,7 +58,7 @@ function ExercisePreview({ item }) {
     <div className="preview-row">
       {item.image_url && !failed
         ? <img src={item.image_url} referrerPolicy="no-referrer" alt="" onError={() => setFailed(true)} />
-        : <div className="preview-icon"><Dumbbell size={22} /></div>}
+        : <div className="preview-icon"><ExerciseIcon title={item.exercise_name} /></div>}
       <div><strong>{item.exercise_name}</strong>
         <small>{item.sets} × {item.reps ? item.reps + ' reps' : item.duration_seconds + ' sec'} · Rest {item.rest_seconds}s</small>
       </div>
