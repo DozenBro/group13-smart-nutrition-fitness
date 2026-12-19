@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useRefreshOnFocus } from '../useSnapshot';
 import { foodApi } from '../api';
 import { kcal } from '../dateUtils';
 import { FoodImage, money } from './FoodImage';
@@ -47,6 +48,7 @@ function FoodEditor({ food, busy, onCancel, onSave }) {
 export default function FoodsView({ isAdmin, onBack }) {
   const [foods, setFoods] = useState([]);
   const [filters, setFilters] = useState({});
+  const [retry, setRetry] = useState(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -55,17 +57,20 @@ export default function FoodsView({ isAdmin, onBack }) {
   const offset = filters.offset || 0;
 
   async function load(next) {
+    setRetry(null);
     setBusy(true);
     setError('');
     try {
       const data = await foodApi.list({ ...next, limit: PAGE + 1 });
       setFilters(next);
       setFoods(data);
-    } catch (e) { setError(e.message); }
+    } catch (e) { setError(e.message); setRetry(next); }
     finally { setBusy(false); }
   }
 
   useEffect(() => { load({}); }, []);
+
+  useRefreshOnFocus(() => load(filters), busy || !!editing || !!archive || !!retry);
 
   function edit(food) {
     setError('');
@@ -122,6 +127,7 @@ export default function FoodsView({ isAdmin, onBack }) {
           <button type="reset" className="secondary" disabled={busy} onClick={() => { setArchive(null); setNotice(''); load({}); }}>Reset</button>
         </form>
         {error && <p role="alert" className="error">{error}</p>}
+        {retry && <button className="secondary" onClick={() => load(retry)}>Retry</button>}
         {notice && <p role="status" className="success">{notice}</p>}
       </section>
       {!editing && <section>

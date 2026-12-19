@@ -48,12 +48,15 @@ export default function MeasurementsView({ onGoToProfile }) {
           <details><summary>Calculation details</summary>
             <small>Mifflin–St Jeor × activity factor · {tdee.toFixed(2)} kcal/day</small>
           </details></div> : estimate && <div><span>Estimated TDEE</span>
-          <button className="link" onClick={onGoToProfile}>Complete health profile</button></div>}
+          {estimate.profile_complete
+            ? <small>Unavailable. Check your latest measurement and profile.</small>
+            : <button className="link" onClick={onGoToProfile}>Complete health profile</button>}
+        </div>}
       </section>}
       {latest && <>
         <HistoryChart rows={history} />
         <section>
-          <div className="section-heading"><h2>Measurement history</h2><small>Latest {history.length} entries</small></div>
+          <div className="section-heading"><h2>Measurement history</h2><small>{history.length} {history.length === 1 ? 'entry' : 'entries'} · newest first</small></div>
           <div className="table-scroll">
             <table aria-label="Measurement history">
               <thead><tr><th>Recorded (UTC+7)</th><th>Weight (kg)</th><th>Height (cm)</th><th>BMI</th></tr></thead>

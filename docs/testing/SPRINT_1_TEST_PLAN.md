@@ -6,11 +6,11 @@ Use this with the running app and a new fictional Member. The Member flow takes 
 
 | Step | What to do in the browser | What you should see |
 | --- | --- | --- |
-| 1 · Create an account | Open the app, select **Register**, enter a fresh fictional email and a fictional password such as `CourseDemo25!`, and press **Register** under the form. Then use **Log in** with the same details. | The login form reports that the account was created. After login, your email appears in the header. **Dashboard & history** shows the first-measurement prompt. |
-| 2 · Get a BMI before adding a profile | Enter **69 kg** and **175 cm**, then select **Save measurement**. | The table contains one record with BMI **22.53**. **Estimated TDEE** lists the missing age, sex and activity level. |
-| 3 · Complete the profile | Select **Go to Health profile**. Enter **25** years, **Male** and **Moderately active (3–5 days/week)**. Select **Save profile** and wait until **Saved profile** displays the values. | Age, sex and activity level appear under **Saved profile**. |
-| 4 · Compare two measurements | Return to **Dashboard & history**, enter **70 kg** and **175 cm**, then save. Switch the chart between **Weight (kg)** and **BMI**. | Latest BMI is **22.86** and estimated TDEE is **2594.31 kcal/day**. The newest table row is 70 kg. The weight chart goes **69 → 70** and the BMI chart **22.53 → 22.86** from left to right. |
-| 5 · Check validation and refresh | Reload the page. Try saving **70 kg** with height **0 cm**. | Reload restores both rows and the estimate. The invalid height produces an error. The table still has two rows. |
+| 1 · Create an account | Open the app, select **Register**, enter a fresh fictional email and a fictional password such as `CourseDemo25!`, and press **Register** under the form. Then use **Log in** with the same details. | The login form reports that the account was created. After login, **Today** shows the setup prompt. Your email appears in the sidebar or mobile account menu. |
+| 2 · Get a BMI before adding a profile | Select **Log measurement**, enter **69 kg** and **175 cm**, then **Save measurement**. Open **Progress**. | The table contains one record with BMI **22.53**. **Estimated TDEE** links to the missing profile. |
+| 3 · Complete the profile | Select **Complete health profile**. Enter **25** years, **Male** and **Moderately active (3–5 days/week)**. Select **Save changes**, then reopen **Health profile**. | All three values persist and **Save changes** is disabled until you edit a field. |
+| 4 · Compare two measurements | Return to **Progress** and select **Log measurement**. Enter **70 kg** and **175 cm**, then save. Switch the chart between **Weight (kg)** and **BMI**. | Latest BMI is **22.86**. TDEE shows **2,594 kcal/day** and **Calculation details** shows **2594.31 kcal/day**. The newest table row is 70 kg. The weight chart goes **69 → 70** and the BMI chart **22.53 → 22.86** from left to right. |
+| 5 · Check validation and refresh | Reload the page, open **Progress** and choose **Log measurement**. Try saving **70 kg** with height **0 cm**. | Reload restores both rows and the estimate. The invalid height produces an error. The table still has two rows. |
 | 6 · Check persistence after restart | Stop the server with `Ctrl+C`. From the repo root run `.\.venv\Scripts\python.exe manage.py stop-db`, then `.\START.cmd`. Open the app and sign back into the same account if prompted. | Both measurements, the saved profile, BMI **22.86** and TDEE **2594.31 kcal/day** are still present. |
 
 ### Calculation examples
@@ -27,9 +27,9 @@ For a database-free check, run `.\.venv\Scripts\python.exe -m pytest --noconftes
 
 ## Admin walkthrough
 
-1. Log out of the fictional Member account. Log in with the local Admin fixture from the README and open **Admin**.
+1. Log out of the fictional Member account. Log in with the local Admin fixture from the README and open **Admin console → User accounts**.
 2. Find the **fictional Member you just created**. Select **Lock**. Their row should change from **Active** to **Locked** and offer **Unlock**.
-3. Select **Unlock** on that same row. It should return to **Active**. Log out, sign back in as the Member, and check that both measurements are still visible.
+3. Select **Unlock** on that same row. It should return to **Active**. Log out, sign back in as the Member, and check both records under **Progress**.
 
 ## Verification record
 

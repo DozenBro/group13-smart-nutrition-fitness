@@ -22,7 +22,8 @@ export default function MealsView({ onNavigate }) {
   const [failed, setFailed] = useState(false);
   const plan = plans[index];
   const active = plans[0]?.can_complete;
-  useRefreshOnFocus(load, !!busy || editing || index !== 0 || (!active && !failed));
+  const dirty = budget !== String(plans[0]?.budget_vnd ?? 150000) || preference !== (plans[0]?.preference || 'none');
+  useRefreshOnFocus(load, !!busy || editing || index !== 0 || (!active && dirty));
 
   async function load() {
     setBusy('load');
@@ -173,7 +174,7 @@ export default function MealsView({ onNavigate }) {
               <progress className="energy" aria-label="Planned energy" value={plan.total_kcal} max={plan.target_kcal} />
             </div>
             <div><span>Estimated cost</span>
-              <strong>{kcal(plan.total_price_vnd)} / {money(plan.budget_vnd)}</strong>
+              <strong>{plan.total_price_vnd.toLocaleString('en-US')} / {money(plan.budget_vnd)}</strong>
               <progress aria-label="Budget used" value={plan.total_price_vnd} max={plan.budget_vnd} />
             </div>
           </div>

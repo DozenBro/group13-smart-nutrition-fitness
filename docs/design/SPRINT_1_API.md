@@ -14,7 +14,7 @@ To trace a working example, save a measurement with `POST /api/measurements`, re
 
 1. Start the app and open [Swagger UI](http://127.0.0.1:8013/docs). Use a fictional Member you created for the demo.
 2. Expand `POST /api/auth/login` and use **Try it out** to sign in as that Member. Copy the returned `token` into Swagger’s **Authorize** dialog for HTTPBearer. Keep the token private. Swagger has its own authorization state.
-3. Expand `GET /api/measurements`, choose **Try it out**, then **Execute**. The **Server response** shows the actual HTTP status and rows for your Member. Compare the latest row with **Dashboard & history**.
+3. Expand `GET /api/measurements`, choose **Try it out**, then **Execute**. The **Server response** shows the actual HTTP status and rows for your Member. Compare the latest row with **Progress → Measurement history**.
 
 The generated [OpenAPI schema](http://127.0.0.1:8013/openapi.json) lists declared responses. Some runtime errors below are documented only in this guide. For example, Swagger lists `200` and `422` for login, while the route can also return `401` or `403`. An authorized logout returns `204` with an empty body.
 

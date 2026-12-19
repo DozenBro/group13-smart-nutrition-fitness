@@ -10,12 +10,12 @@ A Member uses their [Sprint 1](SPRINT_1.md) estimate to plan one day of meals, t
 
 Use the [local setup](../../README.md#installation) and a **fictional** Member. Results below use the shipped catalog. Editing foods can change the winning plan.
 
-1. In **Health profile** choose 25, Male and Moderately active. Save 70 kg and 175 cm in **Dashboard & history**. Check the 2,594.31 kcal/day estimate.
-2. In **Workout planner** generate a plan and complete one session. Check that the activity streak is one day on a fresh account.
-3. In **Meal planner** enter **150000 VND**, choose **Vegetarian** and select **Generate plan**. The local run returned three portions totaling **2,565 kcal and 135,000 VND**. Open **Nutrition & sources** to explain the calculation.
-4. Mark breakfast complete, refresh and reopen the planner. One meal is complete. The activity streak is still one day.
-5. Try **1 VND**. The app explains why it cannot save a new plan. The original stays visible. Generate another feasible plan and select **Older plan** to inspect the earlier record.
-6. In a separate tab sign in as Admin. In **Foods**, create, edit and archive a fictional example. Confirm a Member can browse but cannot make catalog changes. Avoid editing the common fixtures during the presentation.
+1. In **Health profile** choose 25, Male and Moderately active. Save 70 kg and 175 cm in **Progress → Log measurement**. Expand **Calculation details** to check 2594.31 kcal/day.
+2. In **Workouts** generate a plan and complete one session. Check that the activity streak is one day on a fresh account.
+3. In **Meals** enter **150000 VND**, choose **Vegetarian** and select **Generate plan**. The local run returned three portions totaling **2,565 kcal and 135,000 VND**. Open **Nutrition & sources** to explain the calculation.
+4. Mark breakfast complete, return to **Today** to see logged calories and reopen **Meals**. One meal is complete. The activity streak is still one day.
+5. Open **Preferences** and try **1 VND**. The app explains why it cannot save a new plan. The original stays visible. Generate another feasible plan and select **Older plan** to inspect the earlier record.
+6. In a separate tab sign in as Admin. In **Admin console → Food catalog**, create, edit and archive a fictional example. Confirm a Member can browse but cannot make catalog changes. Avoid editing the common fixtures during the presentation.
 
 ## User Stories and Acceptance Criteria
 

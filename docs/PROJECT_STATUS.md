@@ -1,6 +1,13 @@
 # Implementation Status and Open Defects
 
-**Local Sprint 3 build · Application commit `d47e860` · Team acceptance outstanding**
+**Local interface branch · Sprint 3 backend `d47e860` · Team acceptance outstanding**
+
+### Interface verification on the redesign branch
+
+- The default screen is **Today**. The [demo instructions](../README.md#walk-through-the-redesigned-app) cover the account menu, planners, Progress and the separate Admin console.
+- AI-assisted local checks passed the React production build, 173 backend tests on `fitness_test` (one Starlette test-client deprecation warning) and [five Node tests](../frontend/tests/daily-summary.test.js). Alembic reported no new upgrade operations on the temporary database.
+- A one-off headless Edge run used temporary PostgreSQL and blocked external media. Ten scenario groups passed, covering the fictional showcase, registration and profile, measurements and chart, workout guides and completion, plan replacement, meal generation and history, Member catalog restrictions, Admin lock/unlock, food editing, and recovery from failed reads. Selected screens were checked at 320–390 px. A forced meal completion failure left the meal available for retry.
+- Live playback, individual content review and team acceptance remain separate checks. Previous commit-specific reports below describe the screens available at the time.
 
 **Local release decisions, 3 December.** Thắng’s computer passed installation, startup and the Sprint 1 Member/Admin flows, as reported by the project lead on 3 December. The run date, build and individual step logs were not supplied. Challenges are deferred. [Decision register](PROJECT_SPEC.md#decision-register)
 

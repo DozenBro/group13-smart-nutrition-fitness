@@ -47,7 +47,7 @@ The launcher runs `.\.venv\Scripts\python.exe manage.py run`. It prepares Postgr
 | --- | --- |
 | A message asking you to build the frontend | Run the two `npm.cmd` commands under Installation, then launch again. |
 | A message asking for PostgreSQL | Point `$env:POSTGRES_BIN` to the directory containing `pg_ctl.exe`, for example `C:\Program Files\PostgreSQL\18\bin`. Run the launcher in the same terminal. |
-| An empty dashboard after registering | Add a measurement. Complete **Health profile** to enable the TDEE estimate. The walkthrough includes two records and their expected results. |
+| The setup prompt on **Today** | Add a measurement. Complete **Health profile** to enable the TDEE estimate. The walkthrough includes two records and their expected results. |
 
 ### Demo accounts and data
 
@@ -62,7 +62,7 @@ You can use a new Member account immediately. To try account administration or u
 | --- | --- | --- | --- |
 | Member | `member@example.com` | `Member123!` | Three measurements at 175 cm, weighing 70, 71 and 72 kg |
 | Demo Member | `demo@example.com` | `Demo123!` | `seed-demo` sets the migration account’s placeholder password. This account owns any measurements carried over from the earlier schema. |
-| Admin | `admin@example.com` | `Admin123!` | The **Admin** tab opens account administration. |
+| Admin | `admin@example.com` | `Admin123!` | Open **Admin console** from the account area. |
 
 These are local fixtures. `seed-demo` sets the demo placeholder and creates sample measurements only for an empty fixture history. `create-admin` reports a locked or non-Admin account at the sample address. It never changes that account’s role or password. Each machine stores its own `fitness_demo` database on `127.0.0.1:55432`. [Food data guide](docs/data_sources_and_collection_guide.md)
 
@@ -70,11 +70,30 @@ The launcher and `seed-demo` populate an empty exercise catalog. On later starts
 
 Stop the web server with `Ctrl+C` in the launching terminal. To stop the project’s PostgreSQL instance as well, run `.\.venv\Scripts\python.exe manage.py stop-db`.
 
+### Walk through the redesigned app
+
+**Today** opens after login. On a phone, use the top-right avatar for **Health profile**, **Admin console** (Admin only) and **Log out**. **Member view** returns to personal plans.
+
+| Screen | What to try |
+| --- | --- |
+| Today | Log weight, inspect the next unfinished session and complete a meal. Logged calories include completed items from earlier plans on the same Vietnam day. |
+| Workouts | Choose a goal, open an exercise guide and switch days. **Change goal** replaces the active plan only on submission. The plan follows a template and does not adapt to age or health history. |
+| Meals | Browse **Food catalog** or generate three meals. **Preferences** changes the budget or diet for a new plan. |
+| Progress | Choose **Log measurement**, switch the chart between weight and BMI, and expand **Calculation details** for TDEE to two decimals. |
+
+For a populated demo, keep the local server running and run this optional command in a second terminal.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\create_showcase.py
+```
+
+Each run creates **one new fictional Member** and prints its login details. Save them locally. The script uses the running API for a 22-year-old example, seven consecutive readings, a Maintenance plan and a vegetarian menu. It records the first session and breakfast. All entries use the actual server time. No existing account is updated. Twelve bundled meal combinations have local illustrations. Other photos and embedded videos can require internet access.
+
 ## Tech stack
 
 | Layer | Tools |
 | --- | --- |
-| Interface | React, Vite, JavaScript and CSS |
+| Interface | React, Vite, JavaScript, CSS, Lucide and locally bundled Plus Jakarta Sans |
 | API and storage | FastAPI, Pydantic, SQLAlchemy, PostgreSQL and Alembic migrations |
 | Login | Bearer sessions, SHA-256 token digests and Passlib bcrypt_sha256 for new passwords. Existing bcrypt accounts are supported. |
 | Checks | pytest, FastAPI TestClient and GitHub Actions |
@@ -83,13 +102,13 @@ Accounts, profiles, health records and workouts use the same Bearer sessions. Ea
 
 ## How one measurement reaches the screen
 
-1. **Save measurement** sends weight in kg and height in cm to `POST /api/measurements`. React sends the signed-in Member’s token. [Form](frontend/src/components/MeasurementsView.jsx) · [API client](frontend/src/api.js)
+1. **Save measurement** sends weight in kg and height in cm to `POST /api/measurements`. React sends the signed-in Member’s token. [Form](frontend/src/components/LogMeasurement.jsx) · [API client](frontend/src/api.js)
 2. FastAPI validates the values, identifies the Member from the session, and stores the measurement with its owner and timestamp in PostgreSQL. It returns the saved row and BMI. [Measurement routes](backend/measurements.py) · [Models](backend/models.py)
-3. The dashboard also asks `GET /api/health/estimate` for the latest measurement and current profile. For the course example of 70 kg, 175 cm, age 25, male and moderately active, the displayed results are **BMI 22.86** and **estimated TDEE 2594.31 kcal/day**. The table shows newest first. The chart reads oldest to newest. [Estimate route](backend/health_api.py) · [Formulas](backend/health.py) · [API contract](docs/design/SPRINT_1_API.md)
+3. Progress also asks `GET /api/health/estimate` for the latest measurement and current profile. For the course example of 70 kg, 175 cm, age 25, male and moderately active, the displayed results are **BMI 22.86** and **estimated TDEE 2,594 kcal/day** (2594.31 under **Calculation details**). The table shows newest first. The chart reads oldest to newest. [Estimate route](backend/health_api.py) · [Formulas](backend/health.py) · [API contract](docs/design/SPRINT_1_API.md)
 
 ## Try the meal planner
 
-After saving a profile and measurement, open **Meal planner**. For a fictional Member aged 25, male, moderately active, 70 kg and 175 cm, try **Vegetarian** with **150000 VND**. A fresh catalog returns three meals for 135,000 VND. Choose **Mark complete** on one meal. Refresh, then try **1 VND**. The previous plan stays saved.
+After saving a profile and measurement, open **Meals**. For a fictional Member aged 25, male, moderately active, 70 kg and 175 cm, try **Vegetarian** with **150000 VND**. A fresh catalog returns three meals for 135,000 VND. Choose **Mark complete** on one meal. Open **Preferences** and try **1 VND**. The previous plan stays saved.
 
 Only today's latest plan accepts new completions. Generating a plan moves the previous one to history. Dates use Vietnam time. Review the [Sprint 3 walkthrough](docs/sprints/SPRINT_3.md#demo-walkthrough) and [food data assumptions](docs/data_sources_and_collection_guide.md) before the demo.
 
@@ -110,6 +129,7 @@ The project uses PostgreSQL tools from the configured bin directory. Keep databa
 | --- | --- |
 | Edit React with live updates | Keep FastAPI running. In a second terminal run `npm.cmd --prefix frontend run dev` and open the URL Vite prints. Vite proxies `/api` to FastAPI. |
 | Refresh the built interface on port 8013 | `npm.cmd --prefix frontend run build` |
+| Check meal totals, pagination and Vietnam dates | `npm.cmd --prefix frontend test` |
 | Run backend tests on `fitness_test` | `.\.venv\Scripts\python.exe manage.py test` |
 | Check the user journey | Follow the [Sprint 1 test plan](docs/testing/SPRINT_1_TEST_PLAN.md) and record the commit and actual results. |
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useRefreshOnFocus } from '../useSnapshot';
 import { workoutApi } from '../api';
 
 const GOALS = [
@@ -80,6 +81,8 @@ export default function AdminExerciseCatalog({ currentUser }) {
   useEffect(() => {
     loadCatalog(includeArchived);
   }, [currentUser.id, includeArchived]);
+
+  useRefreshOnFocus(loadCatalog, loading || saving || catBusy || !!archivingId || !!editingId || !!editingCatId);
 
   function updateField(key, value) {
     setForm((prev) => ({ ...prev, [key]: value }));

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useRefreshOnFocus } from '../useSnapshot';
 import { adminApi } from '../api';
 import { formatVietnamDateTime } from '../dateUtils';
 
@@ -26,6 +27,8 @@ export default function AdminView({ currentUser }) {
   useEffect(() => {
     loadUsers();
   }, []);
+
+  useRefreshOnFocus(loadUsers, loading || busyId !== null);
 
   async function toggleLock(target) {
     if (busyId !== null) return;

@@ -4,6 +4,8 @@
 
 Read the [main specification](../PROJECT_SPEC.md) and the authentication and ownership sections of [Sprint 1](SPRINT_1.md). This file covers WBS 2.1–2.8.
 
+**Member walkthrough.** Open **Workouts**, select Maintenance and generate the plan. Check the three day buttons (1, 3, 5). Open **Details & guide**, complete the first session and return to **Today**. The next session is Day 3. **Plan progress** counts sessions on the current plan. **Change goal** opens a separate replacement form. Admins edit exercises in **Admin console → Exercise catalog**.
+
 **Demo status.** All three goals, completion, retry and streak worked in the local build. The Admin catalog opens with 150 imported exercises. Đạt and Thắng still need to document individual review of at least 40 exercises and check the external media used in the demo.
 
 ## Goal and Dependencies

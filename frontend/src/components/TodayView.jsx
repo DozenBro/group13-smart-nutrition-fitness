@@ -30,12 +30,13 @@ function Metrics({ data }) {
     <section className="metrics" aria-label="Daily summary">
       {meals && <div>
         <span><Utensils />Calories logged</span>
-        <strong>{kcal(meals.logged)} {target && <small>/ {kcal(target)} kcal</small>}</strong>
+        <strong>{kcal(meals.logged)} <small>{target ? '/ ' + kcal(target) : ''} kcal</small></strong>
+        {!target && <small>Daily target unavailable</small>}
         {target > 0 && <progress className="energy" aria-label="Calories logged" max={target} value={meals.logged} />}
       </div>}
       {workouts !== undefined && <div>
         <span><Dumbbell />Plan progress</span>
-        <strong>{done} <small>/ {sessions.length} sessions</small></strong>
+        {sessions.length > 0 && <strong>{done} <small>/ {sessions.length} sessions</small></strong>}
         {sessions.length ? <progress aria-label="Sessions completed" max={sessions.length} value={done} /> : <small>No active plan</small>}
       </div>}
       {streak && <div>
