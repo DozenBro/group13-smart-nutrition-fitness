@@ -15,7 +15,7 @@ Use this with the running app and a new fictional Member. The Member flow takes 
 
 ### Calculation examples
 
-Use the current profile and latest measurement. BMI is weight in kg divided by height in metres squared. For TDEE, calculate resting energy as `10 × kg + 6.25 × cm − 5 × age + coefficient`, where the coefficient is +5 for male and −161 for female. Multiply by the [activity factor](../../backend/health.py) before rounding half up to two decimal places. [Mifflin–St Jeor source](https://pubmed.ncbi.nlm.nih.gov/2305711/)
+Use the current profile and latest measurement. BMI is weight in kg divided by height in metres squared. For TDEE, calculate resting energy as `10 × kg + 6.25 × cm − 5 × age + coefficient`, where the coefficient is +5 for male and −161 for female. Multiply by the [activity factor](../../apps/api/health/calculations.py) before rounding half up to two decimal places. [Mifflin–St Jeor source](https://pubmed.ncbi.nlm.nih.gov/2305711/)
 
 | Case | Input | Expected result |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Use the current profile and latest measurement. BMI is weight in kg divided by h
 | H-02 | 60 kg, 165 cm, 30, female, lightly active | BMI 22.04. TDEE = 1320.25 × 1.375 → 1815.34 kcal/day. |
 | Software boundary | 0.01 kg, 50 cm, 78, female, sedentary | BMI 0.04. TDEE unavailable. The measurement stays in history after refresh. |
 
-For a database-free check, run `.\.venv\Scripts\python.exe -m pytest --noconftest -q tests/test_health.py` from the repository root. Thắng records the independent calculation review separately.
+For a database-free check, run `.\.venv\Scripts\python.exe -m pytest --noconftest -q apps/api/tests/test_health.py` from the repository root. Thắng records the independent calculation review separately.
 
 ## Admin walkthrough
 
@@ -37,7 +37,7 @@ For a database-free check, run `.\.venv\Scripts\python.exe -m pytest --noconftes
 
 | Scenario | Observed |
 | --- | --- |
-| Member and Admin | Registration, profile, two measurements, invalid input, reload, lock, unlock and fresh login passed. Login during locking was tested separately in [test_admin.py](../../tests/test_admin.py). |
+| Member and Admin | Registration, profile, two measurements, invalid input, reload, lock, unlock and fresh login passed. Login during locking was tested separately in [test_admin.py](../../apps/api/tests/test_admin.py). |
 | Two tabs and network failures | Each tab retained its own account on refresh. A simulated 503 on the session check allowed retry. Interrupted logout showed a warning. Failed profile, history and account reads recovered on retry. |
 | TDEE and failed saves | The boundary case above returned 200 with a null TDEE and kept all rows. An interrupted save showed an error and left the previous two rows intact. |
 | Mobile | Main navigation fitted at 320, 360 and 390 px. The Admin exercise catalog was checked at 390 px. |
@@ -61,7 +61,7 @@ For a database-free check, run `.\.venv\Scripts\python.exe -m pytest --noconftes
 
 **Second-machine result (lead report received 3 December).** Thắng’s computer passed installation, startup and the Sprint 1 Member/Admin flows, as reported by the project lead on 3 December. The run date, build and individual step logs were not supplied. Workout and Foods have their own evidence above.
 
-**3 December automated check.** The health and workout logic suites passed all 62 cases using `python -m pytest --noconftest -q tests/test_health.py tests/test_workout_logic.py`. This check uses no database.
+**3 December automated check.** The original health and workout logic suites passed all 62 cases. The current standalone command `python -m pytest --noconftest -q apps/api/tests/test_health.py apps/api/tests/test_workout_logic.py` passed 52 cases without a database. Run `python manage.py test` for the full suite, including the separate [calendar tests](../../apps/api/tests/test_routine.py).
 
 ### Remaining acceptance checks
 

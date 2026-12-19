@@ -12,7 +12,7 @@
 ### Earlier interface verification before demo days
 
 - The default screen is **Today**. The [demo instructions](../README.md#walk-through-the-redesigned-app) cover the account menu, planners, Progress and the separate Admin console.
-- AI-assisted local checks passed the React production build, 173 backend tests on `fitness_test` (one Starlette test-client deprecation warning) and [five Node tests](../frontend/tests/daily-summary.test.js). Alembic reported no new upgrade operations on the temporary database.
+- AI-assisted local checks passed the React production build, 173 backend tests on `fitness_test` (one Starlette test-client deprecation warning) and [five Node tests](../apps/web/tests/daily-summary.test.js). Alembic reported no new upgrade operations on the temporary database.
 - A one-off headless Edge run used temporary PostgreSQL and blocked external media. Ten scenario groups passed, covering the fictional showcase, registration and profile, measurements and chart, workout guides and completion, plan replacement, meal generation and history, Member catalog restrictions, Admin lock/unlock, food editing, and recovery from failed reads. Selected screens were checked at 320–390 px. A forced meal completion failure left the meal available for retry.
 - Live playback, individual content review and team acceptance remain separate checks. Previous commit-specific reports below describe the screens available at the time.
 
@@ -53,7 +53,7 @@ The reported Sprint 3 issues were addressed locally. BUG-14 now returns 422 for 
 | --- | --- |
 | BUG-01, 12 | PR #19 uses the signed-in account for Workout and filters goals before limiting results. |
 | BUG-02, 09, 10, 15–17 | Tabs use separate storage. Responses from a previous session cannot replace the current account. The UI distinguishes failed reads from empty data and warns when logout cannot be confirmed. |
-| BUG-03 | The [shared pytest guard](../tests/conftest.py) checks the engine and both database settings before cleanup. Use `manage.py test`. |
+| BUG-03 | The [shared pytest guard](../apps/api/tests/conftest.py) checks the engine and both database settings before cleanup. Use `manage.py test`. |
 | BUG-04, 06–08, 19 | Login rechecks the locked account row before starting a session. New passwords use `bcrypt_sha256`. Validation rejects NUL and omits rejected values. A placeholder hash fails login cleanly. Existing bcrypt hashes retain their 72-byte limit. |
 | BUG-05 | An invalid energy result keeps the BMI and returns `tdee: null` with status 200. |
 | BUG-11, 13 | The migration restores measurement ownership and the history index. Workout plans and logs reference users. An import targeting an archived category returns 422. |
@@ -85,15 +85,15 @@ These reports describe the versions under review at the time. Use the tables abo
 
 ### BUG-01 — Workout trusts caller-supplied identity and role (P1)
 
-Workout routes still use temporary identity and role headers. Earlier API checks showed that the workout module could allow operations without a verified session, including for a locked account. Đạt and Tuấn Anh should use the shared session and role dependencies and cover them with authorization tests. [Workout routes](../backend/workout_api.py)
+Workout routes still use temporary identity and role headers. Earlier API checks showed that the workout module could allow operations without a verified session, including for a locked account. Đạt and Tuấn Anh should use the shared session and role dependencies and cover them with authorization tests. [Workout routes](../apps/api/workouts/routes.py)
 
 ### BUG-02 — Two tabs can mix displayed user and request token (P1)
 
-An open form keeps the original Member on screen, while each outgoing request reads the latest token from shared browser storage. An account change in another tab can therefore send edits to the wrong account. Bảo should synchronize account changes across tabs and invalidate stale forms. Evidence comes from source and a controlled JavaScript check. [Request client](../frontend/src/api.js) · [App session state](../frontend/src/main.jsx)
+An open form keeps the original Member on screen, while each outgoing request reads the latest token from shared browser storage. An account change in another tab can therefore send edits to the wrong account. Bảo should synchronize account changes across tabs and invalidate stale forms. Evidence comes from source and a controlled JavaScript check. [Request client](../apps/web/src/shared/api.js) · [App session state](../apps/web/src/main.jsx)
 
 ### BUG-03 — Food test cleanup can delete the wrong catalog (P1)
 
-- Location: [test_foods.py](../tests/test_foods.py), `clean_foods_table`.
+- Location: [test_foods.py](../apps/api/tests/test_foods.py), `clean_foods_table`.
 - It executes unfiltered `DELETE(Food)` and commits without verifying an isolated
   target. Running plain pytest with a demo DATABASE_URL can remove its catalog.
 - The audit invoked the real test against a disposable SQLite canary, with no
@@ -105,11 +105,11 @@ An open form keeps the original Member on screen, while each outgoing request re
 
 ### BUG-04 — Login racing with a lock leaves a live token after unlock (P2)
 
-Login and account locking can commit in an order that leaves a session outside the lock operation’s revocation set. Earlier isolated PostgreSQL checks showed that the affected session was denied while locked and became usable after unlock. Tuấn Anh and Đạt should coordinate the database operations and verify the session lifecycle under concurrency. [Login](../backend/auth.py) · [Account locking](../backend/admin.py)
+Login and account locking can commit in an order that leaves a session outside the lock operation’s revocation set. Earlier isolated PostgreSQL checks showed that the affected session was denied while locked and became usable after unlock. Tuấn Anh and Đạt should coordinate the database operations and verify the session lifecycle under concurrency. [Login](../apps/api/accounts/auth.py) · [Account locking](../apps/api/accounts/admin.py)
 
 ### BUG-05 — Estimate returns 500 for inputs accepted by its APIs (P2)
 
-- Location: [health_api.py](../backend/health_api.py), `get_estimate`.
+- Location: [health_api.py](../apps/api/health/estimates.py), `get_estimate`.
 - Female/78/sedentary profile was accepted (200); 1 kg/50 cm measurement was accepted
   (201). The helper rejected nonpositive resting energy and the estimate returned 500.
   These inputs satisfy current software limits; that does not make them realistic.
@@ -119,15 +119,15 @@ Login and account locking can commit in an order that leaves a session outside t
 
 ### BUG-06 — Accepted password suffixes are ignored by bcrypt (P2)
 
-The input contract counts up to 128 characters while the current hashing configuration effectively uses up to 72 bytes. Accepted passwords can therefore be treated as equivalent. Tuấn Anh should align validation with hashing and document the UTF-8 boundary in D-03. [Input schema](../backend/auth_schemas.py) · [Password hashing](../backend/auth_utils.py)
+The input contract counts up to 128 characters while the current hashing configuration effectively uses up to 72 bytes. Accepted passwords can therefore be treated as equivalent. Tuấn Anh should align validation with hashing and document the UTF-8 boundary in D-03. [Input schema](../apps/api/accounts/schemas.py) · [Password hashing](../apps/api/accounts/passwords.py)
 
 ### BUG-07 — NUL in a schema-valid password produces 500 (P2)
 
-The length check accepts input the hashing library rejects. Registration and login can then return a server error instead of actionable validation. Tuấn Anh should validate unsupported input before hashing and add coverage for both paths. [Authentication](../backend/auth.py)
+The length check accepts input the hashing library rejects. Registration and login can then return a server error instead of actionable validation. Tuấn Anh should validate unsupported input before hashing and add coverage for both paths. [Authentication](../apps/api/accounts/auth.py)
 
 ### BUG-08 — The unseeded migration demo account has an invalid hash (P2)
 
-- Migration [002_auth_and_ownership.py](../migrations/versions/002_auth_and_ownership.py)
+- Migration [002_auth_and_ownership.py](../apps/api/migrations/versions/002_auth_and_ownership.py)
   inserts `placeholder_hash_for_demo`; login calls verify_password without handling
   an unrecognized hash. Before optional seed-demo replaces it, login to that account
   returns 500 instead of rejected credentials. Confirmed in the disposable audit DB.
@@ -137,7 +137,7 @@ The length check accepts input the hashing library rejects. Registration and log
 
 ### BUG-09 — Temporary session-check failures erase a valid token (P2)
 
-- Location: [main.jsx](../frontend/src/main.jsx), startup checkSession catch.
+- Location: [main.jsx](../apps/web/src/main.jsx), startup checkSession catch.
 - `/auth/me` network errors and 503 take the same path as invalid authentication:
   localStorage token is removed, so reconnecting cannot restore the session.
 - Expected: invalidate on authentication rejection; show an error/retry state for
@@ -146,9 +146,9 @@ The length check accepts input the hashing library rejects. Registration and log
 
 ### BUG-10 — An old 401 response can clear a newer session (P2)
 
-- Location: [ProfileView.jsx](../frontend/src/components/ProfileView.jsx) and
-  [MeasurementsView.jsx](../frontend/src/components/MeasurementsView.jsx), and the new
-  [AdminView.jsx](../frontend/src/components/AdminView.jsx), with
+- Location: [ProfileView.jsx](../apps/web/src/features/accounts/ProfileView.jsx) and
+  [MeasurementsView.jsx](../apps/web/src/features/health/MeasurementsView.jsx), and the new
+  [AdminView.jsx](../apps/web/src/features/admin/AdminView.jsx), with
   main.jsx's unconditional handleSessionExpired.
 - Delay a request's 401; log out and log into another account; let the old response
   arrive. Its callback can clear the new token/user even after its view unmounted.
@@ -158,8 +158,8 @@ The length check accepts input the hashing library rejects. Registration and log
 
 ### BUG-11 — Workout migration weakens measurement ownership (P2)
 
-- Location: [3df7e9b8317c migration](../migrations/versions/3df7e9b8317c_add_workout_tables.py)
-  and [models.py](../backend/models.py), Measurement.
+- Location: [3df7e9b8317c migration](../apps/api/migrations/versions/3df7e9b8317c_add_workout_tables.py)
+  and [models.py](../apps/api/core/models.py), Measurement.
 - The current head allows NULL user_id and removes ix_measurements_user_created,
   undoing the earlier account revision. The audit reflected nullable=true, no history
   index, and successfully flushed an ownerless row before rolling back that probe.
@@ -170,7 +170,7 @@ The length check accepts input the hashing library rejects. Registration and log
 
 ### BUG-12 — Exercise goal filtering runs after LIMIT (P2)
 
-- Location: [workout_api.py](../backend/workout_api.py), `list_exercises`.
+- Location: [workout_api.py](../apps/api/workouts/routes.py), `list_exercises`.
 - In one category, alphabetically first exercise was muscle_gain and the next was
   weight_loss. Querying weight_loss with limit=1 returned [], while limit=2 returned
   the matching exercise. The query limits before the Python goal filter.
@@ -179,7 +179,7 @@ The length check accepts input the hashing library rejects. Registration and log
 
 ### BUG-13 — Import reports success under an archived category (P2)
 
-- Location: [workout_api.py](../backend/workout_api.py), `import_exercises`.
+- Location: [workout_api.py](../apps/api/workouts/routes.py), `import_exercises`.
 - Archive an empty category (204), then batch-import an approved exercise using its
   name. Import returned 200/created=1, but the member catalog was empty because the
   parent remained inactive. Ordinary exercise creation checks active categories.
@@ -189,7 +189,7 @@ The length check accepts input the hashing library rejects. Registration and log
 
 ### BUG-14 — Oversized food price becomes a database error (P2)
 
-- Location: FoodInput in [main.py](../backend/main.py), price_vnd.
+- Location: FoodInput in [main.py](../apps/api/main.py), price_vnd.
 - Price 2147483648 passes the current API field's lower-bound check but exceeds the
   PostgreSQL INTEGER column; create returned 503 after a DataError.
 - Expected: bound the API input to the agreed/database range and return validation
@@ -198,7 +198,7 @@ The length check accepts input the hashing library rejects. Registration and log
 
 ### BUG-15 — Estimate failure hides available history or leaves stale metrics (P2)
 
-- Location: [MeasurementsView.jsx](../frontend/src/components/MeasurementsView.jsx),
+- Location: [MeasurementsView.jsx](../apps/web/src/features/health/MeasurementsView.jsx),
   `loadDashboard` and `save`, introduced by PR #14.
 - Initial load uses Promise.all and updates neither result unless both requests succeed.
   In a controlled component probe, measurements returned two rows while estimate failed;
@@ -217,24 +217,24 @@ The length check accepts input the hashing library rejects. Registration and log
 ### BUG-16 — Interrupted logout looks complete (P2)
 
 - **What a Member sees.** When the logout request fails before it reaches FastAPI, the app returns to the sign-in screen and gives no indication that server-side logout is unconfirmed.
-- **Evidence.** Edge displayed that outcome when the test interrupted the logout request. Code inspection shows the UI clears local session state in `finally` and the backend records revocation only when the request reaches the handler. The browser check observed the UI and did not inspect or replay a session token. [UI handler](../frontend/src/main.jsx) · [Logout endpoint](../backend/auth.py)
+- **Evidence.** Edge displayed that outcome when the test interrupted the logout request. Code inspection shows the UI clears local session state in `finally` and the backend records revocation only when the request reaches the handler. The browser check observed the UI and did not inspect or replay a session token. [UI handler](../apps/web/src/main.jsx) · [Logout endpoint](../apps/api/accounts/auth.py)
 - **Next step.** Bảo with Tuấn Anh, US-A02 AC3. Distinguish confirmed logout from an unavailable server and give the user a way to retry. Check the ordinary success and interrupted paths.
 
 ### BUG-17 — A failed first read looks like an empty profile or account list (P2)
 
 - **What a reader sees.** With a saved profile, an unavailable service produces both an error and “Your profile is not set yet.” In Admin, the same failure produces both an error and “No accounts found.”
-- **Evidence.** In Edge, an intercepted `503` on each view’s first read produced those messages. Reloading after service recovery displayed the existing profile or accounts. Each component renders its initial empty value after the request fails. [Profile view](../frontend/src/components/ProfileView.jsx) · [Admin view](../frontend/src/components/AdminView.jsx)
+- **Evidence.** In Edge, an intercepted `503` on each view’s first read produced those messages. Reloading after service recovery displayed the existing profile or accounts. Each component renders its initial empty value after the request fails. [Profile view](../apps/web/src/features/accounts/ProfileView.jsx) · [Admin view](../apps/web/src/features/admin/AdminView.jsx)
 - **Next step.** Bảo, US-H01 and US-AD01. Reserve the empty message for a successful empty read. Show a retry action when a read fails. Verify the empty, unavailable and recovered states separately.
 
 ### BUG-18 — Food preparation labels can contradict the vegan tag (P2)
 
 - **What the data says.** The committed USDA records for mashed potatoes prepared with whole milk and butter (`fdc_id=168555`) and pasta made with egg (`fdc_id=168901`) both contain the exact tag `vegan`. The importer assigns dietary tags by food category, so an exact-match filter would still return these records. [CSV](../data/vietnamese_foods.csv) · [Importer rules](../scripts/import_usda_foods.py)
-- **Next step.** Thắng with Tá Anh, US-AD03 AC4 and future US-M01 AC1. Review tags against the actual prepared food, correct the committed data, and decide how to update existing seeded rows. The seeder skips matching names. Use these two foods as regression cases. [Seeder](../backend/seed_foods.py)
+- **Next step.** Thắng with Tá Anh, US-AD03 AC4 and future US-M01 AC1. Review tags against the actual prepared food, correct the committed data, and decide how to update existing seeded rows. The seeder skips matching names. Use these two foods as regression cases. [Seeder](../apps/api/nutrition/seed_foods.py)
 
 ### BUG-19 — Validation errors can echo a rejected password (P2)
 
 - **Effect.** The registration and login success models omit credentials. A validation error can include the rejected password in the response returned to the submitting client. That conflicts with US-A01 AC3 and makes a copied error response unsuitable as shared demo evidence.
-- **Evidence.** Inspection of the installed FastAPI 0.165.0 and Pydantic 2.14.3 code shows that validation retains rejected input and the registered default handler serializes those details. Both auth input schemas use ordinary strings. This finding concerns the client’s validation response. Application or proxy logs were not inspected. [Authentication schemas](../backend/auth_schemas.py) · [Application error handlers](../backend/main.py)
+- **Evidence.** Inspection of the installed FastAPI 0.165.0 and Pydantic 2.14.3 code shows that validation retains rejected input and the registered default handler serializes those details. Both auth input schemas use ordinary strings. This finding concerns the client’s validation response. Application or proxy logs were not inspected. [Authentication schemas](../apps/api/accounts/schemas.py) · [Application error handlers](../apps/api/main.py)
 - **Next step.** Tuấn Anh should return only safe validation details for credential fields, preserving the field name and a useful message. Confirm the result with a regression assertion that only checks for absence of the sensitive value.
 
 </details>
@@ -243,8 +243,8 @@ The length check accepts input the hashing library rejects. Registration and log
 
 | Area | Effect at this commit | Decision or improvement |
 | --- | --- | --- |
-| **Browsing the food catalog** | The app now supports 12 results per page, filters, exact tags and search. The API supports up to 200 rows per request. | Verify catalog labels during the food review. [List route](../backend/foods.py) |
-| **Explaining a saved workout** | Older plans lack the original template text. They show the saved session count and disclose the missing rule. New plans store both the template and selection rule. | Keep earlier sessions and logs intact. [Regression tests](../tests/test_workout_api.py) |
+| **Browsing the food catalog** | The app now supports 12 results per page, filters, exact tags and search. The API supports up to 200 rows per request. | Verify catalog labels during the food review. [List route](../apps/api/nutrition/foods.py) |
+| **Explaining a saved workout** | Older plans lack the original template text. They show the saved session count and disclose the missing rule. New plans store both the template and selection rule. | Keep earlier sessions and logs intact. [Regression tests](../apps/api/tests/test_workout_api.py) |
 
 ## Disclosed Limitations and Decisions
 

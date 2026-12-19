@@ -91,9 +91,8 @@ Run the checks relevant to your changes. Backend tests run from the repository r
 For frontend changes:
 
 ```powershell
-cd frontend
-npm run build
-cd ..
+npm.cmd --prefix apps/web test
+npm.cmd --prefix apps/web run build
 ```
 
 For UI or integrated behavior, also run the application and try the relevant successful and failing user journeys. For documentation-only work, check the content, links, and consistency with the specification.
@@ -112,7 +111,7 @@ git diff
 Stage only files belonging to this task. The following is an example for a task that changed these two files; adapt the file list to your actual work, including any new files:
 
 ```powershell
-git add backend/health.py tests/test_measurements.py
+git add apps/api/health/calculations.py apps/api/tests/test_measurements.py
 git diff --staged
 git commit -m "feat(S1-07): add TDEE calculation"
 git push -u origin feature/S1-07-tdee

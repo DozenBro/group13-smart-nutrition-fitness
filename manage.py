@@ -99,9 +99,9 @@ def database_url(config, name):
 
 def sync_catalog_seed(*, fill_missing_exercises=False):
     from sqlalchemy import select
-    from backend.database import SessionLocal
-    from backend.models import Exercise, ExerciseCategory
-    from backend.seed_foods import sync_foods
+    from apps.api.core.database import SessionLocal
+    from apps.api.core.models import Exercise, ExerciseCategory
+    from apps.api.nutrition.seed_foods import sync_foods
 
     ex_path = ROOT / 'data' / 'exercises_seed.json'
     food_path = ROOT / 'data' / 'vietnamese_foods.csv'
@@ -211,16 +211,16 @@ def main():
     os.environ['DATABASE_URL'] = database_url(config, name)
     
     # Run migrations
-    execute([sys.executable, '-m', 'alembic', 'upgrade', 'head'])
+    execute([sys.executable, '-m', 'alembic', '-c', 'apps/api/alembic.ini', 'upgrade', 'head'])
     
     if args.action == 'test':
         os.environ['TEST_DATABASE_URL'] = os.environ['DATABASE_URL']
-        execute([sys.executable, '-m', 'pytest', '-q', 'tests'])
+        execute([sys.executable, '-m', 'pytest', '-q', 'apps/api/tests'])
         
     elif args.action == 'create-admin':
-        from backend.auth_utils import get_password_hash
-        from backend.models import User
-        from backend.database import SessionLocal
+        from apps.api.accounts.passwords import get_password_hash
+        from apps.api.core.models import User
+        from apps.api.core.database import SessionLocal
         
         with SessionLocal() as session:
             existing = session.query(User).filter(User.email == 'admin@example.com').first()
@@ -246,9 +246,9 @@ def main():
     elif args.action == 'seed-demo':
         sync_catalog_seed(fill_missing_exercises=args.fill_missing_exercises)
         from decimal import Decimal
-        from backend.auth_utils import get_password_hash
-        from backend.models import Measurement, User
-        from backend.database import SessionLocal
+        from apps.api.accounts.passwords import get_password_hash
+        from apps.api.core.models import Measurement, User
+        from apps.api.core.database import SessionLocal
 
         with SessionLocal() as session:
             # Member account
@@ -286,11 +286,11 @@ def main():
                 print(f'  Member already has {count} measurements; skipping.')
             
     elif args.action == 'run':
-        if not (ROOT / 'frontend/dist/index.html').exists():
-            raise SystemExit('Build frontend first: cd frontend, npm install, npm run build.')
+        if not (ROOT / 'apps/web/dist/index.html').exists():
+            raise SystemExit('Build the web app first with npm --prefix apps/web ci and npm --prefix apps/web run build.')
         sync_catalog_seed()
         print('Open http://127.0.0.1:8013 and API docs at http://127.0.0.1:8013/docs', flush=True)
-        execute([sys.executable, '-m', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', '8013'])
+        execute([sys.executable, '-m', 'uvicorn', 'apps.api.main:app', '--host', '127.0.0.1', '--port', '8013'])
 
 
 if __name__ == '__main__':

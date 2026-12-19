@@ -22,7 +22,7 @@ The API uses Sprint 1 Bearer sessions. Each Member reads and completes their own
 
 ## User Stories and Acceptance Criteria
 
-See the [workout rules tests](../../tests/test_workout_logic.py), [PostgreSQL API tests](../../tests/test_workout_api.py) and [local verification record](../PROJECT_STATUS.md#repository-and-verification).
+See the [calendar tests](../../apps/api/tests/test_routine.py), [workout rules tests](../../apps/api/tests/test_workout_logic.py), [PostgreSQL API tests](../../apps/api/tests/test_workout_api.py) and [local verification record](../PROJECT_STATUS.md#repository-and-verification).
 
 **Verified** identifies evidence at the stated layer. **Partial** identifies an outstanding check. Story acceptance also requires the [Definition of Done](../PROJECT_SPEC.md#definition-of-done).
 
@@ -65,7 +65,7 @@ See the [workout rules tests](../../tests/test_workout_logic.py), [PostgreSQL AP
 
 **As a Member, I want to view consecutive active days so that I can track my habits.** Owner Đạt, reviewer Hưng. Status In progress. WBS 2.6, extended in 3.4.
 
-**Current implementation.** [Daily goals](../../backend/activity.py) combine the current menu and the account’s workout log. The account can finish consecutive demo days without changing the system clock.
+**Current implementation.** [Daily goals](../../apps/api/routine.py) combine the current menu and the account’s workout log. The account can finish consecutive demo days without changing the system clock.
 
 - **AC1** — Require three meals and one scheduled workout on training days. A partial day earns zero credit.
 - **AC2** — Rest days require three meals alone. Reject new workouts on rest days, out of sequence and after a workout on the same day.
@@ -77,7 +77,7 @@ See the [workout rules tests](../../tests/test_workout_logic.py), [PostgreSQL AP
 
 | ID | Release rule | Verification owner |
 | --- | --- | --- |
-| S2-D01 | Keep the three templates in `backend/workout.py`. Weight loss and muscle gain use four sessions, maintenance uses three. Fill from approved active exercises. Regeneration archives the previous plan and preserves its sessions and logs. The Member generates the next plan explicitly. | Baseline set 3 December. Đạt verifies all three goals. |
+| S2-D01 | Keep the three templates in `apps/api/workouts/planner.py`. Weight loss and muscle gain use four sessions, maintenance uses three. Fill from approved active exercises. Regeneration archives the previous plan and preserves its sessions and logs. The Member generates the next plan explicitly. | Baseline set 3 December. Đạt verifies all three goals. |
 | S2-D02 | Keep category, name, equipment, difficulty, instructions, prescription unit, goals, source and review status. Archive catalog entries and preserve saved session items and logs. | Baseline set 3 December. Đạt and Tuấn Anh verify historical reads after a catalog change. |
 | S2-D03 | Alternate training and rest from day 1, including across week boundaries. The next incomplete session is eligible on a training day. Replacing a plan cannot unlock another workout. | D-05 · Verify retries, day rollover and missed days. |
 | S2-D04 | Use at least 40 individually reviewed exercises as the team delivery target. The 150 imported records are the review pool. | Internal target set 3 December. Đạt records the reviewed subset and sources. |
@@ -90,7 +90,7 @@ Use S2-D03 as the expected behavior. Tests use a fixed clock. Sprint 3 reference
 
 ### Implemented workout API and schema
 
-All paths below share the `/api` prefix. The API resolves the account and role from the session and selects approved exercises from active categories. [Routes](../../backend/workout_api.py) · [Schemas](../../backend/schemas/workout.py) · [Workout rules](../../backend/workout.py)
+All paths below share the `/api` prefix. The API resolves the account and role from the session and selects approved exercises from active categories. [Routes](../../apps/api/workouts/routes.py) · [Schemas](../../apps/api/workouts/schemas.py) · [Workout rules](../../apps/api/workouts/planner.py)
 
 | Story and criteria | Method and path | Result |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ erDiagram
     workout_sessions ||--o{ workout_logs : records
 ```
 
-`workout_plans.user_id` and `workout_logs.user_id` reference `users.id`. A partial unique index allows one active plan per user. A user/session pair has at most one completion. Plan items store the prescription, instructions, exercise name and media links. [Models](../../backend/models.py) · [Ownership and media migration](../../migrations/versions/d4e5f6a7b8c9_restore_ownership_and_plan_media.py) · [Plan explanation migration](../../migrations/versions/e5f6a7b8c9d0_store_plan_explanation.py)
+`workout_plans.user_id` and `workout_logs.user_id` reference `users.id`. A partial unique index allows one active plan per user. A user/session pair has at most one completion. Plan items store the prescription, instructions, exercise name and media links. [Models](../../apps/api/core/models.py) · [Ownership and media migration](../../apps/api/migrations/versions/d4e5f6a7b8c9_restore_ownership_and_plan_media.py) · [Plan explanation migration](../../apps/api/migrations/versions/e5f6a7b8c9d0_store_plan_explanation.py)
 
 ```mermaid
 sequenceDiagram

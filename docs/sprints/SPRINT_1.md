@@ -20,7 +20,7 @@ Tá Anh coordinated Sprint 1 from 6 November to the review on 21 November 2026. 
 | S1-03 | User/profile/session/measurement ERD and migration | Tuấn Anh / Đạt | W10 · 1.4 | Done | [#4](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/4) · [#7](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/7) · [ERD](../design/SPRINT_1_ERD.md) |
 | S1-04 | Registration/login/logout/current-user/profile contracts and backend | Tuấn Anh / Đạt | W11 · 1.3 / 1.6 | Done | [#10](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/10) · [API contract](../design/SPRINT_1_API.md) |
 | S1-05 | Authentication and profile interface | Bảo + Tá Anh / Thắng | W11 · 1.6 / 1.7 | Done | [#13](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/13) |
-| S1-06 | Ownership filtering for measurements and cross-account tests | Tuấn Anh + Đạt / Tá Anh | W11 · 1.7 | Done | [#11](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/11) · [Ownership tests](../../tests/test_permissions.py) |
+| S1-06 | Ownership filtering for measurements and cross-account tests | Tuấn Anh + Đạt / Tá Anh | W11 · 1.7 | Done | [#11](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/11) · [Ownership tests](../../apps/api/tests/test_permissions.py) |
 | S1-07 | Sourced TDEE equation, independent examples, and unit tests | Tá Anh / Thắng | W11 · 1.7 | Implemented | [#2](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/2) · [Issue #1](https://github.com/DozenBro/group13-smart-nutrition-fitness/issues/1) |
 | S1-08 | BMI/TDEE dashboard and history chart | Bảo / Hưng | W11 · 1.7 | Done | [#14](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/14) · [Browser results](../testing/SPRINT_1_TEST_PLAN.md#verification-record) |
 | S1-09 | Admin API/UI lock/unlock and locked-user session tests | Tuấn Anh + Bảo / Đạt | W11 · 1.8 | Done | [#12](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/12) · [#14](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/14) |
@@ -33,7 +33,7 @@ Each story lists the expected behavior. **Partial** identifies a gap in implemen
 
 ### US-A01 Register an Account
 
-As a new user, I want to create a Member account so I can sign in. [Registration tests](../../tests/test_auth.py)
+As a new user, I want to create a Member account so I can sign in. [Registration tests](../../apps/api/tests/test_auth.py)
 
 - **AC1 · Verified** — A valid registration creates a usable Member account.
 - **AC2 · Verified** — Duplicate emails are rejected regardless of letter case.
@@ -52,7 +52,7 @@ As a Member, I want to access my records and end my session when finished.
 
 ### US-H01 Update a Profile
 
-As a Member, I want to save the inputs for my estimate. [Profile tests](../../tests/test_profiles.py)
+As a Member, I want to save the inputs for my estimate. [Profile tests](../../apps/api/tests/test_profiles.py)
 
 - **AC1 · Specified** — D-02 defines age, sex and activity choices. The original design date was not recorded.
 - **AC2 · Verified** — Refresh restores the signed-in Member’s saved profile.
@@ -61,7 +61,7 @@ As a Member, I want to save the inputs for my estimate. [Profile tests](../../te
 
 ### US-H02 Record Body Measurements
 
-As a Member, I want to keep a history of my weight and height. [Measurement tests](../../tests/test_measurements.py) · [Ownership tests](../../tests/test_permissions.py)
+As a Member, I want to keep a history of my weight and height. [Measurement tests](../../apps/api/tests/test_measurements.py) · [Ownership tests](../../apps/api/tests/test_permissions.py)
 
 - **AC1 · Verified** — Each valid record has an owner and a server timestamp.
 - **AC2 · Verified** — Refresh and application restart preserve saved records.
@@ -80,7 +80,7 @@ As a Member, I want to see BMI calculated from my latest measurements.
 
 ### US-H04 View TDEE
 
-As a Member, I want to see my estimated daily energy use. [Calculation tests](../../tests/test_health.py) · [Worked examples](../testing/SPRINT_1_TEST_PLAN.md#calculation-examples)
+As a Member, I want to see my estimated daily energy use. [Calculation tests](../../apps/api/tests/test_health.py) · [Worked examples](../testing/SPRINT_1_TEST_PLAN.md#calculation-examples)
 
 - **AC1 · Verified** — D-02 documents the equation, source, applicable ages, inputs, factors and rounding.
 - **AC2 · Verified** — Unit tests compare the calculation with two worked examples.
@@ -98,11 +98,11 @@ As a Member, I want to compare my recorded measurements over time.
 
 ### US-AD01 Manage Account Status
 
-As an Admin, I want to control account access while preserving user records. [Admin tests](../../tests/test_admin.py)
+As an Admin, I want to control account access while preserving user records. [Admin tests](../../apps/api/tests/test_admin.py)
 
 - **AC1 · Verified** — An Admin can list accounts, see status, lock and unlock.
 - **AC2 · Verified** — Account administration returns 403 to a Member.
-- **AC3 · Verified** — Locking revokes existing sessions and prevents new logins. The [concurrent login test](../../tests/test_admin.py) pauses password verification while the Admin locks the account.
+- **AC3 · Verified** — Locking revokes existing sessions and prevents new logins. The [concurrent login test](../../apps/api/tests/test_admin.py) pauses password verification while the Admin locks the account.
 - **AC4 · Verified** — Unlocking allows a fresh login and restores access to saved data.
 - **AC5 · Verified** — Account lists omit passwords and hashes.
 

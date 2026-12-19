@@ -56,7 +56,7 @@ Extra fields are rejected (`extra='forbid'`). In particular, `role` and `user_id
   ```
 - `422` — invalid email format, short password, or extra fields.
 
-New accounts use Passlib `bcrypt_sha256`. Existing bcrypt hashes remain usable with their original 72-byte limit. Login and registration responses omit passwords and hashes, including on validation failure. [Regression tests](../../tests/test_auth.py)
+New accounts use Passlib `bcrypt_sha256`. Existing bcrypt hashes remain usable with their original 72-byte limit. Login and registration responses omit passwords and hashes, including on validation failure. [Regression tests](../../apps/api/tests/test_auth.py)
 
 ## `POST /api/auth/login` — public
 
@@ -309,15 +309,15 @@ Food reads are public. Food writes require an Admin session. Only the owner can 
 ## Account and health decisions
 
 - **D-03** — Normalized email, seven-day Bearer sessions and a local Admin created by `manage.py create-admin`. [Decision register](../PROJECT_SPEC.md#decision-register)
-- **D-02** — Use the current profile, latest measurement, ages 19–78 and one of the five [activity codes](../../backend/health.py).
+- **D-02** — Use the current profile, latest measurement, ages 19–78 and one of the five [activity codes](../../apps/api/health/calculations.py).
 
 ## Related files
 
-- `backend/auth.py`, `backend/profiles.py`, `backend/auth_schemas.py`, `backend/dependencies.py` — S1-04 auth and profile implementation.
-- `backend/measurements.py`, `backend/measurement_schemas.py`, `backend/health_api.py` — S1-06 measurement ownership and TDEE estimate implementation.
-- [Account administration](../../backend/admin.py) lists, locks and unlocks accounts. The `require_admin` check lives in the [shared dependencies](../../backend/dependencies.py).
-- `tests/test_auth.py`, `tests/test_profiles.py` — account and profile tests, including password handling and validation responses.
-- `tests/test_measurements.py`, `tests/test_permissions.py` — measurement tests plus cross-account and estimate tests.
-- `tests/test_admin.py` — Admin permissions, self-lock prevention, login during a lock, revocation, unlock and data preservation.
-- [Storage models](../../backend/models.py) define `User`, `Profile`, `Session` and `Measurement`.
-- `migrations/versions/002_auth_and_ownership.py` — schema, constraints, and indexes for Sprint 1 accounts.
+- `apps/api/accounts/auth.py`, `apps/api/accounts/profiles.py`, `apps/api/accounts/schemas.py`, `apps/api/core/dependencies.py` — S1-04 auth and profile implementation.
+- `apps/api/health/measurements.py`, `apps/api/health/schemas.py`, `apps/api/health/estimates.py` — S1-06 measurement ownership and TDEE estimate implementation.
+- [Account administration](../../apps/api/accounts/admin.py) lists, locks and unlocks accounts. The `require_admin` check lives in the [shared dependencies](../../apps/api/core/dependencies.py).
+- `apps/api/tests/test_auth.py`, `apps/api/tests/test_profiles.py` — account and profile tests, including password handling and validation responses.
+- `apps/api/tests/test_measurements.py`, `apps/api/tests/test_permissions.py` — measurement tests plus cross-account and estimate tests.
+- `apps/api/tests/test_admin.py` — Admin permissions, self-lock prevention, login during a lock, revocation, unlock and data preservation.
+- [Storage models](../../apps/api/core/models.py) define `User`, `Profile`, `Session` and `Measurement`.
+- `apps/api/migrations/versions/002_auth_and_ownership.py` — schema, constraints, and indexes for Sprint 1 accounts.

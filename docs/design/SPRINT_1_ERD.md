@@ -8,7 +8,7 @@ Read the four Sprint 1 tables through one Member’s actions. Registering create
 
 ## Implementation Checkpoint
 
-Revision `002_auth_and_ownership` introduced accounts, sessions, profiles and ownership. Revision `d4e5f6a7b8c9` restores measurement ownership constraints after the workout migration and adds workout owner foreign keys. [Migration](../../migrations/versions/d4e5f6a7b8c9_restore_ownership_and_plan_media.py)
+Revision `002_auth_and_ownership` introduced accounts, sessions, profiles and ownership. Revision `d4e5f6a7b8c9` restores measurement ownership constraints after the workout migration and adds workout owner foreign keys. [Migration](../../apps/api/migrations/versions/d4e5f6a7b8c9_restore_ownership_and_plan_media.py)
 
 | What to check | Diagram target | Current database or API |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ erDiagram
 
 ## Existing and Proposed Structures
 
-- Existing: `measurements.id`, `weight_kg`, `height_cm`, `created_at`, and the measurement-range constraints in `backend/models.py` and migration `001_measurements`.
+- Existing: `measurements.id`, `weight_kg`, `height_cm`, `created_at`, and the measurement-range constraints in `apps/api/core/models.py` and migration `001_measurements`.
 - Proposed additions: `users`, `profiles`, `sessions`, and `measurements.user_id`.
 - Proposed convention: integer identifiers compatible with existing measurement IDs; timestamps use PostgreSQL `TIMESTAMPTZ`. All new foreign keys use `ON DELETE RESTRICT` until an account-deletion policy is agreed. Sprint 1 uses lock/unlock and retains records.
 - Future workout/meal/challenge structures are outside this Sprint 1 ERD. Alembic's migration-version table is infrastructure rather than a domain entity.

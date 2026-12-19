@@ -1,0 +1,10 @@
+{
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    ".local": true,
+    ".venv": true,
+    "apps/web/node_modules": true,
+    "apps/web/dist": true
+  }
+}

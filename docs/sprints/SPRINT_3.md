@@ -25,9 +25,9 @@ As an Admin, I want to maintain comparable portions, nutrients and prices so the
 
 | Criteria | Implementation and evidence |
 | --- | --- |
-| AC1, AC3 · Verified | Admin-only create, edit and archive. A Member gets 403 and a signed-out caller gets 401. Validate units, numeric limits, required sources and exact tags. [Food API tests](../../tests/test_foods.py) |
+| AC1, AC3 · Verified | Admin-only create, edit and archive. A Member gets 403 and a signed-out caller gets 401. Validate units, numeric limits, required sources and exact tags. [Food API tests](../../apps/api/tests/test_foods.py) |
 | AC2, AC4 · Data review required | The [data guide](../data_sources_and_collection_guide.md) documents 755 source rows and 12 derived portions. Repeating import added zero rows. Automated validation checks field structure. Thắng and Tá Anh record individual review for at least 60 foods. |
-| AC5 · Verified | Updating a price, renaming a dish and archiving it leave the saved plan intact. [History test](../../tests/test_meals.py) |
+| AC5 · Verified | Updating a price, renaming a dish and archiving it leave the saved plan intact. [History test](../../apps/api/tests/test_meals.py) |
 
 ### US-M01 Obtain and View Meal Suggestions
 
@@ -35,9 +35,9 @@ As a Member, I want three distinct meals for my energy target, preference and bu
 
 | Criteria | Implementation and evidence |
 | --- | --- |
-| AC1, AC4 · Verified | [Selection](../../backend/meals.py) checks both inclusive energy limits, exact budget, slot, eligibility and preference. [Planner](../../frontend/src/components/MealsView.jsx) shows servings, totals, cost and the saved target. |
+| AC1, AC4 · Verified | [Selection](../../apps/api/nutrition/planner.py) checks both inclusive energy limits, exact budget, slot, eligibility and preference. [Planner](../../apps/web/src/features/nutrition/MealsView.jsx) shows servings, totals, cost and the saved target. |
 | AC2, AC3 · Verified | Prompt for missing measurements or profile fields. Reject invalid inputs. A valid request without a solution returns `no_match` and creates no records. |
-| AC5 · Verified | The owner can view saved plans after refresh. Another user, including an Admin, cannot read them. [Plan tests](../../tests/test_meals.py) |
+| AC5 · Verified | The owner can view saved plans after refresh. Another user, including an Admin, cannot read them. [Plan tests](../../apps/api/tests/test_meals.py) |
 
 ### US-M02 Record Meals and Update Activity
 
@@ -46,7 +46,7 @@ As a Member, I want completed meals and workouts to count toward the same activi
 | Criteria | Implementation and evidence |
 | --- | --- |
 | AC1, AC2 · Verified | Check ownership and today's latest plan. Serialize changes for the account. Concurrent requests returned 201 and 200 with one log. |
-| AC3, AC4 · Verified | [Daily goals](../../backend/activity.py) advance training days after one workout and three meals, and rest days after three meals. Tests cover both completion orders, concurrent retries, account isolation, missed dates and failed writes. |
+| AC3, AC4 · Verified | [Daily goals](../../apps/api/routine.py) advance training days after one workout and three meals, and rest days after three meals. Tests cover both completion orders, concurrent retries, account isolation, missed dates and failed writes. |
 | AC5 · Excluded by D-05 | Logs are append-only. No undo or backdating. |
 
 ### US-C01 Basic Challenges
@@ -64,7 +64,7 @@ Deferred under [D-04](../PROJECT_SPEC.md#decision-register). Challenge administr
 
 **Menu replacement.** Allow a new menu only before logging the first meal or after logging all three. The server rejects a partial replacement with 409. Replacing a finished menu while the workout is pending resets the active meal counter and meal goals. Preserve the original logs in history. If the last daily goal is met, advance immediately instead.
 
-**Demo time.** The [account migration](../../migrations/versions/a70c21b6e439_account_routine.py) adds the routine start, most recent completed day and streak to each user. For existing data, infer Day 1 from the first menu or logged workout. Reconstruct credit from complete three-meal menus and required workouts, counting only the latest plan per date. Completion timestamps remain real. The demo date can move ahead of the server’s Vietnam date. Authentication and measurements keep using real time.
+**Demo time.** The [account migration](../../apps/api/migrations/versions/a70c21b6e439_account_routine.py) adds the routine start, most recent completed day and streak to each user. For existing data, infer Day 1 from the first menu or logged workout. Reconstruct credit from complete three-meal menus and required workouts, counting only the latest plan per date. Completion timestamps remain real. The demo date can move ahead of the server’s Vietnam date. Authentication and measurements keep using real time.
 
 **Example for discussion.** With a target of 2,000 kcal and a 100,000 VND budget, 1,800 and 2,200 kcal are both valid. A 1,950 kcal combination costing 90,000 VND qualifies. A 2,000 kcal combination costing 110,000 VND exceeds the budget.
 
@@ -79,14 +79,14 @@ erDiagram
     users ||--o{ workout_logs : records
 ```
 
-The [migration](../../migrations/versions/f6a7b8c9d0e1_add_daily_meal_plans_and_activity.py) follows `e5f6a7b8c9d0`. A plan saves date, target, tolerance, preference, budget and rule version. Items copy the serving, quantity, price, nutrition, sources and image URL. Unique plan/slot and plan/food pairs prevent repeats. Each item ID is the primary key of its log. [Models](../../backend/models.py)
+The [migration](../../apps/api/migrations/versions/f6a7b8c9d0e1_add_daily_meal_plans_and_activity.py) follows `e5f6a7b8c9d0`. A plan saves date, target, tolerance, preference, budget and rule version. Items copy the serving, quantity, price, nutrition, sources and image URL. Unique plan/slot and plan/food pairs prevent repeats. Each item ID is the primary key of its log. [Models](../../apps/api/core/models.py)
 
 | API | Result |
 | --- | --- |
 | `GET /api/foods` | Active catalog ordered by name and ID. Filters include search, slot, exact tag, maximum price and whole-meal eligibility. Use offset and limit (100 by default, 200 maximum). |
-| `POST /api/foods`, `PUT /api/foods/{id}`, `DELETE /api/foods/{id}` | [Admin writes](../../backend/foods.py) return 201, 200 and 204. Duplicate names return 409. Archive preserves historical references. |
+| `POST /api/foods`, `PUT /api/foods/{id}`, `DELETE /api/foods/{id}` | [Admin writes](../../apps/api/nutrition/foods.py) return 201, 200 and 204. Duplicate names return 409. Archive preserves historical references. |
 | `POST /api/meal-plans` | Send `{"budget_vnd":150000,"preference":"vegetarian"}`. The server supplies the target. Return 201 on success, 200 for no match, 409 during a partial plan or 422 for invalid or missing inputs. |
-| `GET /api/meal-plans`, `GET /api/meal-plans/{id}` | [Owner history](../../backend/meal_api.py) returns ten newest plans, then older plans using `before_id`. Missing or inaccessible plans return 404. |
+| `GET /api/meal-plans`, `GET /api/meal-plans/{id}` | [Owner history](../../apps/api/nutrition/meals.py) returns ten newest plans, then older plans using `before_id`. Missing or inaccessible plans return 404. |
 | `POST /api/meal-plan-items/{id}/complete` | First save 201, repeat 200, missing or inaccessible 404, stale unsaved item 409. |
 | `GET /api/streak` | Return the demo date `as_of`, `real_date`, `routine_day`, `day_type`, `workout_completed`, `meals_completed` and `current_streak`. Check `day_advanced` on the completion response and refresh both status and plan. |
 

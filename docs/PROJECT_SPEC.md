@@ -85,6 +85,10 @@ flowchart LR
 | Storage | PostgreSQL stores accounts, measurements, catalogs, plans and logs. SQLAlchemy handles persistence. Alembic versions the schema. |
 | Verification and design | pytest and FastAPI TestClient exercise the backend. GitHub Actions builds and tests changes. Browser checks verify integrated flows. Figma and diagrams.net support screen and data design. |
 
+### Source organization
+
+The [repository layout](../README.md#repository-layout) follows the two runnable applications. The API is a modular monolith. Accounts, health, nutrition and workouts share a database and a single process. The React app groups screens by feature, so a member can trace a change from a screen to its API and tests. The root launcher coordinates local setup.
+
 ### Why this architecture
 
 The team can run one Python API and one PostgreSQL instance on the demo computer. Keeping calculations and ownership checks on the server gives every screen the same rules. Migrations reproduce the schema on another machine, while seed files supply catalog records. The [Sprint 1 ERD](design/SPRINT_1_ERD.md) and [API contract](design/SPRINT_1_API.md) trace a Member’s profile and measurements across these layers.

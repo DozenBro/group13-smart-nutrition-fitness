@@ -13,6 +13,20 @@ For the project brief and work to assign, see the [original course description](
 | Pick up my task | [Sprint 1 assignments](docs/sprints/SPRINT_1.md#tasks-and-assignments) and [team Git workflow](docs/GIT_WORKFLOW.md) |
 | See what works and what needs fixing | [Implementation status and known defects](docs/PROJECT_STATUS.md) |
 
+## Repository layout
+
+Run commands from the repository root. Use `START.cmd` to launch the demo and `manage.py` for tests, database tasks and fixtures.
+
+| Where to look | What belongs here |
+| --- | --- |
+| [apps/api](apps/api) | FastAPI. [main.py](apps/api/main.py) registers routes. Each feature owns its handlers and rules. [core](apps/api/core) contains the database, models and access checks. [routine.py](apps/api/routine.py) coordinates meals and workouts. |
+| [apps/web/src](apps/web/src) | React. [main.jsx](apps/web/src/main.jsx) connects screens. [features](apps/web/src/features) groups screens by task. [shared](apps/web/src/shared) holds the API client, reusable UI and helpers. |
+| [API tests](apps/api/tests) · [Web tests](apps/web/tests) | Each app keeps its own tests and dependency files. Database revisions live in [API migrations](apps/api/migrations). |
+| [data](data) · [scripts](scripts) | Shared catalog sources, import tools and the demo account generator. PostgreSQL stores runtime data separately in the private `.local` directory. |
+| [docs](docs) | Project scope, sprint assignments, design and evidence. |
+
+For a meal change, start in [MealsView](apps/web/src/features/nutrition/MealsView.jsx), follow the request to [meal routes](apps/api/nutrition/meals.py), then check [menu selection](apps/api/nutrition/planner.py) and [tests](apps/api/tests/test_meals.py).
+
 ## Installation
 
 These commands use Windows PowerShell. Install Git, Python 3.14, Node.js 24 with npm, and PostgreSQL 18 with `initdb` and `pg_ctl`. If you already have the repository, open the folder containing `manage.py` and skip the clone.
@@ -22,13 +36,13 @@ git clone https://github.com/DozenBro/group13-smart-nutrition-fitness.git
 cd group13-smart-nutrition-fitness
 ```
 
-From that folder, install the Python packages and build the interface. The explicit Python path works without activating the virtual environment.
+Install the Python packages and build the interface from the repository root. If you already have a `.venv`, skip the first line. After switching from the earlier folder layout, run both npm commands to set up `apps/web`.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -m pip install -r apps/api/requirements.txt
+npm.cmd --prefix apps/web ci
+npm.cmd --prefix apps/web run build
 ```
 
 ## Running the application
@@ -102,9 +116,9 @@ Accounts, profiles, health records and workouts use the same Bearer sessions. Ea
 
 ## How one measurement reaches the screen
 
-1. **Save measurement** sends weight in kg and height in cm to `POST /api/measurements`. React sends the signed-in Member’s token. [Form](frontend/src/components/LogMeasurement.jsx) · [API client](frontend/src/api.js)
-2. FastAPI validates the values, identifies the Member from the session, and stores the measurement with its owner and timestamp in PostgreSQL. It returns the saved row and BMI. [Measurement routes](backend/measurements.py) · [Models](backend/models.py)
-3. Progress also asks `GET /api/health/estimate` for the latest measurement and current profile. For the course example of 70 kg, 175 cm, age 25, male and moderately active, the displayed results are **BMI 22.86** and **estimated TDEE 2,594 kcal/day** (2594.31 under **Calculation details**). The table shows newest first. The chart reads oldest to newest. [Estimate route](backend/health_api.py) · [Formulas](backend/health.py) · [API contract](docs/design/SPRINT_1_API.md)
+1. **Save measurement** sends weight in kg and height in cm to `POST /api/measurements`. React sends the signed-in Member’s token. [Form](apps/web/src/features/health/LogMeasurement.jsx) · [API client](apps/web/src/shared/api.js)
+2. FastAPI validates the values, identifies the Member from the session, and stores the measurement with its owner and timestamp in PostgreSQL. It returns the saved row and BMI. [Measurement routes](apps/api/health/measurements.py) · [Models](apps/api/core/models.py)
+3. Progress also asks `GET /api/health/estimate` for the latest measurement and current profile. For the course example of 70 kg, 175 cm, age 25, male and moderately active, the displayed results are **BMI 22.86** and **estimated TDEE 2,594 kcal/day** (2594.31 under **Calculation details**). The table shows newest first. The chart reads oldest to newest. [Estimate route](apps/api/health/estimates.py) · [Formulas](apps/api/health/calculations.py) · [API contract](docs/design/SPRINT_1_API.md)
 
 ## Demo days and streaks
 
@@ -112,7 +126,7 @@ This local build uses a separate demo calendar per account. **Training** days re
 
 The last required action immediately earns one streak day, starts the next day and clears the active menu. Use **Meals → Generate plan** for the new day. The server excludes the previous day’s latest three dishes. If you log all three meals before training, replacing the menu restarts meal progress. History stays available.
 
-The demo date is the later of the current Vietnam date and the day after the latest completed day. A full missed day breaks the streak. Authentication and measurement timestamps still use real time. Restart the backend with `.\START.cmd` after upgrading so the [account migration](migrations/versions/a70c21b6e439_account_routine.py) runs. Older partial days no longer earn streak credit.
+The demo date is the later of the current Vietnam date and the day after the latest completed day. A full missed day breaks the streak. Authentication and measurement timestamps still use real time. Restart the backend with `.\START.cmd` after upgrading so the [account migration](apps/api/migrations/versions/a70c21b6e439_account_routine.py) runs. Older partial days no longer earn streak credit.
 
 ## Try the meal planner
 
@@ -135,15 +149,15 @@ The project uses PostgreSQL tools from the configured bin directory. Keep databa
 
 | Task | Command from the repository root |
 | --- | --- |
-| Edit React with live updates | Keep FastAPI running. In a second terminal run `npm.cmd --prefix frontend run dev` and open the URL Vite prints. Vite proxies `/api` to FastAPI. |
-| Refresh the built interface on port 8013 | `npm.cmd --prefix frontend run build` |
-| Check menu replacement, session eligibility, calories and dates | `npm.cmd --prefix frontend test` |
+| Edit React with live updates | Keep FastAPI running. In a second terminal run `npm.cmd --prefix apps/web run dev` and open the URL Vite prints. Vite proxies `/api` to FastAPI. |
+| Refresh the built interface on port 8013 | `npm.cmd --prefix apps/web run build` |
+| Check menu replacement, session eligibility, calories and dates | `npm.cmd --prefix apps/web test` |
 | Run backend tests on `fitness_test` | `.\.venv\Scripts\python.exe manage.py test` |
 | Check the user journey | Follow the [Sprint 1 test plan](docs/testing/SPRINT_1_TEST_PLAN.md) and record the commit and actual results. |
 
 On Linux and macOS the launcher checks `PATH` and `POSTGRES_BIN` for PostgreSQL tools. With the Python environment active, the equivalent commands are `python manage.py run` and `python manage.py test`. The walkthrough linked here was run on Windows.
 
-Run the full suite through `manage.py test`. It selects `fitness_test` and applies migrations. A shared pytest guard checks the target before any module can clear test data. [Database guard](tests/conftest.py)
+Run the full suite through `manage.py test`. It selects `fitness_test` and applies migrations. A shared pytest guard checks the target before any module can clear test data. [Database guard](apps/api/tests/conftest.py)
 
 ## Project documents
 

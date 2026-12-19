@@ -15,7 +15,7 @@ Together these give **755 different names**. Read calories, protein, carbohydrat
 
 The [portion list](../data/meal_portions.json) enables 21 base dishes and adds 12 bundled portions. Each bundle sums the price, energy, protein, carbohydrate and fat of its named components. Repeated names count twice. For example, the rice and tofu set includes two 150 g bowls of rice, tofu in tomato sauce, greens and a banana. The image depicts a component. These are project estimates, not individually measured recipes.
 
-A fresh database therefore has **767 entries** and **33 eligible meal portions**, including 11 vegetarian choices. The other entries remain searchable under **Foods**. Only whole meals participate in [selection](../backend/meals.py). A vegetarian bundle requires every component to have the exact vegetarian tag. The USDA importer no longer infers vegetarian or vegan status from a food category. The ambiguous tofu dish with a shrimp paste option is excluded from these labels.
+A fresh database therefore has **767 entries** and **33 eligible meal portions**, including 11 vegetarian choices. The other entries remain searchable under **Foods**. Only whole meals participate in [selection](../apps/api/nutrition/planner.py). A vegetarian bundle requires every component to have the exact vegetarian tag. The USDA importer no longer infers vegetarian or vegan status from a food category. The ambiguous tofu dish with a shrimp paste option is excluded from these labels.
 
 ## Load the catalog on your machine
 
@@ -38,7 +38,7 @@ For automated tests use `.\.venv\Scripts\python.exe manage.py test`. The launche
 | --- | --- | --- |
 | Refresh USDA entries | [import_usda_foods.py](../scripts/import_usda_foods.py) joins `food.csv` and `food_nutrient.csv` by `fdc_id`, selects four nutrient IDs (1008, 1003, 1005, 1004), assigns tags/estimated prices and appends new names to the project CSV. The script currently sets the raw input folder in code. | The person refreshing the dataset. Other members can use the committed CSV directly. |
 | Review a row | Check its identity, serving, units, preparation, dietary tags, price context and traceable source. In Excel choose **Data → From Text/CSV** and UTF-8 to read Vietnamese names. | Thắng and the assigned data reviewer. |
-| Seed PostgreSQL | [seed_foods.py](../backend/seed_foods.py) identifies a sample by its original name. The first sync adopts matching legacy rows, updates eligibility and removes unreliable dietary tags. Further imports skip linked rows. | Anyone running the application. |
+| Seed PostgreSQL | [seed_foods.py](../apps/api/nutrition/seed_foods.py) identifies a sample by its original name. The first sync adopts matching legacy rows, updates eligibility and removes unreliable dietary tags. Further imports skip linked rows. | Anyone running the application. |
 
 ## Record the independent review
 
