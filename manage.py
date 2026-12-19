@@ -97,12 +97,11 @@ def database_url(config, name):
     return f'postgresql+psycopg://fitness:{config["password"]}@127.0.0.1:{PG_PORT}/{name}'
 
 
-def sync_catalog_seed():
-    import csv
-    from decimal import Decimal
+def sync_catalog_seed(*, fill_missing_exercises=False):
     from sqlalchemy import select
-    from backend.database import SessionLocal
-    from backend.models import Exercise, ExerciseCategory, Food
+    from apps.api.core.database import SessionLocal
+    from apps.api.core.models import Exercise, ExerciseCategory
+    from apps.api.nutrition.seed_foods import sync_foods
 
     ex_path = ROOT / 'data' / 'exercises_seed.json'
     food_path = ROOT / 'data' / 'vietnamese_foods.csv'
@@ -111,66 +110,90 @@ def sync_catalog_seed():
         if ex_path.exists():
             categories = {c.name: c for c in session.scalars(select(ExerciseCategory))}
             existing_ex = {e.name: e for e in session.scalars(select(Exercise))}
+            # Names can change in Admin. Only populate an empty catalog by default.
+            add_missing = not existing_ex or fill_missing_exercises
             exercises = json.loads(ex_path.read_text(encoding='utf-8')).get('exercises', [])
             for item in exercises:
+                row = existing_ex.get(item['name'])
+                if row is not None:
+                    if not row.image_url and item.get('image_url'):
+                        row.image_url = item['image_url']
+                    if not row.video_url and item.get('video_url'):
+                        row.video_url = item['video_url']
+                    continue
+                if not add_missing:
+                    continue
                 cat = categories.get(item['category'])
+                if cat is not None and not cat.is_active:
+                    continue
                 if cat is None:
                     cat = ExerciseCategory(name=item['category'])
                     session.add(cat)
                     session.flush()
                     categories[item['category']] = cat
-                row = existing_ex.get(item['name'])
-                if row is None:
-                    session.add(Exercise(
-                        name=item['name'],
-                        category_id=cat.id,
-                        equipment=item['equipment'],
-                        difficulty=item['difficulty'],
-                        instructions=item['instructions'],
-                        activity_unit=item['activity_unit'],
-                        goal_tags=','.join(item['goal_tags']),
-                        source=item['source'],
-                        image_url=item.get('image_url'),
-                        video_url=item.get('video_url'),
-                        review_status=item.get('review_status', 'approved'),
-                    ))
-                else:
-                    if not row.image_url and item.get('image_url'):
-                        row.image_url = item['image_url']
-                    if not row.video_url and item.get('video_url'):
-                        row.video_url = item['video_url']
+                session.add(Exercise(
+                    name=item['name'],
+                    category_id=cat.id,
+                    equipment=item['equipment'],
+                    difficulty=item['difficulty'],
+                    instructions=item['instructions'],
+                    activity_unit=item['activity_unit'],
+                    goal_tags=','.join(item['goal_tags']),
+                    source=item['source'],
+                    image_url=item.get('image_url'),
+                    video_url=item.get('video_url'),
+                    review_status=item.get('review_status', 'pending'),
+                ))
 
         if food_path.exists():
-            existing_foods = {f.name: f for f in session.scalars(select(Food))}
-            with food_path.open('r', encoding='utf-8', newline='') as f:
-                for row_data in csv.DictReader(f):
-                    food = existing_foods.get(row_data['name'])
-                    img = row_data.get('image_url') or None
-                    if food is None:
-                        session.add(Food(
-                            name=row_data['name'],
-                            portion_desc=row_data['portion_desc'],
-                            calories=Decimal(row_data['calories']),
-                            protein_g=Decimal(row_data['protein_g']),
-                            carbs_g=Decimal(row_data['carbs_g']),
-                            fat_g=Decimal(row_data['fat_g']),
-                            price_vnd=int(row_data['price_vnd']),
-                            meal_slot=row_data['meal_slot'],
-                            preference_tags=row_data.get('preference_tags') or None,
-                            nutrition_source=row_data['nutrition_source'],
-                            price_source=row_data['price_source'],
-                            image_url=img,
-                        ))
-                    elif not food.image_url and img:
-                        food.image_url = img
+            sync_foods(session, food_path)
 
         session.commit()
 
 
+def backup_demo(config):
+    """Make a private local snapshot without running a migration first."""
+    directory = LOCAL / 'backups'
+    directory.mkdir(exist_ok=True)
+    path = directory / f'fitness_demo_{secrets.token_hex(6)}.dump'
+    execute([postgres_bin() / f'pg_dump{EXE}', '-h', '127.0.0.1', '-p', PG_PORT,
+             '-U', 'fitness', '-Fc', '-f', path, 'fitness_demo'],
+            env={**os.environ, 'PGPASSWORD': config['password']})
+    print(f'Backup saved in {path.name} under .local/backups.')
+    return path
+
+
+def restore_copy(config, filename):
+    """Restore a local backup to a separate database, never over the demo."""
+    directory = (LOCAL / 'backups').resolve()
+    path = (directory / filename).resolve()
+    if path.parent != directory or path.suffix != '.dump' or not path.is_file():
+        raise SystemExit('Specify a trusted .dump filename from .local/backups.')
+    name = 'fitness_restore_' + secrets.token_hex(6)
+    pg = postgres_bin()
+    connection = ['-h', '127.0.0.1', '-p', PG_PORT, '-U', 'fitness']
+    env = {**os.environ, 'PGPASSWORD': config['password']}
+    execute([pg / f'createdb{EXE}', *connection, name], env=env)
+    execute([pg / f'pg_restore{EXE}', *connection, '--exit-on-error', '--single-transaction',
+             '-d', name, path], env=env)
+    print(f'Restored a separate copy in {name}. The app still uses fitness_demo.')
+    return name
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['run', 'migrate', 'test', 'stop-db', 'create-admin', 'seed-demo'])
+    parser.add_argument('action', choices=['run', 'migrate', 'test', 'stop-db', 'create-admin', 'seed-demo',
+                                           'backup', 'restore-copy'])
+    parser.add_argument('--file', help='For restore-copy, a trusted dump filename under .local/backups.')
+    parser.add_argument(
+        '--fill-missing-exercises', action='store_true',
+        help='With seed-demo, add missing exercises by original name, including renamed samples.',
+    )
     args = parser.parse_args()
+    if bool(args.file) != (args.action == 'restore-copy'):
+        parser.error('Specify --file only and always with restore-copy.')
+    if args.fill_missing_exercises and args.action != 'seed-demo':
+        parser.error('--fill-missing-exercises requires seed-demo.')
     os.chdir(ROOT)
     
     if args.action == 'stop-db':
@@ -178,24 +201,34 @@ def main():
         return
         
     config = prepare_database()
+    if args.action == 'backup':
+        backup_demo(config)
+        return
+    if args.action == 'restore-copy':
+        restore_copy(config, args.file)
+        return
     name = 'fitness_test' if args.action == 'test' else 'fitness_demo'
     os.environ['DATABASE_URL'] = database_url(config, name)
     
     # Run migrations
-    execute([sys.executable, '-m', 'alembic', 'upgrade', 'head'])
+    execute([sys.executable, '-m', 'alembic', '-c', 'apps/api/alembic.ini', 'upgrade', 'head'])
     
     if args.action == 'test':
         os.environ['TEST_DATABASE_URL'] = os.environ['DATABASE_URL']
-        execute([sys.executable, '-m', 'pytest', '-q', 'tests'])
+        execute([sys.executable, '-m', 'pytest', '-q', 'apps/api/tests'])
         
     elif args.action == 'create-admin':
-        from backend.auth_utils import get_password_hash
-        from backend.models import User
-        from backend.database import SessionLocal
+        from apps.api.accounts.passwords import get_password_hash
+        from apps.api.core.models import User
+        from apps.api.core.database import SessionLocal
         
         with SessionLocal() as session:
             existing = session.query(User).filter(User.email == 'admin@example.com').first()
             if existing:
+                if existing.role != 'admin':
+                    raise SystemExit('admin@example.com belongs to a non-Admin account. Use another Admin account.')
+                if existing.is_locked:
+                    raise SystemExit('admin@example.com is locked. Ask another Admin to unlock it.')
                 print("  Admin already exists.")
             else:
                 admin = User(
@@ -211,11 +244,11 @@ def main():
                 print("   Password: Admin123!")
 
     elif args.action == 'seed-demo':
-        sync_catalog_seed()
+        sync_catalog_seed(fill_missing_exercises=args.fill_missing_exercises)
         from decimal import Decimal
-        from backend.auth_utils import get_password_hash
-        from backend.models import Measurement, User
-        from backend.database import SessionLocal
+        from apps.api.accounts.passwords import get_password_hash
+        from apps.api.core.models import Measurement, User
+        from apps.api.core.database import SessionLocal
 
         with SessionLocal() as session:
             # Member account
@@ -253,13 +286,12 @@ def main():
                 print(f'  Member already has {count} measurements; skipping.')
             
     elif args.action == 'run':
-        if not (ROOT / 'frontend/dist/index.html').exists():
-            raise SystemExit('Build frontend first: cd frontend, npm install, npm run build.')
+        if not (ROOT / 'apps/web/dist/index.html').exists():
+            raise SystemExit('Build the web app first with npm --prefix apps/web ci and npm --prefix apps/web run build.')
         sync_catalog_seed()
         print('Open http://127.0.0.1:8013 and API docs at http://127.0.0.1:8013/docs', flush=True)
-        execute([sys.executable, '-m', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', '8013'])
+        execute([sys.executable, '-m', 'uvicorn', 'apps.api.main:app', '--host', '127.0.0.1', '--port', '8013'])
 
 
 if __name__ == '__main__':
     main()
-    

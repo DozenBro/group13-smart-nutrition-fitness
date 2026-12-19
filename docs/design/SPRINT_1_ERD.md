@@ -2,13 +2,26 @@
 
 **21 November 2026 · Proposed target schema · Team review pending**
 
-[Open the editable Figma design](https://www.figma.com/design/PeCVNPvqxn1UOfWI806p8F/Group-13---Sprint-1-Detailed-ERD?node-id=2-2) · [Mermaid source](SPRINT_1_ERD.mmd) · [Sprint 1 requirements](../sprints/SPRINT_1.md) · [Health calculation handover](../handover/S1-07_HEALTH_HANDOVER.md)
+[Open the editable Figma design](https://www.figma.com/design/PeCVNPvqxn1UOfWI806p8F/Group-13---Sprint-1-Detailed-ERD?node-id=2-2) · [Mermaid source](SPRINT_1_ERD.mmd) · [Sprint 1 requirements](../sprints/SPRINT_1.md) · [Calculation examples](../testing/SPRINT_1_TEST_PLAN.md#calculation-examples)
 
-This design covers Sprint 1 accounts, profiles, sessions, and measurements. It is a proposal for S1-03, not the current physical schema or approval of D-02/D-03. Creating this diagram does not apply a migration or implement an API.
+Read the four Sprint 1 tables through one Member’s actions. Registering creates a `users` row. Logging in creates a `sessions` row. Saving health settings creates or updates one `profiles` row. Saving weight and height twice creates two `measurements` rows linked to that Member. BMI and TDEE are calculated when the API responds. [Try this flow](../testing/SPRINT_1_TEST_PLAN.md#member-walkthrough)
+
+## Implementation Checkpoint
+
+Revision `002_auth_and_ownership` introduced accounts, sessions, profiles and ownership. Revision `d4e5f6a7b8c9` restores measurement ownership constraints after the workout migration and adds workout owner foreign keys. [Migration](../../apps/api/migrations/versions/d4e5f6a7b8c9_restore_ownership_and_plan_media.py)
+
+| What to check | Diagram target | Current database or API |
+| --- | --- | --- |
+| Who owns a measurement? | One user per measurement, indexed for history by owner and time. | `measurements.user_id` is required and references `users.id`. The history index orders by owner, creation time and ID. |
+| How is age stored? | `SMALLINT` | The current column uses `INTEGER`. The allowed age range is a separate input rule. |
+| Where is email normalized? | Lowercase, trimmed email | The API normalizes email. The database has no normalization `CHECK`. |
+| What happens on a referenced delete? | Explicit `ON DELETE RESTRICT` | The current foreign keys use the PostgreSQL default `NO ACTION`. |
+
+The team recorded D-02, D-03 and D-05 in the [decision register](../PROJECT_SPEC.md#decision-register). [Migration verification](../PROJECT_STATUS.md#repository-and-verification)
 
 ## Relationship Diagram
 
-The diagram below matches [the Mermaid source](SPRINT_1_ERD.mmd). Read the field descriptions and pending decisions below before implementation.
+`PK` identifies a row. `FK` links it to a row in another table. A Member may have zero or one profile, many sessions and many measurements. The editable diagram below matches the [Mermaid source](SPRINT_1_ERD.mmd).
 
 ```mermaid
 erDiagram
@@ -57,7 +70,7 @@ erDiagram
 
 ## Existing and Proposed Structures
 
-- Existing: `measurements.id`, `weight_kg`, `height_cm`, `created_at`, and the measurement-range constraints in `backend/models.py` and migration `001_measurements`.
+- Existing: `measurements.id`, `weight_kg`, `height_cm`, `created_at`, and the measurement-range constraints in `apps/api/core/models.py` and migration `001_measurements`.
 - Proposed additions: `users`, `profiles`, `sessions`, and `measurements.user_id`.
 - Proposed convention: integer identifiers compatible with existing measurement IDs; timestamps use PostgreSQL `TIMESTAMPTZ`. All new foreign keys use `ON DELETE RESTRICT` until an account-deletion policy is agreed. Sprint 1 uses lock/unlock and retains records.
 - Future workout/meal/challenge structures are outside this Sprint 1 ERD. Alembic's migration-version table is infrastructure rather than a domain entity.
@@ -86,7 +99,7 @@ The unique email constraint supplies its lookup index. Do not expose password ha
 ## profiles
 
 - `user_id INTEGER`: PK, FK, NN, references `users.id`.
-- `age_years SMALLINT`: nullable; proposed CHECK 19 through 78 inclusive when present, matching the sample helper. This is the proposal's calculation scope, not a medical-suitability claim. The team must confirm age storage/update policy; birth-date storage would require an agreed age-at-calculation rule.
+- `age_years INTEGER` is nullable in PostgreSQL. When supplied it must be 19–78 inclusive. Members update age manually.
 - `sex_for_equation TEXT`: nullable; proposed CHECK `male` or `female` when present. This chooses a published equation coefficient. Do not infer it from a name or default an unsupported value to another category.
 - `activity_level TEXT`: nullable; proposed CHECK in the reviewed codes below when present.
 - `created_at TIMESTAMPTZ`: NN, default `now()`.
@@ -112,31 +125,28 @@ Logout must revoke the current session by setting `revoked_at`. Locking an accou
 ## measurements
 
 - `id INTEGER`: existing PK and generated-ID behavior. Preserve current IDs/defaults during upgrade.
-- `user_id INTEGER`: new FK to `users.id`, NN in the final target schema. Existing ownerless records need an explicitly agreed conversion before enforcing this requirement.
+- `user_id INTEGER` references `users.id` and is required. Migration 002 assigned legacy fictional records to the demo account.
 - `weight_kg NUMERIC(5,2)`: NN, existing CHECK greater than 0 and at most 500 kg.
 - `height_cm NUMERIC(5,2)`: NN, existing CHECK 50 through 250 cm inclusive.
 - `created_at TIMESTAMPTZ`: NN, server default `now()`. The server supplies the recording time.
 
-Proposed history index: `measurements(user_id, created_at DESC, id DESC)`. Backend reads/writes must use authenticated identity; a foreign key does not stop an account from requesting another account's row.
+The `measurements(user_id, created_at DESC, id DESC)` index supports newest-first reads. The API always takes the owner from the authenticated session.
 
 BMI is calculated from each measurement. TDEE requires the selected measurement and the applicable profile under the agreed history policy. No BMI/TDEE result column or historical profile-snapshot structure is included in this proposal. Do not label a calculation using today's profile as the original historical TDEE estimate.
 
-## Decisions Required Before Implementation
+## Migration and review notes
 
-- **D-02.** Compare the schema with the adopted age, input and activity rules in the [decision register](../PROJECT_SPEC.md#open-decisions).
-- **D-03.** Check the session schema and account provisioning against the recorded seven-day Bearer design.
-- **D-05:** confirm display timezone and permitted editing/deletion of saved data.
-- **S1-03 conversion:** agree how to assign existing fictional measurements to a demo account or otherwise handle them while preserving required data. Do not make a destructive migration by assumption.
+- D-02 and D-03 define the accepted inputs and session rules. D-05 makes measurements append-only and uses UTC+7 for activity dates.
 
-These pending decisions do not prevent review of the proposed relationships. They must be recorded before the dependent schema/API behavior is treated as agreed.
+The upgrade validates existing owners. If legacy data lacks a valid owner, reconcile the records before retrying. Preserve their original IDs and timestamps.
 
 ## Implementation and Review Handoff
 
 1. Review the four tables, fields, and cardinalities with the group; check alignment with D-02/D-03/D-05.
-2. Extend SQLAlchemy models and add a new Alembic migration. Keep the existing applied migration intact.
-3. Implement and test the ownerless-record conversion before enforcing measurement ownership.
+2. Review the existing SQLAlchemy models and migration chain; implement any correction as a new migration, preserving applied history.
+3. Confirm that the upgrade preserves existing measurements, workout plans and logs and retains the expected history index.
 4. Verify clean database creation and upgrade against isolated test data, preserving IDs, values, and ownership.
-5. Add repeatable fictional data setup, then authenticated APIs and own-account/role/session tests.
+5. Review the existing seed-demo/create-admin and authenticated API/tests against decisions and the open defect list; do not recreate them from scratch.
 6. Ask the assigned reviewer to check both the schema and actual migration evidence. An ERD alone does not complete S1-03.
 
 No application code, migrations, live database contents, or team approval are changed by these design files.

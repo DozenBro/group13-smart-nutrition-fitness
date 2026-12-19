@@ -1,0 +1,80 @@
+erDiagram
+    direction LR
+    users ||--o| profiles : describes
+    users ||--o{ sessions : signs_in
+    users ||--o{ measurements : records
+    users ||--o{ workout_plans : owns
+    workout_plans ||--o{ workout_sessions : schedules
+    workout_sessions ||--o{ plan_items : prescribes
+    exercise_categories ||--o{ exercises : groups
+    exercises ||--o{ plan_items : supplies
+    users ||--o{ workout_logs : completes
+    workout_sessions ||--o{ workout_logs : logged_in
+    users ||--o{ meal_plans : requests
+    meal_plans ||--o{ meal_plan_items : includes
+    foods ||--o{ meal_plan_items : supplies
+    meal_plan_items ||--o| meal_logs : completed
+    users {
+        int id PK
+        string role
+        date routine_started_on
+        date routine_completed_on
+        int routine_streak
+    }
+    profiles {
+        int user_id PK,FK
+        int age_years
+    }
+    sessions {
+        int id PK
+        int user_id FK
+    }
+    measurements {
+        int id PK
+        int user_id FK
+    }
+    workout_plans {
+        int id PK
+        int user_id FK
+        string goal
+    }
+    workout_sessions {
+        int id PK
+        int plan_id FK
+        int day_number
+    }
+    plan_items {
+        int id PK
+        int session_id FK
+        int exercise_id FK
+    }
+    exercise_categories {
+        int id PK
+    }
+    exercises {
+        int id PK
+        int category_id FK
+    }
+    workout_logs {
+        int id PK
+        int user_id FK
+        int session_id FK
+        date activity_date
+    }
+    meal_plans {
+        int id PK
+        int user_id FK
+        date service_date
+    }
+    meal_plan_items {
+        int id PK
+        int plan_id FK
+        int food_id FK
+    }
+    foods {
+        int id PK
+    }
+    meal_logs {
+        int item_id PK,FK
+        date activity_date
+    }

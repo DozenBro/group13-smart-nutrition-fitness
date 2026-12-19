@@ -14,16 +14,16 @@ NUTRIENT_MAP = {
 
 # Select practical everyday categories and map to meal_slot, tags, and estimated VND per 100g
 CATEGORY_RULES = {
-    "1": ("breakfast,snack", "vegetarian,no-pork", 12000),            # Dairy and Egg Products
+    "1": ("breakfast,snack", "no-pork", 12000),            # Dairy and Egg Products
     "5": ("lunch,dinner", "high-protein,low-carb,no-pork", 18000),    # Poultry Products
-    "9": ("breakfast,snack", "vegetarian,vegan,low-fat,no-pork", 10000), # Fruits and Fruit Juices
+    "9": ("breakfast,snack", "low-fat,no-pork", 10000), # Fruits and Fruit Juices
     "10": ("lunch,dinner", "high-protein,low-carb", 18000),           # Pork Products
-    "11": ("lunch,dinner", "vegetarian,vegan,low-calorie,no-pork", 8000), # Vegetables
-    "12": ("snack", "vegetarian,vegan,no-pork", 15000),               # Nut and Seed Products
+    "11": ("lunch,dinner", "low-calorie,no-pork", 8000), # Vegetables
+    "12": ("snack", "no-pork", 15000),               # Nut and Seed Products
     "13": ("lunch,dinner", "high-protein,low-carb,no-pork", 30000),   # Beef Products
     "15": ("lunch,dinner", "high-protein,low-carb,no-pork,seafood", 25000), # Finfish and Shellfish
-    "16": ("lunch,dinner", "vegetarian,vegan,high-protein,no-pork", 10000), # Legumes
-    "20": ("breakfast,lunch,dinner", "vegetarian,vegan,no-pork", 8000), # Cereal Grains and Pasta
+    "16": ("lunch,dinner", "high-protein,no-pork", 10000), # Legumes
+    "20": ("breakfast,lunch,dinner", "no-pork", 8000), # Cereal Grains and Pasta
 }
 
 # Keep common, clean items (avoid baby food, obscure organ meats, raw game, etc.)
@@ -124,6 +124,7 @@ def main():
             ",".join(dict.fromkeys(tags)),
             f"USDA FoodData Central SR Legacy (fdc_id={fdc_id})",
             "Hanoi retail estimate per 100g (2026)",
+            "",  # Optional image URL
         ])
 
         # Limitation if necessary

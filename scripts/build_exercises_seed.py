@@ -94,7 +94,7 @@ def build_dataset(per_category: int = 50) -> list[dict]:
             "activity_unit": unit,
             "goal_tags": goal_tags,
             "source": "Free Exercise DB (yuhonas/free-exercise-db) + Compendium MET",
-            "review_status": "approved",
+            "review_status": "pending",
         })
 
     return buckets["Cardio"] + buckets["Strength"] + buckets["Core & Mobility"]
@@ -103,6 +103,19 @@ def build_dataset(per_category: int = 50) -> list[dict]:
 def main():
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     exercises = build_dataset(per_category=50)
+
+    # Rebuilding the catalog must not discard media or approve new content.
+    if OUT_JSON.exists():
+        saved = json.loads(OUT_JSON.read_text(encoding="utf-8"))["exercises"]
+        by_name = {item["name"]: item for item in saved}
+        for item in exercises:
+            previous = by_name.get(item["name"])
+            if previous is None:
+                continue
+            if all(previous.get(key) == value for key, value in item.items() if key != "review_status"):
+                item["review_status"] = previous.get("review_status", "pending")
+            item["image_url"] = previous.get("image_url")
+            item["video_url"] = previous.get("video_url")
 
     # Export JSON payload for POST /api/admin/exercises/import
     OUT_JSON.write_text(
@@ -117,6 +130,7 @@ def main():
             fieldnames=[
                 "name", "category", "equipment", "difficulty",
                 "activity_unit", "goal_tags", "source", "review_status", "instructions",
+                "image_url", "video_url",
             ],
         )
         writer.writeheader()

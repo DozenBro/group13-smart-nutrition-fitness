@@ -1,0 +1,31 @@
+flowchart LR
+  subgraph UI["Presentation • React"]
+    direction TB
+    M["Member screens"]
+    A["Admin console"]
+    C["API client • tab session"]
+    M --> C
+    A --> C
+  end
+  subgraph API["Application • FastAPI"]
+    direction TB
+    R["Routes and session checks"]
+    U["Accounts and access"]
+    H["Health and estimates"]
+    W["Workout planner"]
+    N["Meal planner"]
+    D["Daily goals"]
+    R --> U & H & W & N
+    H -->|TDEE| N
+    W & N --> D
+  end
+  subgraph DB["Storage"]
+    O["SQLAlchemy"]
+    P[("PostgreSQL")]
+    O --> P
+  end
+  C <-->|REST and JSON| R
+  U & H & D --> O
+  W & N --> O
+  B["Alembic migrations"] --> P
+  S["Startup catalog import"] --> O
