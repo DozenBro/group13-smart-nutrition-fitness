@@ -1,105 +1,76 @@
-import React, { useState } from 'react';
-import { formatVietnamShortDate } from '../dateUtils';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { formatVietnamDateTime, formatVietnamShortDate } from '../dateUtils';
 
 export default function HistoryChart({ rows }) {
   const [metric, setMetric] = useState('weight_kg');
+  const [active, setActive] = useState(null);
+  const [width, setWidth] = useState(560);
+  const host = useRef(null);
+  const gradient = useId();
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(225, entry.contentRect.width)));
+    observer.observe(host.current);
+    return () => observer.disconnect();
+  }, []);
 
-  if (!rows || rows.length === 0) {
-    return null;
-  }
-
-  // API returns newest-first; chart requires chronological order (oldest-first)
+  // Each point is one entry, including multiple measurements on the same day.
   const chronological = [...rows].reverse();
-  const values = chronological.map((r) => Number(r[metric]));
+  const values = chronological.map(row => row[metric]);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const margin = Math.max(0.25, (max - min) * 0.2);
+  const low = Math.max(0, min - margin);
+  const high = max + margin;
   const unit = metric === 'weight_kg' ? 'kg' : 'BMI';
-
-  const width = 560;
-  const height = 220;
-  const padLeft = 48;
-  const padRight = 20;
-  const padTop = 20;
-  const padBottom = 38;
-  const chartW = width - padLeft - padRight;
-  const chartH = height - padTop - padBottom;
-
-  const rawMin = Math.min(...values);
-  const rawMax = Math.max(...values);
-  const spread = rawMax - rawMin || 2;
-  const minVal = Math.max(0, rawMin - spread * 0.15);
-  const maxVal = rawMax + spread * 0.15;
-
-  const points = chronological.map((row, idx) => {
-    const x =
-      chronological.length === 1
-        ? padLeft + chartW / 2
-        : padLeft + (idx / (chronological.length - 1)) * chartW;
-    const val = Number(row[metric]);
-    const y = padTop + chartH - ((val - minVal) / (maxVal - minVal || 1)) * chartH;
-    const dateLabel = formatVietnamShortDate(row.created_at);
-    return { x, y, val, dateLabel, id: row.id };
-  });
-
-  const polylinePoints = points.map((p) => `${p.x},${p.y}`).join(' ');
-  const yTicks = [maxVal, (maxVal + minVal) / 2, minVal];
+  const points = chronological.map((row, i) => ({
+    row, id: row.id,
+    x: 55 + (width - 85) * (rows.length === 1 ? 0.5 : i / (rows.length - 1)),
+    y: 202 - (values[i] - low) / (high - low) * 180,
+    label: formatVietnamDateTime(row.created_at) + ' · ' + values[i].toFixed(2) + ' ' + unit,
+  }));
+  const path = points.map(({ x, y }) => x + ',' + y).join(' ');
+  const tip = points.find(p => p.id === active);
+  const interval = Math.ceil((rows.length - 1) / Math.max(1, Math.floor((width - 85) / 86))) || 1;
 
   return (
-    <div className="chart-box">
+    <section>
       <div className="section-heading">
-        <h3>Trend chart ({unit})</h3>
-        <div className="tabs" style={{ marginBottom: 0 }}>
-          <button
-            type="button"
-            className={metric === 'weight_kg' ? 'tab active' : 'tab'}
-            onClick={() => setMetric('weight_kg')}
-          >
-            Weight (kg)
-          </button>
-          <button
-            type="button"
-            className={metric === 'bmi' ? 'tab active' : 'tab'}
-            onClick={() => setMetric('bmi')}
-          >
-            BMI
-          </button>
+        <h2>Measurement trend</h2>
+        <div className="tabs">
+          {['weight_kg', 'bmi'].map(key => (
+            <button key={key} className="tab" aria-pressed={metric === key}
+              onClick={() => setMetric(key)}>{key === 'bmi' ? 'BMI' : 'Weight (kg)'}</button>
+          ))}
         </div>
       </div>
-
-      <div className="chart-scroll">
-        <svg viewBox={`0 0 ${width} ${height}`} className="history-svg" role="img" aria-label={`Chronological ${unit} chart`}>
-          {yTicks.map((tick, i) => {
-            const y = padTop + (i / 2) * chartH;
-            return (
-              <g key={i}>
-                <line x1={padLeft} y1={y} x2={width - padRight} y2={y} className="chart-grid" />
-                <text x={padLeft - 8} y={y + 4} textAnchor="end" className="chart-label">
-                  {tick.toFixed(1)}
-                </text>
-              </g>
-            );
-          })}
-
-          {points.length > 1 && (
-            <polyline fill="none" points={polylinePoints} className="chart-line" />
-          )}
-
-          {points.map((p, i) => {
-            const showDate =
-              points.length <= 6 || i === 0 || i === points.length - 1 || i % Math.ceil(points.length / 5) === 0;
-            return (
-              <g key={p.id}>
-                <circle cx={p.x} cy={p.y} r="4" className="chart-dot">
-                  <title>{`${p.dateLabel}: ${p.val.toFixed(2)} ${unit}`}</title>
-                </circle>
-                {showDate && (
-                  <text x={p.x} y={height - 10} textAnchor="middle" className="chart-label">
-                    {p.dateLabel}
-                  </text>
-                )}
-              </g>
-            );
-          })}
+      <div ref={host} className="trend">
+        <svg viewBox={'0 0 ' + width + ' 240'} aria-label={unit + ' by entry, oldest first'}>
+          <defs><linearGradient id={gradient} x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--teal)" stopOpacity=".15" />
+            <stop offset="100%" stopColor="var(--teal)" stopOpacity=".01" />
+          </linearGradient></defs>
+          {[0, 1, 2, 3, 4].map(i => (
+            <g key={i} transform={'translate(0 ' + (202 - 45 * i) + ')'}>
+              <line x1="55" x2={width - 16} stroke="#dfe6e5" strokeDasharray="4 5" />
+              <text x="46" y="4" textAnchor="end">{Number((low + (high - low) * i / 4).toFixed(high > 999 ? 0 : 2))}</text>
+            </g>
+          ))}
+          <polygon points={points[0].x + ',202 ' + path + ' ' + points.at(-1).x + ',202'} fill={'url(#' + gradient + ')'} />
+          <polyline points={path} fill="none" stroke="var(--teal)" strokeWidth="2.5" strokeLinejoin="round" />
+          {points.map(({ x, y, row, id, label }, i) => (
+            <g key={id}>
+              <circle cx={x} cy={y} r={id === active ? 6 : 4} fill="var(--teal)" stroke="white" strokeWidth="1.5" />
+              <circle cx={x} cy={y} r="10" fill="transparent" tabIndex="0" aria-label={label} role="img"
+                onPointerEnter={() => setActive(id)} onPointerLeave={() => setActive(null)}
+                onFocus={() => setActive(id)} onBlur={() => setActive(null)} />
+              {((i % interval === 0 && i <= rows.length - 1 - interval) || i === rows.length - 1) &&
+                <text x={x} y="230" textAnchor="middle">{formatVietnamShortDate(row.created_at)}</text>}
+            </g>
+          ))}
         </svg>
+        {tip && <div role="tooltip" style={{ '--x': tip.x + 'px', top: tip.y }}>{tip.label}</div>}
       </div>
-    </div>
+      <small>{rows.length === 1 ? 'Log another measurement to see your trend.' : 'One point per entry, oldest first · UTC+7'}</small>
+    </section>
   );
 }

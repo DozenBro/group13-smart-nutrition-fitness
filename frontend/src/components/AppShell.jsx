@@ -5,9 +5,9 @@ import {
 } from 'lucide-react';
 
 const memberLinks = [
+  ['today', 'Today', LayoutDashboard],
   ['workouts', 'Workouts', Dumbbell],
   ['meals', 'Meals', CookingPot],
-  ['foods', 'Foods', Utensils],
   ['measurements', 'Progress', ChartNoAxesCombined],
 ];
 const adminLinks = [
@@ -38,7 +38,7 @@ export default function AppShell({ user, page, navigate, logout, loggingOut, chi
   useEffect(() => {
     window.scrollTo(0, 0);
     content.current.focus({ preventScroll: true });
-    const title = [...links, ['profile', 'Health profile']].find(([key]) => page === key)?.[1];
+    const title = [...links, ['foods', 'Food catalog'], ['profile', 'Health profile']].find(([key]) => page === key)?.[1];
     document.title = (title || 'Home') + ' · Smart Nutrition & Fitness';
     return () => { document.title = 'Smart Nutrition & Fitness · Group 13'; };
   }, [page, links]);
@@ -55,7 +55,7 @@ export default function AppShell({ user, page, navigate, logout, loggingOut, chi
   function link(key, label, Icon) {
     return (
       <button key={key} type="button" className="nav-item" title={label} aria-label={label}
-        aria-current={page === key ? 'page' : undefined} onClick={() => select(key)}>
+        aria-current={page === key || (key === 'meals' && page === 'foods') ? 'page' : undefined} onClick={() => select(key)}>
         <Icon size={19} /><span className="nav-copy">{label}</span>
       </button>
     );
@@ -64,7 +64,7 @@ export default function AppShell({ user, page, navigate, logout, loggingOut, chi
   const account = (
     <div className="account">
       {user.role === 'admin' && (admin
-        ? link('measurements', 'Member view', LayoutDashboard)
+        ? link('today', 'Member view', LayoutDashboard)
         : link('accounts', 'Admin console', ShieldCheck))}
       {link('profile', 'Health profile', CircleUserRound)}
       <div className="identity">

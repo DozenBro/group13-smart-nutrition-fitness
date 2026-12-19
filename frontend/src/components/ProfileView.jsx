@@ -66,7 +66,7 @@ export default function ProfileView() {
         activity_level: activityLevel,
       });
       setSavedProfile(updated);
-      setMessage('Profile saved. Refresh the page to verify persistence.');
+      setMessage('Profile saved.');
     } catch (e) {
       setError(e.message || 'Unable to save profile.');
     } finally {
@@ -78,92 +78,63 @@ export default function ProfileView() {
     return <p role="status">Loading profile…</p>;
   }
 
-  const hasSaved = savedProfile && savedProfile.updated_at !== null;
+  if (loadError) return <section><p className="error" role="alert">{loadError}</p>
+    <button className="secondary" onClick={loadProfile}>Retry</button></section>;
+
+  const changed = ageYears !== String(savedProfile.age_years ?? '') ||
+    sex !== (savedProfile.sex_for_equation || '') || activityLevel !== (savedProfile.activity_level || '');
 
   return (
-    <div className="layout">
-      <section className="entry" aria-labelledby="profile-form-title">
-        <h2 id="profile-form-title">Health profile</h2>
-        <form onSubmit={handleSave} noValidate>
-          <label htmlFor="age_years">Age <span>years (19–78)</span></label>
-          <input
-            id="age_years"
-            type="number"
-            min="19"
-            max="78"
-            step="1"
-            placeholder="For example, 25"
-            value={ageYears}
-            onChange={(e) => setAgeYears(e.target.value)}
-            disabled={saving}
-          />
+    <section className="profile" aria-labelledby="profile-form-title">
+      <h1 id="profile-form-title">Health profile</h1>
+      <p className="muted">We use these details and your latest measurement to estimate daily energy needs (TDEE).</p>
+      <form onSubmit={handleSave} onChange={() => { setMessage(''); setError(''); }} noValidate>
+        <label htmlFor="age_years">Age <span>years (19–78)</span></label>
+        <input
+          id="age_years"
+          type="number"
+          min="19"
+          max="78"
+          step="1"
+          placeholder="For example, 25"
+          value={ageYears}
+          onChange={(e) => setAgeYears(e.target.value)}
+          disabled={saving}
+        />
 
-          <label htmlFor="sex_for_equation">Sex (for TDEE equation)</label>
-          <select
-            id="sex_for_equation"
-            value={sex}
-            onChange={(e) => setSex(e.target.value)}
-            disabled={saving}
-          >
-            <option value="">-- Select sex --</option>
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-          </select>
+        <label htmlFor="sex_for_equation">Sex (for TDEE equation)</label>
+        <select
+          id="sex_for_equation"
+          value={sex}
+          onChange={(e) => setSex(e.target.value)}
+          disabled={saving}
+        >
+          <option value="">-- Select sex --</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
 
-          <label htmlFor="activity_level">Activity level</label>
-          <select
-            id="activity_level"
-            value={activityLevel}
-            onChange={(e) => setActivityLevel(e.target.value)}
-            disabled={saving}
-          >
-            <option value="">-- Select activity level --</option>
-            {ACTIVITY_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
+        <label htmlFor="activity_level">Activity level</label>
+        <select
+          id="activity_level"
+          value={activityLevel}
+          onChange={(e) => setActivityLevel(e.target.value)}
+          disabled={saving}
+        >
+          <option value="">-- Select activity level --</option>
+          {ACTIVITY_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
 
-          <button type="submit" disabled={saving}>
-            {saving ? 'Saving…' : 'Save profile'}
-          </button>
-        </form>
+        <button type="submit" disabled={saving || !changed}>
+          {saving ? 'Saving…' : 'Save changes'}
+        </button>
+      </form>
 
-        {error && <p role="alert" className="error">{error}</p>}
-        {message && <p role="status" className="success">{message}</p>}
-      </section>
-
-      <section aria-labelledby="profile-summary-title">
-        <div className="section-heading">
-          <h2 id="profile-summary-title">Saved profile</h2>
-          <button type="button" className="secondary" onClick={loadProfile} disabled={saving}>
-            Reload
-          </button>
-        </div>
-
-        {loadError && !savedProfile ? (
-          <div className="missing-prompt">
-            <p role="alert" className="error" style={{ margin: 0 }}>{loadError}</p>
-            <button type="button" className="secondary" onClick={loadProfile}>
-              Try again
-            </button>
-          </div>
-        ) : !hasSaved ? (
-          <p className="empty">Your profile is not set yet. Complete the form to enable TDEE calculations.</p>
-        ) : (
-          <>
-            {loadError && <p role="alert" className="error">{loadError}</p>}
-            <dl className="profile-summary">
-              <div><dt>Age</dt><dd>{savedProfile.age_years} years</dd></div>
-              <div><dt>Sex</dt><dd>{savedProfile.sex_for_equation}</dd></div>
-              <div>
-                <dt>Activity level</dt>
-                <dd>{ACTIVITY_OPTIONS.find((o) => o.value === savedProfile.activity_level)?.label || savedProfile.activity_level}</dd>
-              </div>
-              <div><dt>Last updated (UTC+7)</dt><dd>{formatVietnamDateTime(savedProfile.updated_at)}</dd></div>
-            </dl>
-          </>
-        )}
-      </section>
-    </div>
+      {error && <p role="alert" className="error">{error}</p>}
+      {message && <p role="status" className="success">{message}</p>}
+      {savedProfile.updated_at && <small>Last updated {formatVietnamDateTime(savedProfile.updated_at)} (UTC+7)</small>}
+    </section>
   );
 }

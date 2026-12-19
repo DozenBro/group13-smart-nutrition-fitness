@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { authApi, clearToken, getToken, migrateLegacyToken, sessionEvents } from './api';
 import AuthView from './components/AuthView';
+import TodayView from './components/TodayView';
 import ProfileView from './components/ProfileView';
 import MeasurementsView from './components/MeasurementsView';
 import WorkoutsView from './components/WorkoutsView';
@@ -17,7 +18,7 @@ import MealsView from './components/MealsView';
 function App() {
   const [user, setUser] = useState(null);
   const [sessionCheck, setSessionCheck] = useState('checking');
-  const [activeTab, setActiveTab] = useState('measurements');
+  const [activeTab, setActiveTab] = useState('today');
   const [loggingOut, setLoggingOut] = useState(false);
   const [authNotice, setAuthNotice] = useState('');
 
@@ -35,7 +36,7 @@ function App() {
     function handleSessionExpired() {
       setUser(null);
       setSessionCheck('ready');
-      setActiveTab('measurements');
+      setActiveTab('today');
       setAuthNotice('Your session expired or was revoked. Please sign in again.');
     }
     migrateLegacyToken();
@@ -61,7 +62,7 @@ function App() {
         clearToken();
         setUser(null);
         setSessionCheck('ready');
-        setActiveTab('measurements');
+        setActiveTab('today');
         setAuthNotice(logoutWarning);
       }
       setLoggingOut(false);
@@ -84,7 +85,7 @@ function App() {
           </section>
         ) : (
           <AuthView notice={authNotice} onClearNotice={() => setAuthNotice('')}
-            onLoginSuccess={(u) => { setAuthNotice(''); setUser(u); setActiveTab('measurements'); }} />
+            onLoginSuccess={(u) => { setAuthNotice(''); setUser(u); setActiveTab('today'); }} />
         )}
         <small>Smart Nutrition & Fitness · Group 13</small>
       </main>
@@ -93,11 +94,12 @@ function App() {
 
   return (
     <AppShell user={user} page={activeTab} navigate={setActiveTab} logout={handleLogout} loggingOut={loggingOut}>
+      {activeTab === 'today' && <TodayView navigate={setActiveTab} />}
       {activeTab === 'measurements' && <MeasurementsView onGoToProfile={() => setActiveTab('profile')} />}
       {activeTab === 'profile' && <ProfileView />}
       {activeTab === 'workouts' && <WorkoutsView user={user} />}
       {activeTab === 'meals' && <MealsView onNavigate={setActiveTab} />}
-      {activeTab === 'foods' && <FoodsView isAdmin={false} />}
+      {activeTab === 'foods' && <FoodsView isAdmin={false} onBack={() => setActiveTab('meals')} />}
       {user.role === 'admin' && <>
         {activeTab === 'accounts' && <AdminView currentUser={user} />}
         {activeTab === 'exercises' && <AdminExerciseCatalog currentUser={user} />}
