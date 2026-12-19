@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { BookOpen, Check, SlidersHorizontal } from 'lucide-react';
 import { useRefreshOnFocus } from '../useSnapshot';
 import { formatDate, kcal } from '../dateUtils';
+import RoutineStatus, { completionMessage } from './RoutineStatus';
+import { canReplace } from '../today';
 import Modal from './Modal';
 import { healthApi, mealApi, workoutApi } from '../api';
 import { FoodImage, money } from './FoodImage';
@@ -20,8 +22,12 @@ export default function MealsView({ onNavigate }) {
   const [noMatch, setNoMatch] = useState(false);
   const [editing, setEditing] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const plan = plans[index];
   const active = plans[0]?.can_complete;
+  const locked = active && !canReplace(plans[0]);
+  const pending = plan?.items.filter(row => !row.completed) || [];
+  const done = plan?.items.filter(row => row.completed) || [];
   const dirty = budget !== String(plans[0]?.budget_vnd ?? 150000) || preference !== (plans[0]?.preference || 'none');
   useRefreshOnFocus(load, !!busy || editing || index !== 0 || (!active && dirty));
 
@@ -38,7 +44,8 @@ export default function MealsView({ onNavigate }) {
       setPlans(history);
       setMore(history.length === 10);
       setIndex(0);
-      setStreak(activity.current_streak);
+      setStreak(activity);
+      setHistoryOpen(false);
       if (history.length) {
         setBudget(String(history[0].budget_vnd));
         setPreference(history[0].preference);
@@ -63,10 +70,15 @@ export default function MealsView({ onNavigate }) {
         return;
       }
       setEditing(false);
-      setPlans([saved, ...plans.map(row => ({ ...row, can_complete: false }))]);
-      setIndex(0);
+      await load();
       setNotice('Saved a new plan for today.');
-    } catch (e) { setError(e.message); }
+    } catch (e) {
+      if (e.status === 409) {
+        setEditing(false);
+        await load();
+      }
+      setError(e.message);
+    }
     finally { setBusy(''); }
   }
 
@@ -93,11 +105,9 @@ export default function MealsView({ onNavigate }) {
     setNotice('');
     try {
       const saved = await mealApi.complete(item.id);
-      setStreak(saved.current_streak);
-      const items = plan.items.map(row => row.id === item.id ? { ...row, completed: true } : row);
-      setPlans(plans.map(row => row.id === plan.id ? { ...row, items } : row));
+      await load();
       setNoMatch(false);
-      setNotice(saved.already_completed ? 'Meal already recorded.' : 'Meal recorded.');
+      setNotice(completionMessage(saved, 'Meal'));
     } catch (e) {
       if (e.status === 409) await load();
       setError(e.status === 409 ? 'The plan changed. Your meals have been refreshed.' : e.message);
@@ -135,7 +145,7 @@ export default function MealsView({ onNavigate }) {
         <option value="none">No preference</option>
         <option value="vegetarian">Vegetarian</option>
       </select>
-      {active && <p className="warning">Your previous plan becomes read-only. Meals already logged still count today.</p>}
+      {active && <p className="warning">Replacing the plan resets its calories to zero. Earlier meals stay in History.</p>}
       {editing && feedback}
       <button disabled={!!busy}>{busy === 'generate' ? 'Finding meals…' : 'Generate plan'}</button>
     </form>
@@ -154,14 +164,17 @@ export default function MealsView({ onNavigate }) {
         <h1>Meals</h1>
         <div className="heading-actions">
           <button className="secondary" onClick={() => onNavigate('foods')}><BookOpen size={16} /> Food catalog</button>
-          {active && <button onClick={() => preferences(true)} disabled={!!busy}><SlidersHorizontal size={16} /> Preferences</button>}
+          {!active && plans.length > 0 && <button className="secondary" onClick={() => setHistoryOpen(!historyOpen)}>{historyOpen ? 'Hide history' : 'History'}</button>}
+          {active && <button onClick={() => preferences(true)} disabled={!!busy || locked}><SlidersHorizontal size={16} /> Preferences</button>}
         </div>
       </header>
+      <RoutineStatus state={streak} />
+      {locked && <small>Finish all three meals before changing your budget or preference.</small>}
       {editing ? <Modal title="Regenerate meals" onClose={() => preferences(false)} busy={!!busy}>
         {generator}
       </Modal> : feedback}
       {!active && <section className="profile"><h2>Plan today’s meals</h2>{generator}</section>}
-      {plan && (
+      {plan && (active || historyOpen) && (
         <section>
           <div className="meal-heading">
             <h2>{plan.can_complete ? 'Today’s plan' : 'History'} · {formatDate(plan.service_date)}</h2>
@@ -180,12 +193,12 @@ export default function MealsView({ onNavigate }) {
           </div>
           <div className="meal-heading plan-info">
             <span>{plan.preference === 'vegetarian' ? 'Vegetarian' : 'No preference'}</span>
-            <span>{plan.items.filter(i => i.completed).length} of 3 complete</span>
-            {plan.can_complete ? <span>Activity streak · {streak} {streak === 1 ? 'day' : 'days'}</span>
+            <span>{done.length} of 3 complete</span>
+            {plan.can_complete ? <span>Daily goal streak · {streak.current_streak} {streak.current_streak === 1 ? 'day' : 'days'}</span>
               : <span>Read-only</span>}
           </div>
           <div className="dish-grid">
-            {plan.items.map(item => (
+            {(plan.can_complete ? pending : plan.items).map(item => (
               <article className="dish" key={item.id}>
                 <FoodImage src={item.image_url} name={item.food_name} />
                 <div className="dish-info">
@@ -206,7 +219,20 @@ export default function MealsView({ onNavigate }) {
               </article>
             ))}
           </div>
-          <small>Closest to TDEE first, then lowest cost, then food IDs. Prices and images are illustrative. Completion is final.</small>
+          {plan.can_complete && done.length > 0 && <details className="completed-meals">
+            <summary>Completed meals · {kcal(done.reduce((sum, row) => sum + row.calories, 0))} kcal</summary>
+            {done.map(item => <div className="preview-row" key={item.id}>
+              <FoodImage src={item.image_url} name={item.food_name} />
+              <div><small className="slot">{item.slot}</small><strong>{item.food_name}</strong>
+                <small>{kcal(item.calories)} kcal · {money(item.price_vnd)}</small>
+                <details><summary>Nutrition & sources</summary>
+                  <p>{item.portion_desc} · Protein {item.protein_g} g · Carbs {item.carbs_g} g · Fat {item.fat_g} g</p>
+                  <p>{item.nutrition_source}</p><p>{item.price_source}</p>
+                </details>
+              </div>
+            </div>)}
+          </details>}
+          <small>Yesterday’s dishes are excluded. Replacing a menu favors different dishes. Prices and images are illustrative.</small>
         </section>
       )}
     </div>

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Check, Flame, Play, SlidersHorizontal } from 'lucide-react';
 import { workoutApi } from '../api';
-import { formatDate } from '../dateUtils';
+import RoutineStatus, { completionMessage } from './RoutineStatus';
+import { canTrain } from '../today';
 import { useRefreshOnFocus } from '../useSnapshot';
 import Modal from './Modal';
 import {
@@ -148,28 +149,10 @@ export default function WorkoutsView({ user }) {
     setMessage('');
     try {
       const res = await workoutApi.completeSession(sessionId);
-      setPlan((prev) =>
-        prev
-          ? {
-              ...prev,
-              sessions: prev.sessions.map((s) =>
-                s.id === sessionId ? { ...s, completed: true } : s
-              ),
-            }
-          : prev
-      );
-      setStreak((prev) => ({
-        ...(prev || {}),
-        current_streak: res.current_streak,
-        active_today: res.active_today,
-        last_active_date: res.activity_date,
-      }));
-      setMessage(
-        res.already_completed
-          ? 'Session was already marked complete.'
-          : `Session completed! Current streak: ${res.current_streak} day${res.current_streak === 1 ? '' : 's'}.`
-      );
+      await loadWorkoutData();
+      setMessage(completionMessage(res, 'Workout'));
     } catch (e) {
+      if (e.status === 409) await loadWorkoutData();
       setError(e.message || 'Unable to complete session.');
     } finally {
       setCompletingId(null);
@@ -181,7 +164,7 @@ export default function WorkoutsView({ user }) {
       initialTab,
       item: {
         title: item.exercise_name,
-        subtitle: `Day ${session.day_number} · ${session.title}`,
+        subtitle: session.title,
         prescription: formatPrescription(item),
         instructions: item.instructions,
         image_url: item.image_url,
@@ -217,6 +200,7 @@ export default function WorkoutsView({ user }) {
   const totalSessions = plan?.sessions?.length || 0;
   const completedSessions = plan?.sessions?.filter((s) => s.completed).length || 0;
 
+  const nextId = plan?.sessions.find(s => !s.completed)?.id;
   const displayedSessions = useMemo(() => {
     if (!plan) return [];
     if (selectedDay === 'all') return plan.sessions;
@@ -245,7 +229,7 @@ export default function WorkoutsView({ user }) {
       <select id="workout-goal" value={goal} onChange={event => setGoal(event.target.value)} disabled={creating}>
         {GOAL_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
       </select>
-      {plan && <p className="warning">This replaces your active plan. Recorded activity still counts toward your streak.</p>}
+      {plan && <p className="warning">This replaces your plan. Your daily goals, completed workout and rest days stay unchanged.</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <button type="submit" disabled={creating || loading}>
         {creating ? 'Generating…' : plan ? 'Replace with new plan' : 'Generate workout plan'}
@@ -263,11 +247,11 @@ export default function WorkoutsView({ user }) {
           </button>
           {plan && !showCatalog && !loadFailed && <button disabled={loading || !!completingId}
             onClick={() => { setGoal(plan.goal); setError(''); setChanging(true); }}>
-            <SlidersHorizontal size={16} /> Change goal
+            <SlidersHorizontal size={16} /> {nextId ? 'Change goal' : 'Start another plan'}
           </button>}
         </div>
       </header>
-      {changing && <Modal title="Change goal" onClose={() => { setChanging(false); setError(''); }} busy={creating}>
+      {changing && <Modal title={nextId ? 'Change goal' : 'Start another plan'} onClose={() => { setChanging(false); setError(''); }} busy={creating}>
         {generator}
       </Modal>}
       {!showCatalog && (loading ? <p role="status">Loading workout plan…</p> : loadFailed ?
@@ -276,13 +260,14 @@ export default function WorkoutsView({ user }) {
         </section> : !plan ?
         <section className="profile"><h2>Build your workout plan</h2>{generator}</section> :
         <>
+          <RoutineStatus state={streak} week />
           <section className="plan-overview">
             <div><small>Active plan</small><h2>{formatGoalLabel(plan.goal)}</h2></div>
             <div><strong>{completedSessions} / {totalSessions} sessions</strong>
               <progress aria-label="Plan progress" max={totalSessions} value={completedSessions} />
             </div>
             <div><strong><Flame className="flame" size={17} /> {streak.current_streak} day streak</strong>
-              <small>{streak.active_today ? 'Active today' : streak.last_active_date ? 'Last active ' + formatDate(streak.last_active_date) : 'No activity yet'}</small>
+              <small>Daily goals completed in a row</small>
             </div>
           </section>
           {error && !changing && <p className="error" role="alert">{error}</p>}
@@ -296,14 +281,14 @@ export default function WorkoutsView({ user }) {
               </details>
             )}
 
-            <div className="day-selector-bar" role="group" aria-label="Filter workout days">
+            <div className="day-selector-bar" role="group" aria-label="Filter workout sessions">
               <button
                 type="button"
                 aria-pressed={selectedDay === 'all'}
                 className={selectedDay === 'all' ? 'day-pill active' : 'day-pill'}
                 onClick={() => setSelectedDay('all')}
               >
-                All days ({totalSessions})
+                All sessions ({totalSessions})
               </button>
               {plan.sessions.map((s) => (
                 <button
@@ -319,7 +304,7 @@ export default function WorkoutsView({ user }) {
                     .join(' ')}
                   onClick={() => setSelectedDay(s.id)}
                 >
-                  {s.completed && <Check size={15} />}Day {s.day_number}
+                  {s.completed && <Check size={15} />}{s.title}
                 </button>
               ))}
             </div>
@@ -332,11 +317,13 @@ export default function WorkoutsView({ user }) {
                 >
                   <div className="session-card-header">
                     <div>
-                      <span className="day-eyebrow">Day {s.day_number} · {s.items.length} exercises</span>
+                      <span className="day-eyebrow">{s.items.length} exercises</span>
                       <h3 className="session-title">{s.title}</h3>
                     </div>
                     {s.completed ? (
                       <span className="badge active"><Check size={15} /> Completed</span>
+                    ) : !canTrain(streak) || s.id !== nextId ? (
+                      <span className="badge pending">{streak.day_type === 'rest' ? 'Rest day' : streak.workout_completed ? 'Workout done today' : 'Upcoming'}</span>
                     ) : (
                       <button
                         type="button"

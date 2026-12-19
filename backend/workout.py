@@ -12,19 +12,13 @@ def activity_today(now: datetime | None = None) -> date:
     return now.astimezone(ACTIVITY_TZ).date()
 
 
-def calculate_streak(active_dates: Iterable[date], today: date) -> int:
-    days = {d for d in active_dates if d <= today}
-    if today in days:
-        cursor = today
-    elif today - timedelta(days=1) in days:
-        cursor = today - timedelta(days=1)
-    else:
-        return 0
-    streak = 0
-    while cursor in days:
-        streak += 1
-        cursor -= timedelta(days=1)
-    return streak
+def routine_date(last: date | None, today: date) -> date:
+    return max(today, last + timedelta(days=1)) if last else today
+
+
+def effective_streak(last: date | None, stored: int, day: date) -> int:
+    """Keep the previous full day until the current demo day ends."""
+    return stored if last == day - timedelta(days=1) else 0
 
 
 @dataclass(frozen=True)
@@ -39,9 +33,9 @@ class PlanTemplate:
 
 
 TEMPLATES: dict[str, PlanTemplate] = {
-    'weight_loss': PlanTemplate((1, 3, 5, 6), 5, 3, 15, 40, 30, '4 sessions/week, 5 exercises, 3 sets of 15 reps or 40 s, 30 s rest.'),
-    'muscle_gain': PlanTemplate((1, 2, 4, 5), 6, 4, 8, 30, 90, '4 sessions/week, 6 exercises, 4 sets of 8 reps or 30 s, 90 s rest.'),
-    'maintenance': PlanTemplate((1, 3, 5), 5, 3, 12, 30, 60, '3 sessions/week, 5 exercises, 3 sets of 12 reps or 30 s, 60 s rest.'),
+    'weight_loss': PlanTemplate((1, 3, 5, 7), 5, 3, 15, 40, 30, '4 sessions per plan, 5 exercises, 3 sets of 15 reps or 40 s, 30 s rest.'),
+    'muscle_gain': PlanTemplate((1, 3, 5, 7), 6, 4, 8, 30, 90, '4 sessions per plan, 6 exercises, 4 sets of 8 reps or 30 s, 90 s rest.'),
+    'maintenance': PlanTemplate((1, 3, 5), 5, 3, 12, 30, 60, '3 sessions per plan, 5 exercises, 3 sets of 12 reps or 30 s, 60 s rest.'),
 }
 GOALS = tuple(TEMPLATES)
 SELECTION_RULE = 'Interleave approved exercises across categories to balance sessions and catalog rotation.'

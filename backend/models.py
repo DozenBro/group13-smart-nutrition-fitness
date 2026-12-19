@@ -178,6 +178,9 @@ class WorkoutLog(Base):
 
 class User(Base):
     __tablename__ = 'users'
+    routine_started_on: Mapped[date | None] = mapped_column(Date)
+    routine_completed_on: Mapped[date | None] = mapped_column(Date)
+    routine_streak: Mapped[int] = mapped_column(Integer, default=0, server_default='0')
     __table_args__ = (
         CheckConstraint("role IN ('member','admin')", name='users_role_valid'),
     )

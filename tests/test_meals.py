@@ -162,26 +162,44 @@ def test_simultaneous_completion_and_retries(ready, client):
     assert client.get(PLAN, headers=ready).json()[0]['items'][0]['completed']
 
 
-def test_replacement_rejects_old_meals_and_dates(ready, client):
+def test_replacement_rules_and_stale_plan(ready, client):
+    old = generate(client, ready)
+    current = generate(client, ready)
+    assert {i['food_id'] for i in old['items']} != {i['food_id'] for i in current['items']}
+    assert client.post(completion(old['items'][0]), headers=ready).status_code == 409
+    for item in current['items'][:2]:
+        assert client.post(completion(item), headers=ready).status_code == 201
+        for preference in ('none', 'vegetarian'):
+            result = client.post(PLAN, headers=ready, json={'preference': preference, 'budget_vnd': 200000})
+            assert result.status_code == 409
+        assert client.get(PLAN, headers=ready).json()[0]['id'] == current['id']
+    done = client.post(completion(current['items'][2]), headers=ready).json()
+    assert done['current_streak'] == 0 and not done['day_advanced']
+    replacement = generate(client, ready)
+    assert all(not item['completed'] for item in replacement['items'])
+    assert all(item['completed'] for item in client.get(PLAN, headers=ready).json()[1]['items'])
+    assert client.get('/api/streak', headers=ready).json()['meals_completed'] == 0
+
+
+def test_day_change_rejects_old_slots_and_never_repeats_yesterdays_menu(ready, client):
     day = date(2026, 11, 30)
     app.dependency_overrides[get_today] = lambda: day
     try:
         old = generate(client, ready)
-        current = generate(client, ready)
-        assert client.post(completion(old['items'][0]), headers=ready).status_code == 409
-        assert client.post(completion(current['items'][0]), headers=ready).status_code == 201
+        assert client.post(completion(old['items'][0]), headers=ready).status_code == 201
         day += timedelta(days=1)
-        assert client.post(completion(current['items'][1]), headers=ready).status_code == 409
-        assert client.get('/api/streak', headers=ready).json()['current_streak'] == 1
-        newer = generate(client, ready)
-        assert client.post(completion(newer['items'][0]), headers=ready).json()['current_streak'] == 2
-        day += timedelta(days=2)
-        assert client.get('/api/streak', headers=ready).json()['current_streak'] == 0
+        assert client.post(completion(old['items'][1]), headers=ready).status_code == 409
+        first = client.post(PLAN, headers=ready, json=BUDGET)
+        assert first.json()['status'] == 'no_match'
+        assert len(client.get(PLAN, headers=ready).json()) == 1
+        newer = client.post(PLAN, headers=ready, json=BUDGET | {'budget_vnd': 200000}).json()
+        assert {i['food_id'] for i in old['items']}.isdisjoint(i['food_id'] for i in newer['items'])
+        assert newer['service_date'] == day.isoformat()
     finally:
         app.dependency_overrides.pop(get_today, None)
 
 
-def test_meal_and_workout_union_across_dates(ready, client, admin_headers):
+def test_account_day_requires_all_meals_and_alternates_training_and_rest(ready, client, admin_headers):
     day = date(2026, 12, 7)
     app.dependency_overrides[get_today] = lambda: day
     try:
@@ -192,19 +210,40 @@ def test_meal_and_workout_union_across_dates(ready, client, admin_headers):
         assert res.status_code == 200
         workout = client.post('/api/workout-plans', headers=ready, json={'goal': 'maintenance'}).json()
         session_id = workout['sessions'][0]['id']
-        meal = generate(client, ready)
-        assert client.post(completion(meal['items'][0]), headers=ready).json()['current_streak'] == 1
         url = f'/api/workout-sessions/{session_id}/complete'
-        assert client.post(url, headers=ready).json()['current_streak'] == 1
-        assert client.get('/api/streak', headers=admin_headers).json()['current_streak'] == 0
-        day += timedelta(days=1)
-        session_id = workout['sessions'][1]['id']
-        result = client.post(f'/api/workout-sessions/{session_id}/complete', headers=ready)
-        assert result.json()['current_streak'] == 2
-        day += timedelta(days=1)
-        new = generate(client, ready)
-        assert client.post(completion(new['items'][0]), headers=ready).json()['current_streak'] == 3
-        assert client.get('/api/streak', headers=ready).json()['current_streak'] == 3
+        next_url = f"/api/workout-sessions/{workout['sessions'][1]['id']}/complete"
+        def status():
+            return client.get('/api/streak', headers=ready).json()
+
+        assert client.post(url, headers=ready).json()['current_streak'] == 0
+        meal = generate(client, ready)
+        for item in meal['items'][:2]:
+            result = client.post(completion(item), headers=ready).json()
+            assert result['current_streak'] == 0 and not result['day_advanced']
+        last = completion(meal['items'][2])
+        result = client.post(last, headers=ready).json()
+        assert result['day_advanced'] and result['current_streak'] == 1
+        assert status()['as_of'] == '2026-12-08' and status()['day_type'] == 'rest'
+        assert status()['meals_completed'] == 0 and not status()['workout_completed']
+        assert client.post(last, headers=ready).json()['day_advanced'] is False
+        assert client.post(next_url, headers=ready).status_code == 409
+        assert not client.get(PLAN, headers=ready).json()[0]['can_complete']
+        other = client.get('/api/streak', headers=admin_headers).json()
+        assert other['current_streak'] == 0 and other['as_of'] == '2026-12-07'
+        rest = client.post(PLAN, headers=ready, json=BUDGET | {'budget_vnd': 200000}).json()
+        for item in rest['items']:
+            result = client.post(completion(item), headers=ready).json()
+        assert result['day_advanced'] and result['current_streak'] == 2
+        assert status()['day_type'] == 'training' and status()['as_of'] == '2026-12-09'
+        third = generate(client, ready)
+        for item in third['items']:
+            assert not client.post(completion(item), headers=ready).json()['day_advanced']
+        result = client.post(next_url, headers=ready).json()
+        assert result['day_advanced'] and status()['current_streak'] == 3
+        assert client.post(next_url, headers=ready).json()['already_completed']
+        assert status()['current_streak'] == 3
+        day += timedelta(days=4)
+        assert status()['current_streak'] == 0
     finally:
         app.dependency_overrides.pop(get_today, None)
         with SessionLocal.begin() as db:
@@ -223,3 +262,44 @@ def test_failed_transaction_does_not_count_meal(ready, client, monkeypatch):
     assert not client.get(PLAN, headers=ready).json()[0]['items'][0]['completed']
     assert client.get('/api/streak', headers=ready).json()['current_streak'] == 0
     assert client.post(url, headers=ready).status_code == 201
+
+
+def test_two_tabs_finish_last_rest_day_meal_once(ready, client):
+    day = date(2026, 11, 30)
+    app.dependency_overrides[get_today] = lambda: day
+    try:
+        generate(client, ready)
+        day += timedelta(days=1)
+        rest = client.post(PLAN, headers=ready, json=BUDGET | {'budget_vnd': 200000}).json()
+        for item in rest['items'][:2]:
+            assert client.post(completion(item), headers=ready).status_code == 201
+        barrier = Barrier(2, timeout=10)
+
+        def finish(_):
+            barrier.wait()
+            return client.post(completion(rest['items'][2]), headers=ready)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(pool.map(finish, range(2)))
+        assert sorted(r.status_code for r in responses) == [200, 201]
+        assert sorted(r.json()['day_advanced'] for r in responses) == [False, True]
+        state = client.get('/api/streak', headers=ready).json()
+        assert state['current_streak'] == 1 and state['routine_day'] == 3
+        assert state['as_of'] == '2026-12-02' and state['meals_completed'] == 0
+    finally:
+        app.dependency_overrides.pop(get_today, None)
+
+
+def test_demo_calorie_target_and_full_day_menu_rotation(ready, client):
+    client.put('/api/profile', headers=ready, json={
+        'age_years': 22, 'sex_for_equation': 'male', 'activity_level': 'sedentary',
+    })
+    client.post('/api/measurements', headers=ready, json={'height_cm': 178, 'weight_kg': 56})
+    plan = generate(client, ready)
+    assert plan['total_kcal'] == 1882
+    for item in plan['items']:
+        assert client.post(completion(item), headers=ready).status_code == 201
+    new = client.post(PLAN, headers=ready, json=BUDGET | {'budget_vnd': 151000}).json()
+    assert {i['food_id'] for i in plan['items']}.isdisjoint(i['food_id'] for i in new['items'])
+    assert not any(i['completed'] for i in new['items'])
+    assert client.get('/api/streak', headers=ready).json()['current_streak'] == 0

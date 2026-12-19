@@ -1,8 +1,15 @@
 # Implementation Status and Open Defects
 
-**Local interface branch · Sprint 3 backend `d47e860` · Team acceptance outstanding**
+**Local demo branch · Team acceptance outstanding**
 
-### Interface verification on the redesign branch
+### Daily goals and menu replacement
+
+- The [updated walkthrough](sprints/SPRINT_3.md#demo-walkthrough) uses an account-specific demo calendar. The current meal counter resets on replacement or day advancement. Older logs remain in history.
+- Local AI-assisted verification passed 175 backend tests on `fitness_test` and five Node tests. Concurrent final meal requests credited one day. The backend test client still reports a Starlette deprecation warning.
+- A temporary PostgreSQL run completed nine consecutive demo days at 1,881 kcal and 150,000 VND with vegetarian meals. Every new day showed zero logged calories. No dish repeated from the previous plan. A downgrade to `f6a7b8c9d0e1` and upgrade restored the nine-day streak from logs.
+- Headless Edge covered both completion orders, the day off, menu locking, a failed save, calorie reset, account isolation, re-login and mobile layouts. Teammates still need to review the rule changes on the submission build.
+
+### Earlier interface verification before demo days
 
 - The default screen is **Today**. The [demo instructions](../README.md#walk-through-the-redesigned-app) cover the account menu, planners, Progress and the separate Admin console.
 - AI-assisted local checks passed the React production build, 173 backend tests on `fitness_test` (one Starlette test-client deprecation warning) and [five Node tests](../frontend/tests/daily-summary.test.js). Alembic reported no new upgrade operations on the temporary database.

@@ -3,9 +3,9 @@ import { Activity, Bike, Dumbbell, Footprints, PersonStanding, Play } from 'luci
 import Modal from './Modal';
 
 export const GOAL_OPTIONS = [
-  { value: 'weight_loss', label: 'Weight loss (4 sessions/week)', short: 'Weight loss' },
-  { value: 'muscle_gain', label: 'Muscle gain (4 sessions/week)', short: 'Muscle gain' },
-  { value: 'maintenance', label: 'Maintenance (3 sessions/week)', short: 'Maintenance' },
+  { value: 'weight_loss', label: 'Weight loss (4 sessions per plan)', short: 'Weight loss' },
+  { value: 'muscle_gain', label: 'Muscle gain (4 sessions per plan)', short: 'Muscle gain' },
+  { value: 'maintenance', label: 'Maintenance (3 sessions per plan)', short: 'Maintenance' },
 ];
 
 export function formatGoalLabel(goal) {

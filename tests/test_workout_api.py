@@ -300,7 +300,7 @@ def test_completion_is_saved_and_persists(client):
     response = complete(client, first_session_id(plan))
     assert response.status_code == 201
     body = response.json()
-    assert body['already_completed'] is False and body['current_streak'] == 1 and body['activity_date'] == START.isoformat()
+    assert body['already_completed'] is False and body['current_streak'] == 0 and body['activity_date'] == START.isoformat()
     refreshed = client.get('/api/workout-plans/current', headers=MEMBER).json()
     assert [s['completed'] for s in refreshed['sessions']] == [True, False, False, False]
 
@@ -310,7 +310,7 @@ def test_repeat_completion_creates_one_log(client):
     session_id = first_session_id(make_plan(client))
     first, second, third = (complete(client, session_id) for _ in range(3))
     assert (first.status_code, second.status_code, third.status_code) == (201, 200, 200)
-    assert second.json()['already_completed'] is True and second.json()['current_streak'] == 1
+    assert second.json()['already_completed'] is True and second.json()['current_streak'] == 0
     assert log_count(client) == 1
 
 
@@ -344,52 +344,46 @@ def test_save_failure_is_not_reported_as_success(client, monkeypatch):
 
 
 def test_streak_before_any_activity_is_zero(client):
-    assert client.get('/api/streak', headers=MEMBER).json() == {
-        'current_streak': 0, 'active_today': False, 'last_active_date': None, 'as_of': START.isoformat(),
-    }
+    result = client.get('/api/streak', headers=MEMBER).json()
+    assert result['current_streak'] == 0 and not result['active_today']
+    assert result['as_of'] == START.isoformat() and result['day_type'] == 'training'
+    assert result['last_active_date'] is None
 
 
-def test_two_sessions_on_one_date_count_as_one_day(client):
+def test_only_next_session_once_even_after_goal_change(client):
     seed(client)
     plan = make_plan(client)
-    complete(client, first_session_id(plan, 0))
-    assert complete(client, first_session_id(plan, 1)).json()['current_streak'] == 1
-    assert log_count(client) == 2
-
-
-def test_streak_across_days_missed_day_and_restart(client):
-    seed(client)
-    plan = make_plan(client)
-    complete(client, first_session_id(plan, 0))
+    assert complete(client, first_session_id(plan, 1)).status_code == 409
+    assert complete(client, first_session_id(plan)).status_code == 201
+    assert complete(client, first_session_id(plan, 1)).status_code == 409
+    replacement = make_plan(client, 'muscle_gain')
+    assert complete(client, first_session_id(replacement)).status_code == 409
+    assert log_count(client) == 1
     next_day(client)
-    assert complete(client, first_session_id(plan, 1)).json()['current_streak'] == 2
-
+    assert complete(client, first_session_id(replacement)).status_code == 409
     next_day(client)
-    waiting = client.get('/api/streak', headers=MEMBER).json()
-    assert waiting['current_streak'] == 2 and waiting['active_today'] is False
-
-    next_day(client, 2)
-    assert client.get('/api/streak', headers=MEMBER).json()['current_streak'] == 0
-    assert complete(client, first_session_id(plan, 2)).json()['current_streak'] == 1
+    assert complete(client, first_session_id(replacement)).status_code == 201
 
 
-def test_streak_is_private_to_each_account(client):
+def test_workout_is_private_and_cannot_earn_a_day_alone(client):
     seed(client)
     complete(client, first_session_id(make_plan(client)))
-    assert client.get('/api/streak', headers=MEMBER).json()['current_streak'] == 1
-    assert client.get('/api/streak', headers=OTHER).json()['current_streak'] == 0
+    result = client.get('/api/streak', headers=MEMBER).json()
+    assert result['current_streak'] == 0 and result['workout_completed']
+    assert not client.get('/api/streak', headers=OTHER).json()['workout_completed']
 
 
-def test_streak_can_be_reconciled_with_logs(client):
+def test_rest_after_day_seven_and_dated_logs(client):
     seed(client)
     plan = make_plan(client)
-    for index in range(3):
-        complete(client, first_session_id(plan, index))
-        next_day(client)
+    for index in range(4):
+        assert complete(client, first_session_id(plan, index)).status_code == 201
+        next_day(client, 2 if index < 3 else 1)
     with client.factory() as session:
         dates = set(session.scalars(select(WorkoutLog.activity_date)))
-    assert dates == {START, START + timedelta(days=1), START + timedelta(days=2)}
-    assert client.get('/api/streak', headers=MEMBER).json()['current_streak'] == 3
+    assert dates == {START + timedelta(days=i) for i in (0, 2, 4, 6)}
+    assert client.get('/api/streak', headers=MEMBER).json()['day_type'] == 'rest'
+    assert complete(client, first_session_id(make_plan(client))).status_code == 409
 
 
 def test_goal_filter_applies_before_limit(client):

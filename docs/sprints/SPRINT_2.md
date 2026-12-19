@@ -4,7 +4,7 @@
 
 Read the [main specification](../PROJECT_SPEC.md) and the authentication and ownership sections of [Sprint 1](SPRINT_1.md). This file covers WBS 2.1–2.8.
 
-**Member walkthrough.** Open **Workouts**, select Maintenance and generate the plan. Check the three day buttons (1, 3, 5). Open **Details & guide**, complete the first session and return to **Today**. The next session is Day 3. **Plan progress** counts sessions on the current plan. **Change goal** opens a separate replacement form. Admins edit exercises in **Admin console → Exercise catalog**.
+**Member walkthrough.** Generate a Maintenance plan in **Workouts**. Inspect the seven-day training and rest schedule, then open **Details & guide**. Complete Session 1. Only one session can be logged today, even after changing the goal. Finish three meals to enter the rest day. **Plan progress** counts sessions in this plan. Admins edit exercises in **Admin console → Exercise catalog**.
 
 **Demo status.** All three goals, completion, retry and streak worked in the local build. The Admin catalog opens with 150 imported exercises. Đạt and Thắng still need to document individual review of at least 40 exercises and check the external media used in the demo.
 
@@ -53,7 +53,7 @@ See the [workout rules tests](../../tests/test_workout_logic.py), [PostgreSQL AP
 
 **As a Member, I want to mark a workout session complete so that my activity is recorded.** Owner Đạt, collaborating with Bảo, reviewer Tuấn Anh. Status In progress. WBS 2.6.
 
-**Current implementation.** The server records one log per Member and session, using the completion date in Vietnam. Retry returns the existing log.
+**Current implementation.** The server records one log per Member and session, using the account’s current demo date. Retry returns the existing log.
 
 - **AC1 · Verified in API tests** — Only the owner can complete a session on the active plan. The server chooses the date.
 - **AC2 · Verified in Edge** — Completion survives a refresh.
@@ -65,13 +65,13 @@ See the [workout rules tests](../../tests/test_workout_logic.py), [PostgreSQL AP
 
 **As a Member, I want to view consecutive active days so that I can track my habits.** Owner Đạt, reviewer Hưng. Status In progress. WBS 2.6, extended in 3.4.
 
-**Current implementation.** The shared streak counts distinct workout and meal dates since [Sprint 3](SPRINT_3.md#us-m02-record-meals-and-update-activity). Three completions on the same local day produced one active day.
+**Current implementation.** [Daily goals](../../backend/activity.py) combine the current menu and the account’s workout log. The account can finish consecutive demo days without changing the system clock.
 
-- **AC1 · Verified (backend tests)** Completing multiple sessions on one date contributes one active day.
-- **AC2 · Verified (backend tests)** Consecutive active dates extend the streak. After a full missed date, the next activity starts a new streak.
-- **AC3 · Verified in tests** — Before the first completion today, retain the streak ending yesterday.
-- **AC4 · Verified in tests and a live API check** — Checks cover the first day, duplicate dates, consecutive dates, missed dates, midnight and simultaneous submissions.
-- **AC5 · Verified in API tests** — The streak matches activity logs and is private to the signed-in account.
+- **AC1** — Require three meals and one scheduled workout on training days. A partial day earns zero credit.
+- **AC2** — Rest days require three meals alone. Reject new workouts on rest days, out of sequence and after a workout on the same day.
+- **AC3** — A completed day advances the demo date immediately, once. The earned streak remains visible on the next day.
+- **AC4** — Repeated submissions, replacement plans, page refreshes and new logins preserve the account’s progress.
+- **AC5** — When the real Vietnam date skips past an unfinished demo day the streak becomes zero. Other accounts keep their own dates and progress.
 
 ## Rules and Decisions
 
@@ -79,10 +79,10 @@ See the [workout rules tests](../../tests/test_workout_logic.py), [PostgreSQL AP
 | --- | --- | --- |
 | S2-D01 | Keep the three templates in `backend/workout.py`. Weight loss and muscle gain use four sessions, maintenance uses three. Fill from approved active exercises. Regeneration archives the previous plan and preserves its sessions and logs. The Member generates the next plan explicitly. | Baseline set 3 December. Đạt verifies all three goals. |
 | S2-D02 | Keep category, name, equipment, difficulty, instructions, prescription unit, goals, source and review status. Archive catalog entries and preserve saved session items and logs. | Baseline set 3 December. Đạt and Tuấn Anh verify historical reads after a catalog change. |
-| S2-D03 | Use the server completion date in UTC+7. A repeated completion counts once. Retain yesterday’s streak until today ends. A missed full day breaks the sequence. No backdating or undo. | Adopted under D-05. Đạt verifies midnight, repeats and missed dates. |
+| S2-D03 | Alternate training and rest from day 1, including across week boundaries. The next incomplete session is eligible on a training day. Replacing a plan cannot unlock another workout. | D-05 · Verify retries, day rollover and missed days. |
 | S2-D04 | Use at least 40 individually reviewed exercises as the team delivery target. The 150 imported records are the review pool. | Internal target set 3 December. Đạt records the reviewed subset and sources. |
 
-**Streak calculation** — Obtain distinct dates with valid activity. If today is active, count the sequence ending today. Otherwise, if yesterday is active, retain the sequence ending yesterday. Other cases return 0. A new activity after a missed date starts a streak of 1.
+**Streak calculation** — The account stores its start date, latest completed demo date and streak length. Use the later of the real date in UTC+7 and the day after the last completion. Award a day only when all goals are met. A full missed day breaks the sequence.
 
 Use S2-D03 as the expected behavior. Tests use a fixed clock. Sprint 3 references this rule when adding meals.
 
@@ -97,7 +97,7 @@ All paths below share the `/api` prefix. The API resolves the account and role f
 | [US-AD02 AC1–AC3](#us-ad02-manage-the-exercise-catalog) | `GET /exercise-categories`, `GET /exercises`, `GET /admin/exercises` | Member lists show active categories and approved, active exercises in active categories. The Admin list can include archived exercises. |
 | [US-AD02 AC1, AC4](#us-ad02-manage-the-exercise-catalog) | `POST /admin/exercise-categories`, `PUT` or `DELETE /admin/exercise-categories/{category_id}`<br>`POST /admin/exercises`, `PUT` or `DELETE /admin/exercises/{exercise_id}`, `POST /admin/exercises/import` | Creation returns 201, edits return 200 and archival returns 204. A category with active exercises returns 409 on archival. Import returns counts for created and skipped exercises. |
 | [US-W01 AC1–AC5](#us-w01-obtain-and-view-a-goal-based-plan) | `POST /workout-plans`, `GET /workout-plans/current`, `GET /workout-plans/{plan_id}` | A request such as `{"goal":"maintenance"}` replaces any active plan and returns 201 with sessions and prescribed items. Missing or invalid goals and insufficient catalog data return 422. A missing or inaccessible plan returns 404. |
-| [US-W04 AC1–AC5](#us-w04-record-workout-completion), [US-S01 AC1–AC5](#us-s01-view-the-activity-streak) | `POST /workout-sessions/{session_id}/complete`, `GET /streak` | Completion returns the session ID, activity date, duplicate flag and streak. An archived plan returns 409 on completion. The streak read returns `current_streak`, `active_today`, `last_active_date` and `as_of`. |
+| [US-W04 AC1–AC5](#us-w04-record-workout-completion), [US-S01 AC1–AC5](#us-s01-view-the-activity-streak) | `POST /workout-sessions/{session_id}/complete`, `GET /streak` | Completion returns `day_advanced`, `as_of`, the original activity date and updated streak. Reject blocked sessions with 409. `GET /streak` supplies the current demo day, day type and remaining goal inputs. |
 
 ```mermaid
 erDiagram
@@ -118,18 +118,18 @@ sequenceDiagram
     participant API as Workout API
     participant DB as PostgreSQL
     UI->>API: Complete a saved session
-    API->>DB: Find session under this owner and check active plan
-    API->>DB: Insert completion with server activity date
-    alt First completion
-        DB-->>API: Commit succeeded
-    else Existing completion
-        API->>DB: Roll back attempted insert and read existing log
+    API->>DB: Lock account, verify ownership and active plan
+    alt Existing completion
+        API-->>UI: Original date and current progress (200)
+    else New session
+        API->>DB: Check training day, order and daily limit
+        API->>DB: Save log and advance only when all goals are met
+        DB-->>API: Commit both together
+        API-->>UI: Completion and updated day (201)
     end
-    API->>DB: Read distinct activity dates for owner
-    API-->>UI: Return streak and completion (201 first, 200 repeat)
 ```
 
-**A weekly plan has three or four sessions.** The Member generates the next plan explicitly. Each session counts once, on the server’s UTC+7 date. Creating a replacement preserves previous sessions and their activity logs.
+**Plan length** — A plan contains three or four sessions. The Member starts the next plan explicitly. The demo calendar continues independently of plan changes.
 
 ### Exercise Data Template
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formatDate, kcal, vietnamDay } from '../src/dateUtils.js';
-import { todaysMeals } from '../src/today.js';
+import { canReplace, canTrain, todaysMeals } from '../src/today.js';
 
 const today = '2026-12-19';
 const yesterday = '2026-12-18';
@@ -19,34 +19,29 @@ test('an empty or historical list does not count as today’s plan', async () =>
   }
 });
 
-test('regeneration keeps logged portions and excludes uncompleted and older items', async () => {
+test('only completed items in the current plan contribute calories', async () => {
   const active = plan(4, today, true, 610.5);
-  const history = [
-    active, plan(3, today, false, 700, false), plan(2, today, false, 420.75),
-    plan(1, yesterday, false, 620),
-  ];
+  active.items.push({ calories: 712, completed: false });
+  const history = [active, plan(2, today, false, 420.75), plan(1, yesterday, false, 620)];
   const summary = await todaysMeals(async () => history);
   assert.equal(summary.plan, active);
-  assert.equal(summary.logged, 1031.25);
+  assert.equal(summary.logged, 610.5);
+  const next = await todaysMeals(async () => [plan(5, today, true, 610.5, false), ...history]);
+  assert.equal(next.logged, 0);
 });
 
-test('same-day entries across the page boundary are included exactly once', async () => {
-  const cursors = [];
-  const page = Array.from({ length: 10 }, (_, i) => plan(12 - i, today, i === 0, 10));
-  const { logged } = await todaysMeals(async before => {
-    cursors.push(before);
-    return before ? [plan(2, today, false, 120), plan(1, yesterday, false, 90)] : page;
-  });
-  assert.deepEqual(cursors, [undefined, 3]);
-  assert.equal(logged, 220);
+test('meal replacement is available only before starting or after finishing', () => {
+  for (const count of [0, 1, 2, 3]) {
+    const items = [0, 1, 2].map(i => ({ completed: i < count }));
+    assert.equal(canReplace({ items }), count === 0 || count === 3);
+  }
 });
 
-test('a failed second page cannot silently undercount the day', async () => {
-  const page = Array.from({ length: 10 }, (_, i) => plan(11 - i, today, i === 0, 50));
-  await assert.rejects(todaysMeals(async before => {
-    if (before) throw new Error('offline');
-    return page;
-  }), /offline/);
+test('only an unfinished training day allows recording a workout', () => {
+  assert.equal(canTrain(null), false);
+  assert.equal(canTrain({ day_type: 'rest', workout_completed: false }), false);
+  assert.equal(canTrain({ day_type: 'training', workout_completed: true }), false);
+  assert.equal(canTrain({ day_type: 'training', workout_completed: false }), true);
 });
 
 test('Vietnam day boundary, date-only labels and display rounding', () => {

@@ -76,9 +76,9 @@ Stop the web server with `Ctrl+C` in the launching terminal. To stop the project
 
 | Screen | What to try |
 | --- | --- |
-| Today | Log weight, inspect the next unfinished session and complete a meal. Logged calories include completed items from earlier plans on the same Vietnam day. |
+| Today | Log weight, inspect the next unfinished session and complete a meal. Logged calories count only completed items in the current menu. Find older menus in Meals. |
 | Workouts | Choose a goal, open an exercise guide and switch days. **Change goal** replaces the active plan only on submission. The plan follows a template and does not adapt to age or health history. |
-| Meals | Browse **Food catalog** or generate three meals. **Preferences** changes the budget or diet for a new plan. |
+| Meals | Browse **Food catalog** or generate three meals. **Preferences** allows replacement with zero or three meals logged. |
 | Progress | Choose **Log measurement**, switch the chart between weight and BMI, and expand **Calculation details** for TDEE to two decimals. |
 
 For a populated demo, keep the local server running and run this optional command in a second terminal.
@@ -106,11 +106,19 @@ Accounts, profiles, health records and workouts use the same Bearer sessions. Ea
 2. FastAPI validates the values, identifies the Member from the session, and stores the measurement with its owner and timestamp in PostgreSQL. It returns the saved row and BMI. [Measurement routes](backend/measurements.py) · [Models](backend/models.py)
 3. Progress also asks `GET /api/health/estimate` for the latest measurement and current profile. For the course example of 70 kg, 175 cm, age 25, male and moderately active, the displayed results are **BMI 22.86** and **estimated TDEE 2,594 kcal/day** (2594.31 under **Calculation details**). The table shows newest first. The chart reads oldest to newest. [Estimate route](backend/health_api.py) · [Formulas](backend/health.py) · [API contract](docs/design/SPRINT_1_API.md)
 
+## Demo days and streaks
+
+This local build uses a separate demo calendar per account. **Training** days require one workout and three meals. **Rest** days require only the meals. Day 1 is a training day. The two alternate across week boundaries. Replacing a workout plan keeps the current day and its workout limit.
+
+The last required action immediately earns one streak day, starts the next day and clears the active menu. Use **Meals → Generate plan** for the new day. The server excludes the previous day’s latest three dishes. If you log all three meals before training, replacing the menu restarts meal progress. History stays available.
+
+The demo date is the later of the current Vietnam date and the day after the latest completed day. A full missed day breaks the streak. Authentication and measurement timestamps still use real time. Restart the backend with `.\START.cmd` after upgrading so the [account migration](migrations/versions/a70c21b6e439_account_routine.py) runs. Older partial days no longer earn streak credit.
+
 ## Try the meal planner
 
-After saving a profile and measurement, open **Meals**. For a fictional Member aged 25, male, moderately active, 70 kg and 175 cm, try **Vegetarian** with **150000 VND**. A fresh catalog returns three meals for 135,000 VND. Choose **Mark complete** on one meal. Open **Preferences** and try **1 VND**. The previous plan stays saved.
+After saving a profile and measurement, open **Meals**. For a fictional Member aged 25, male, moderately active, 70 kg and 175 cm, try **Vegetarian** with **150000 VND**. A fresh catalog returns three meals for 135,000 VND. Before completing a meal, try **1 VND** under **Preferences**. The previous plan stays saved. Finish one meal to check the partial-plan lock.
 
-Only today's latest plan accepts new completions. Generating a plan moves the previous one to history. Dates use Vietnam time. Review the [Sprint 3 walkthrough](docs/sprints/SPRINT_3.md#demo-walkthrough) and [food data assumptions](docs/data_sources_and_collection_guide.md) before the demo.
+Only the current demo day’s latest plan accepts new completions. Review the [Sprint 3 walkthrough](docs/sprints/SPRINT_3.md#demo-walkthrough) and [food data assumptions](docs/data_sources_and_collection_guide.md) before the demo.
 
 ## Local backup and recovery
 
@@ -129,7 +137,7 @@ The project uses PostgreSQL tools from the configured bin directory. Keep databa
 | --- | --- |
 | Edit React with live updates | Keep FastAPI running. In a second terminal run `npm.cmd --prefix frontend run dev` and open the URL Vite prints. Vite proxies `/api` to FastAPI. |
 | Refresh the built interface on port 8013 | `npm.cmd --prefix frontend run build` |
-| Check meal totals, pagination and Vietnam dates | `npm.cmd --prefix frontend test` |
+| Check menu replacement, session eligibility, calories and dates | `npm.cmd --prefix frontend test` |
 | Run backend tests on `fitness_test` | `.\.venv\Scripts\python.exe manage.py test` |
 | Check the user journey | Follow the [Sprint 1 test plan](docs/testing/SPRINT_1_TEST_PLAN.md) and record the commit and actual results. |
 

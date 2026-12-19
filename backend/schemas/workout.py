@@ -97,6 +97,8 @@ class PlanOutput(BaseModel):
 
 
 class CompletionOutput(BaseModel):
+    day_advanced: bool
+    as_of: date
     session_id: int
     activity_date: date
     already_completed: bool
@@ -105,6 +107,11 @@ class CompletionOutput(BaseModel):
 
 
 class StreakOutput(BaseModel):
+    real_date: date
+    routine_day: int
+    day_type: Literal['training', 'rest']
+    meals_completed: int
+    workout_completed: bool
     current_streak: int
     active_today: bool
     last_active_date: date | None

@@ -811,3 +811,21 @@ progress::-moz-progress-bar { background:var(--bar) }
 }
 
 @media(max-width:1120px){.admin-catalog-layout {grid-template-columns:minmax(0,1fr)}}
+
+.routine { border:1px solid #cce2df; border-radius:14px; background:#eff7f5; padding:15px 20px; color:var(--deep) }
+.routine-line,.routine-line span { display:flex; align-items:center; gap:7px }
+.routine-line { gap:8px 20px; flex-wrap:wrap; font-size:.9rem }
+.routine-line strong { margin-right:auto }
+.routine > small { display:block; margin-top:6px }
+.routine-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; margin:14px 0 }
+.routine-week > div { padding:9px 1px; display:grid; justify-items:center; background:white; gap:5px; border-radius:8px; font-size:.8rem }
+.routine-week > div[aria-current] { background:var(--teal); color:white }
+.routine-week small { color:inherit }
+.completed-meals { margin:15px 0 0 }
+.completed-meals summary { margin-bottom:10px }
+@media(max-width:560px) {
+  .routine { padding:14px }
+  .routine-line strong { flex-basis:100% }
+  .routine-week { gap:2px }
+  .routine-week > div,.routine-week small { font-size:.66rem; text-align:center }
+}

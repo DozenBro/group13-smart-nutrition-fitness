@@ -1,6 +1,6 @@
 # Sprint 3 · Vietnamese meals and local release
 
-**Implementation and automated checks complete on `d47e860` · Independent review and final acceptance remain with the team.**
+**Local demo revision · Independent review and final acceptance remain with the team.**
 
 ## Goal and Dependencies
 
@@ -11,10 +11,10 @@ A Member uses their [Sprint 1](SPRINT_1.md) estimate to plan one day of meals, t
 Use the [local setup](../../README.md#installation) and a **fictional** Member. Results below use the shipped catalog. Editing foods can change the winning plan.
 
 1. In **Health profile** choose 25, Male and Moderately active. Save 70 kg and 175 cm in **Progress → Log measurement**. Expand **Calculation details** to check 2594.31 kcal/day.
-2. In **Workouts** generate a plan and complete one session. Check that the activity streak is one day on a fresh account.
-3. In **Meals** enter **150000 VND**, choose **Vegetarian** and select **Generate plan**. The local run returned three portions totaling **2,565 kcal and 135,000 VND**. Open **Nutrition & sources** to explain the calculation.
-4. Mark breakfast complete, return to **Today** to see logged calories and reopen **Meals**. One meal is complete. The activity streak is still one day.
-5. Open **Preferences** and try **1 VND**. The app explains why it cannot save a new plan. The original stays visible. Generate another feasible plan and select **Older plan** to inspect the earlier record.
+2. In **Workouts**, generate a plan and complete Session 1. The first streak day still needs all three meals.
+3. In **Meals** choose **Vegetarian**, enter **150000 VND** and select **Generate plan**. A fresh catalog returns three portions totaling **2,565 kcal and 135,000 VND**. Before recording a meal, try **1 VND** under **Preferences**. No match leaves the existing plan intact.
+4. Mark breakfast complete. **Today** shows two meals left and **Preferences** is disabled. Finish lunch and dinner. The streak becomes one, the active calorie counter returns to zero and the app advances to a rest day.
+5. Inspect **History**. Generate a menu for the new day. Increase the budget to **200000 VND** if the vegetarian options cannot meet the target without repeating dishes. Finish all meals to reach streak two and the next training day.
 6. In a separate tab sign in as Admin. In **Admin console → Food catalog**, create, edit and archive a fictional example. Confirm a Member can browse but cannot make catalog changes. Avoid editing the common fixtures during the presentation.
 
 ## User Stories and Acceptance Criteria
@@ -46,7 +46,7 @@ As a Member, I want completed meals and workouts to count toward the same activi
 | Criteria | Implementation and evidence |
 | --- | --- |
 | AC1, AC2 · Verified | Check ownership and today's latest plan. Serialize changes for the account. Concurrent requests returned 201 and 200 with one log. |
-| AC3, AC4 · Verified | [Activity dates](../../backend/activity.py) combine meal and workout dates. Tests cover same-day overlap, consecutive days, a missed day, failed commit, retry and refresh. The browser showed no completion after a simulated 503. |
+| AC3, AC4 · Verified | [Daily goals](../../backend/activity.py) advance training days after one workout and three meals, and rest days after three meals. Tests cover both completion orders, concurrent retries, account isolation, missed dates and failed writes. |
 | AC5 · Excluded by D-05 | Logs are append-only. No undo or backdating. |
 
 ### US-C01 Basic Challenges
@@ -58,11 +58,13 @@ Deferred under [D-04](../PROJECT_SPEC.md#decision-register). Challenge administr
 | ID | Rule |
 | --- | --- |
 | S3-D01 | Use the latest estimated TDEE without adjustment. Accept 90% to 110% inclusive and a total cost at or below the daily budget. Compare decimal values before display rounding. |
-| S3-D02 | One catalog serving each for breakfast, lunch and dinner. Choose three different active whole-meal IDs. Support no preference or an exact vegetarian tag. Rank by absolute calorie difference, lower total price, then lower IDs in meal order. Store rule version `nearest-kcal-price-id-v1`. |
+| S3-D02 | Choose three distinct eligible whole meals, one per slot, honoring the selected preference. Exclude food IDs in the previous demo day’s latest plan. For a replacement, require at least one dish to change and prefer the most changes. Break ties by TDEE distance, cost and slot IDs. Store `rotate-kcal-price-id-v2`. |
 | S3-D03 | Preserve the food values at creation. The internal review target is 60 foods with a named reviewer, servings, nutrient sources and dated price context. Imported dietary labels require manual checks. |
 | S3-D04 | Run locally. Hưng and Tá Anh coordinate acceptance on the submission build. |
 
-**Completion policy used in this build.** The server uses Vietnam time (UTC+7). Only the latest plan for today accepts new completions. Generating another plan keeps prior logs and makes earlier plans read-only. Retrying an already saved item returns its original activity date. The team should confirm this replacement behavior during acceptance.
+**Menu replacement.** Allow a new menu only before logging the first meal or after logging all three. The server rejects a partial replacement with 409. Replacing a finished menu while the workout is pending resets the active meal counter and meal goals. Preserve the original logs in history. If the last daily goal is met, advance immediately instead.
+
+**Demo time.** The [account migration](../../migrations/versions/a70c21b6e439_account_routine.py) adds the routine start, most recent completed day and streak to each user. For existing data, infer Day 1 from the first menu or logged workout. Reconstruct credit from complete three-meal menus and required workouts, counting only the latest plan per date. Completion timestamps remain real. The demo date can move ahead of the server’s Vietnam date. Authentication and measurements keep using real time.
 
 **Example for discussion.** With a target of 2,000 kcal and a 100,000 VND budget, 1,800 and 2,200 kcal are both valid. A 1,950 kcal combination costing 90,000 VND qualifies. A 2,000 kcal combination costing 110,000 VND exceeds the budget.
 
@@ -83,10 +85,10 @@ The [migration](../../migrations/versions/f6a7b8c9d0e1_add_daily_meal_plans_and_
 | --- | --- |
 | `GET /api/foods` | Active catalog ordered by name and ID. Filters include search, slot, exact tag, maximum price and whole-meal eligibility. Use offset and limit (100 by default, 200 maximum). |
 | `POST /api/foods`, `PUT /api/foods/{id}`, `DELETE /api/foods/{id}` | [Admin writes](../../backend/foods.py) return 201, 200 and 204. Duplicate names return 409. Archive preserves historical references. |
-| `POST /api/meal-plans` | Send `{"budget_vnd":150000,"preference":"vegetarian"}`. The server supplies the target. Return 201 on success, 200 for no match or 422 for invalid or missing inputs. |
+| `POST /api/meal-plans` | Send `{"budget_vnd":150000,"preference":"vegetarian"}`. The server supplies the target. Return 201 on success, 200 for no match, 409 during a partial plan or 422 for invalid or missing inputs. |
 | `GET /api/meal-plans`, `GET /api/meal-plans/{id}` | [Owner history](../../backend/meal_api.py) returns ten newest plans, then older plans using `before_id`. Missing or inaccessible plans return 404. |
 | `POST /api/meal-plan-items/{id}/complete` | First save 201, repeat 200, missing or inaccessible 404, stale unsaved item 409. |
-| `GET /api/streak` | Count distinct dates across workouts and meals. Preserve yesterday’s streak until today ends. |
+| `GET /api/streak` | Return the demo date `as_of`, `real_date`, `routine_day`, `day_type`, `workout_completed`, `meals_completed` and `current_streak`. Check `day_advanced` on the completion response and refresh both status and plan. |
 
 ## Tasks and Assignments
 

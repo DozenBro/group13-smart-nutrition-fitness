@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from .database import get_session
-from .activity import Today, get_today, user_active_dates
+from .activity import Today, finish_if_ready, get_today, lock_account, progress, account_day
 from .dependencies import AdminDependency, CurrentUserDependency
 from .models import (
     Exercise, ExerciseCategory, PlanItem, WorkoutLog, WorkoutPlan, WorkoutSession,
@@ -18,7 +18,7 @@ from .schemas.workout import (
 )
 from .workout import (
     SELECTION_RULE, TEMPLATES, ExerciseCandidate, InsufficientExercisesError,
-    build_plan, calculate_streak,
+    build_plan,
 )
 
 router = APIRouter(prefix='/api')
@@ -254,7 +254,7 @@ def completed_session_ids(session: Session, user_id: int, plan: WorkoutPlan) -> 
 
 
 @router.post('/workout-plans', response_model=PlanOutput, status_code=201)
-def create_plan(data: PlanInput, session: SessionDependency, user_id: CurrentUser):
+def create_plan(data: PlanInput, session: SessionDependency, user_id: CurrentUser, today: Today):
     rows = session.scalars(
         select(Exercise).join(ExerciseCategory).where(
             Exercise.is_active.is_(True), Exercise.review_status == 'approved',
@@ -271,6 +271,8 @@ def create_plan(data: PlanInput, session: SessionDependency, user_id: CurrentUse
     except InsufficientExercisesError as error:
         raise HTTPException(status_code=422, detail=str(error))
 
+    user = lock_account(session, user_id)
+    user.routine_started_on = user.routine_started_on or account_day(user, today)
     for old in session.scalars(select(WorkoutPlan).where(WorkoutPlan.user_id == user_id, WorkoutPlan.status == 'active')):
         old.status = 'archived'
     session.flush()
@@ -311,6 +313,7 @@ def get_plan(plan_id: int, session: SessionDependency, user_id: CurrentUser):
 
 @router.post('/workout-sessions/{session_id}/complete', response_model=CompletionOutput, status_code=201)
 def complete_session(session_id: int, response: Response, session: SessionDependency, user_id: CurrentUser, today: Today):
+    user = lock_account(session, user_id)
     workout_session = session.scalar(
         select(WorkoutSession).join(WorkoutPlan)
         .options(selectinload(WorkoutSession.plan))
@@ -320,30 +323,35 @@ def complete_session(session_id: int, response: Response, session: SessionDepend
     if workout_session.plan.status != 'active':
         raise HTTPException(status_code=409, detail='This plan has been replaced by a newer one.')
 
-    session.add(WorkoutLog(user_id=user_id, session_id=session_id, activity_date=today))
-    already = False
-    try:
-        session.commit()
-    except IntegrityError:
-        session.rollback()
-        existing = session.scalar(select(WorkoutLog).where(
-            WorkoutLog.user_id == user_id, WorkoutLog.session_id == session_id))
-        if existing is None:
-            raise HTTPException(status_code=409, detail='Unable to record the completion.')
-        already = True
-        response.status_code = 200
-
-    dates = user_active_dates(session, user_id)
-    activity_date = session.scalar(select(WorkoutLog.activity_date).where(
+    state = progress(session, user, today)
+    existing = session.scalar(select(WorkoutLog).where(
         WorkoutLog.user_id == user_id, WorkoutLog.session_id == session_id))
-    return CompletionOutput(
-        session_id=session_id, activity_date=activity_date, already_completed=already,
-        current_streak=calculate_streak(dates, today), active_today=today in dates)
+    day = state.as_of
+    if existing is not None:
+        response.status_code = 200
+        day, advanced = existing.activity_date, False
+    else:
+        if state.day_type == 'rest':
+            raise HTTPException(409, 'Rest day. Complete three meals to start the next training day.')
+        if state.workout_completed:
+            raise HTTPException(409, 'You already completed a workout today.')
+        pending = session.scalar(select(WorkoutSession.id).where(
+            WorkoutSession.plan_id == workout_session.plan_id,
+            ~WorkoutSession.id.in_(select(WorkoutLog.session_id).where(WorkoutLog.user_id == user_id))
+        ).order_by(WorkoutSession.day_number, WorkoutSession.id).limit(1))
+        if pending != session_id:
+            raise HTTPException(409, 'Complete the next session in order.')
+        user.routine_started_on = user.routine_started_on or day
+        session.add(WorkoutLog(user_id=user_id, session_id=session_id, activity_date=day))
+        state, advanced = finish_if_ready(session, user, today)
+    result = CompletionOutput(
+        session_id=session_id, activity_date=day, already_completed=existing is not None,
+        current_streak=state.current_streak, active_today=state.active_today,
+        as_of=state.as_of, day_advanced=advanced)
+    session.commit()
+    return result
 
 
 @router.get('/streak', response_model=StreakOutput)
-def get_streak(session: SessionDependency, user_id: CurrentUser, today: Today):
-    dates = [d for d in user_active_dates(session, user_id) if d <= today]
-    return StreakOutput(
-        current_streak=calculate_streak(dates, today), active_today=today in dates,
-        last_active_date=max(dates) if dates else None, as_of=today)
+def get_streak(session: SessionDependency, user: CurrentUserDependency, today: Today):
+    return progress(session, user, today)
