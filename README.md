@@ -2,7 +2,7 @@
 
 [![Build and test](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/workflows/ci.yml/badge.svg)](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/workflows/ci.yml)
 
-Group 13’s Software Engineering project. A Member can record weight and height, see a BMI and estimated daily energy expenditure (TDEE), and follow their measurements on a chart. An Admin can list, lock, and unlock accounts. The Workout planner creates a schedule from an imported exercise catalog and records completion. Foods lists and filters catalog entries. Meal planning is pending.
+Group 13’s Software Engineering project. A Member can record weight and height, see a BMI and estimated daily energy expenditure (TDEE), and follow their measurements on a chart. An Admin can list, lock, and unlock accounts. The Workout planner creates a schedule from an imported exercise catalog and records completion. The Meal planner selects three daily portions using the current TDEE, dietary preference and VND budget. Meals and workouts share an activity streak.
 
 For the project brief and work to assign, see the [original course description](<docs/Project Description.docx>), [problem and scope](docs/PROJECT_SPEC.md#problem-statement), and [decisions and checks for each member](docs/PROJECT_SPEC.md#what-each-member-can-take-next).
 
@@ -79,13 +79,30 @@ Stop the web server with `Ctrl+C` in the launching terminal. To stop the project
 | Login | Bearer sessions, SHA-256 token digests and Passlib bcrypt_sha256 for new passwords. Existing bcrypt accounts are supported. |
 | Checks | pytest, FastAPI TestClient and GitHub Actions |
 
-Accounts, profiles, health records and workouts use the same Bearer sessions. Each tab keeps its own login through refresh. Open a new tab from the address bar to sign in separately as Admin. Food writes are currently public. [Module status](docs/PROJECT_STATUS.md)
+Accounts, profiles, health records and workouts use the same Bearer sessions. Each tab keeps its own login through refresh. Open a new tab from the address bar to sign in separately as Admin. Everyone can browse Foods. Only Admins can add, edit or archive a food. [Module status](docs/PROJECT_STATUS.md)
 
 ## How one measurement reaches the screen
 
 1. **Save measurement** sends weight in kg and height in cm to `POST /api/measurements`. React sends the signed-in Member’s token. [Form](frontend/src/components/MeasurementsView.jsx) · [API client](frontend/src/api.js)
 2. FastAPI validates the values, identifies the Member from the session, and stores the measurement with its owner and timestamp in PostgreSQL. It returns the saved row and BMI. [Measurement routes](backend/measurements.py) · [Models](backend/models.py)
 3. The dashboard also asks `GET /api/health/estimate` for the latest measurement and current profile. For the course example of 70 kg, 175 cm, age 25, male and moderately active, the displayed results are **BMI 22.86** and **estimated TDEE 2594.31 kcal/day**. The table shows newest first. The chart reads oldest to newest. [Estimate route](backend/health_api.py) · [Formulas](backend/health.py) · [API contract](docs/design/SPRINT_1_API.md)
+
+## Try the meal planner
+
+After saving a profile and measurement, open **Meal planner**. For a fictional Member aged 25, male, moderately active, 70 kg and 175 cm, try **Vegetarian** with **150000 VND**. A fresh catalog returns three meals for 135,000 VND. Choose **Mark complete** on one meal. Refresh, then try **1 VND**. The previous plan stays saved.
+
+Only today's latest plan accepts new completions. Generating a plan moves the previous one to history. Dates use Vietnam time. Review the [Sprint 3 walkthrough](docs/sprints/SPRINT_3.md#demo-walkthrough) and [food data assumptions](docs/data_sources_and_collection_guide.md) before the demo.
+
+## Local backup and recovery
+
+Run these commands in the project folder. The first prints the backup filename. Replace the example filename in the second command with the name printed for your trusted local backup.
+
+```powershell
+.\.venv\Scripts\python.exe manage.py backup
+.\.venv\Scripts\python.exe manage.py restore-copy --file fitness_demo_example.dump
+```
+
+The project uses PostgreSQL tools from the configured bin directory. Keep database dumps private under `.local/backups`. A restore creates a new `fitness_restore_...` database and displays its name. Inspect the copy before deciding how to recover data. The app keeps using `fitness_demo`.
 
 ## Development and testing
 

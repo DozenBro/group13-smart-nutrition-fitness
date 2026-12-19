@@ -1,8 +1,8 @@
 # Implementation Status and Open Defects
 
-**Local verification after PR #19 · Base `48f1940` · Latest checked `main` at `d9a29fa`**
+**Local Sprint 3 build · Application commit `d47e860` · Team acceptance outstanding**
 
-**Local release decisions, 3 December.** Thắng’s computer passed installation, startup and the Sprint 1 Member/Admin flows, as reported by the project lead on 3 December. The run date, build and individual step logs were not supplied. Challenges are deferred. Meal generation remains implementation work. [Decision register](PROJECT_SPEC.md#decision-register)
+**Local release decisions, 3 December.** Thắng’s computer passed installation, startup and the Sprint 1 Member/Admin flows, as reported by the project lead on 3 December. The run date, build and individual step logs were not supplied. Challenges are deferred. [Decision register](PROJECT_SPEC.md#decision-register)
 
 ## What can we demonstrate?
 
@@ -10,11 +10,15 @@
 | --- | --- | --- |
 | Sprint 1 · Accounts and health | Member and Admin in separate tabs, profile, BMI, TDEE, history and recovery after failed requests. | Independent review of the worked examples and account rules on the submitted build. |
 | Sprint 2 · Workouts | Admin catalog, plans for three goals, completion, persistence and streak. | Individually review 40 exercises and check the demo media with a connection. |
-| Sprint 3 · Meals | The merged food catalog screen lists and filters imported foods. The 20,000 VND maximum-price filter worked in Edge. The CSV contains 60 curated foods and 695 USDA-derived entries. | Dietary tag corrections, catalog paging, Admin-only food management, meal planning and completion. [Sprint 3](sprints/SPRINT_3.md) |
+| Sprint 3 · Meals | Admin food editing, exact filters, paging, vegetarian meal generation, no match, saved plans and combined activity. [Walkthrough](sprints/SPRINT_3.md#demo-walkthrough) | Independent food review, team walkthrough and release sign-off. |
 
 For new findings, read [the reader review](#reader-review-findings). For assignments, see [next handoffs](#next-handoffs). The [main specification](PROJECT_SPEC.md#definition-of-done) defines when a story can be marked Done.
 
 ## Repository and Verification
+
+- **Sprint 3 · `d47e860`.** 173 backend tests passed. The React build, Edge walkthrough, database restart, upgrade and restore checks passed. [Observed results and remaining team checks](sprints/SPRINT_3.md#testing-review-and-handover)
+
+### Earlier Sprint 1 and 2 verification
 
 - [GitHub Actions](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/48468176292) passed on `d9a29fa`. The committed tree of `48f1940` matched that version. The results below include later local changes.
 - **Backend and build.** `manage.py test` passed 156 tests with one Starlette/httpx deprecation warning. The Vite production build passed. The test guard rejected a mismatched database before cleanup.
@@ -24,7 +28,7 @@ For new findings, read [the reader review](#reader-review-findings). For assignm
 
 ## Open Defects
 
-BUG-14 (food price range) and BUG-18 (incorrect dietary tags) remain with Sprint 3. See the original reports below. The food catalog still needs access control, validated filters and paging. [Sprint 3](sprints/SPRINT_3.md)
+The reported Sprint 3 issues were addressed locally. BUG-14 now returns 422 for prices beyond the PostgreSQL integer range. BUG-18 was addressed by removing inferred vegetarian and vegan labels from the USDA import and the ambiguous tofu dish. Check ingredient labels and estimates individually before acceptance.
 
 ## Reader review findings
 
@@ -225,23 +229,18 @@ The length check accepts input the hashing library rejects. Registration and log
 
 | Area | Effect at this commit | Decision or improvement |
 | --- | --- | --- |
-| **Browsing the food catalog** | An unfiltered client sees at most the first 200 foods ordered by name and ID. The list has no next page, offset or cursor. A seeded catalog of 755 records cannot be fully browsed through that list. | Thắng and Tuấn Anh can add stable pagination and verify that two successive pages have no gaps or duplicates. Applies to US-AD03. [List route](../backend/main.py) |
+| **Browsing the food catalog** | The app now supports 12 results per page, filters, exact tags and search. The API supports up to 200 rows per request. | Verify catalog labels during the food review. [List route](../backend/foods.py) |
 | **Explaining a saved workout** | Older plans lack the original template text. They show the saved session count and disclose the missing rule. New plans store both the template and selection rule. | Keep earlier sessions and logs intact. [Regression tests](../tests/test_workout_api.py) |
 
 ## Disclosed Limitations and Decisions
 
-- Food writes are explicitly public preparation endpoints today. Admin-only food
-  management remains an unmet Sprint 3 criterion, rather than a newly introduced
-  violation of that temporary API contract.
-- Food tag filtering is substring-based: `vegetarian` also returned a row tagged
-  `non-vegetarian`. Do not claim exact dietary filtering; define validated tag semantics
-  before the meal planner depends on it.
+- Admin-only food mutations, exact tags, search and paging are implemented. A fresh catalog has 767 entries. Only 33 are eligible as complete meals, including 11 with a vegetarian tag.
+- One serving per meal can make some energy and budget combinations infeasible. Prices and nutrition estimates are for demonstration. External photo availability is unverified.
 - Local fixture commands use printed credentials. `create-admin` reports a locked account or a non-Admin using that address. The API rejects self-locking. Ask another Admin to unlock a locked account.
 - Food source strings and generated exercise approval flags are not independent data
   review. Food servings mix curated portions with USDA per-100-g entries; prices are
   estimates unless separately sourced and reviewed.
-- Local release verification, backup/restore and human review
-  conclusions must be recorded by the team. This audit does not invent their approval.
+- Automated backup and restore passed on a temporary database. Record separate human acceptance on the final build.
 
 ## Next Handoffs
 
@@ -250,6 +249,6 @@ The length check accepts input the hashing library rejects. Registration and log
 | Bảo with Tuấn Anh | Session and dashboard recovery | Confirm tab isolation, failed reads and interrupted logout on the submission build. |
 | Tuấn Anh with Đạt | Account lock and migrations | Review the concurrency test, owner constraints and legacy plan fallback. |
 | Tá Anh with Thắng | Calculation boundaries | Independently check [H-01 and H-02](testing/SPRINT_1_TEST_PLAN.md#calculation-examples). |
-| Thắng with Tuấn Anh and Hưng | Sprint 3 food issues | Review BUG-14 and BUG-18, tag semantics and catalog paging. |
+| Thắng with Tuấn Anh and Hưng | Sprint 3 acceptance | Record 60 individual food checks and repeat the meal walkthrough on the submission build. |
 | Đạt with Thắng | Exercise data | Record the 40 reviewed exercises, sources, suitability and external media checks. |
 | Hưng with the team | Repeat the [walkthrough](testing/SPRINT_1_TEST_PLAN.md#remaining-acceptance-checks) | Record tester, commit, environment and results on the submission build. |

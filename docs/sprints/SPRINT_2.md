@@ -63,7 +63,7 @@ See the [workout rules tests](../../tests/test_workout_logic.py), [PostgreSQL AP
 
 **As a Member, I want to view consecutive active days so that I can track my habits.** Owner Đạt, reviewer Hưng. Status In progress. WBS 2.6, extended in 3.4.
 
-**Current implementation.** The streak currently counts workout dates only. Three completions on the same local day produced one active day.
+**Current implementation.** The shared streak counts distinct workout and meal dates since [Sprint 3](SPRINT_3.md#us-m02-record-meals-and-update-activity). Three completions on the same local day produced one active day.
 
 - **AC1 · Verified (backend tests)** Completing multiple sessions on one date contributes one active day.
 - **AC2 · Verified (backend tests)** Consecutive active dates extend the streak. After a full missed date, the next activity starts a new streak.

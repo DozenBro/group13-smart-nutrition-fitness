@@ -302,9 +302,9 @@ Prior measurements, profile, and session history are preserved.
 
 **Responses on failure** — `401` for an invalid session, `403` for a Member and `404` for an unknown user.
 
-## `GET /api/foods`, `POST /api/foods`, `DELETE /api/foods/{food_id}` — public (Sprint 3 prep)
+## Food and meal endpoints
 
-These public preparation endpoints list/create/deactivate foods in backend/main.py. There is no food update endpoint or Admin guard yet. This is unfinished Sprint 3 administration; see [PROJECT_STATUS.md](../PROJECT_STATUS.md).
+Food reads are public. Food writes require an Admin session. Only the owner can read meal plans or complete an item. See the [Sprint 3 API and ERD](../sprints/SPRINT_3.md#design-and-data).
 
 ## Account and health decisions
 

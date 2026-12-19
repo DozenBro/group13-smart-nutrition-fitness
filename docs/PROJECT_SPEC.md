@@ -71,7 +71,9 @@ flowchart LR
     U[Member or Admin] --> UI[React and Vite]
     UI -->|REST JSON| API[FastAPI and authorization]
     API --> H[Accounts, health and Admin routes]
-    API --> W[Workout and food catalog routes]
+    API --> W[Workout, food and meal routes]
+    W --> S[Combined activity dates]
+    S --> DB
     H --> DB[(PostgreSQL through SQLAlchemy)]
     W --> DB
 ```
@@ -171,7 +173,9 @@ When switching AI tools or handing work to another person, provide the commit, t
 | Shared `main` at `d9a29fa` | PRs #18 and #19 added Admin exercise management, session-based Workout permissions and goal filtering before the result limit. [GitHub Actions](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/48468176292) |
 | Local Sprint 1 and 2 fixes | 156 backend tests passed. The frontend built and Edge checked isolated tabs, account locking, TDEE recovery and all three workout goals. The database upgrade retained the sample records. [Verification details](PROJECT_STATUS.md#repository-and-verification) |
 
-Track remaining issues in the [defect register](PROJECT_STATUS.md#open-defects). Independent review of the calculations and exercise data remains with the assigned reviewers. Sprint 3 still requires Admin-only food changes, meal generation, meal completion and a combined activity streak.
+Track remaining issues in the [defect register](PROJECT_STATUS.md#open-defects). Independent review of the calculations and exercise data remains with the assigned reviewers. Sprint 3 implements Admin-only catalog writes, meal plans, completion and a shared activity streak. The team still needs to verify sources, review the release candidate and record final acceptance.
+
+The [Sprint 3 walkthrough](sprints/SPRINT_3.md#demo-walkthrough) records the local checks for `d47e860`. The 173 backend tests and frontend build passed. The planner uses catalog entries flagged as whole meals. Only the newest plan for today accepts new completions.
 
 ## Revision History and Sources
 

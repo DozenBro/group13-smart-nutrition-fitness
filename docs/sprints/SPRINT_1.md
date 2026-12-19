@@ -48,7 +48,7 @@ As a Member, I want to access my records and end my session when finished.
 - **AC2 · Verified** — Invalid credentials produce a consistent error.
 - **AC3 · Verified** — Logout revokes the session. If the request is interrupted, the app clears the tab and warns that server revocation is unconfirmed.
 - **AC4 · Verified for Sprint 1 routes** — Protected routes reject unauthenticated requests with 401.
-- **AC5 · Partial across modules** — The server rejects Member calls to Admin routes. Food catalog permissions are tracked in [US-AD03](SPRINT_3.md#us-ad03-manage-vietnamese-foods).
+- **AC5 · Verified in tests** — The server rejects Member calls to Admin routes, including food writes. See [US-AD03](SPRINT_3.md#us-ad03-manage-vietnamese-foods).
 
 ### US-H01 Update a Profile
 
