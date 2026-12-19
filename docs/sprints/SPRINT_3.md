@@ -1,6 +1,8 @@
 # Sprint 3 · Vietnamese meals and local release
 
-**Local demo revision · Independent review and final acceptance remain with the team.**
+**Application a9d2a5f** · [PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) · [Traceability](../testing/TRACEABILITY.md#sprint-3) · [Acceptance sheet](../GROUP_13_PLAN.xlsx)
+
+The [candidate record](../PROJECT_STATUS.md#release-candidate) supersedes historical test totals below. Team members record independent checks on the exact submission build.
 
 ## Goal and Dependencies
 
@@ -92,7 +94,7 @@ The [migration](../../apps/api/migrations/versions/f6a7b8c9d0e1_add_daily_meal_p
 
 ## Tasks and Assignments
 
-| Task | Owner / reviewer | Delivery at `d47e860` |
+| Task | Owner / reviewer | Delivery through `a9d2a5f` |
 | --- | --- | --- |
 | S3-01 · Rules and fixtures | Thắng + Bảo / Tá Anh | Implemented. See US-M01 and the walkthrough. |
 | S3-02 · Food API, schema and seed | Thắng + Tuấn Anh / Đạt | Implemented. Record the human food review. |
@@ -101,9 +103,11 @@ The [migration](../../apps/api/migrations/versions/f6a7b8c9d0e1_add_daily_meal_p
 | S3-05 · Challenges | Future backlog | Deferred. |
 | S3-06 · Regression | Hưng + team / Tuấn Anh | Automated and browser checks passed locally. |
 | S3-07 · Setup and demo | Hưng + Tá Anh / Bảo | [Setup and recovery instructions](../../README.md#local-backup-and-recovery) tested locally. |
-| S3-08 · Final acceptance | Hưng + Tá Anh / team | Record team results, feedback, final commit and release tag after review. |
+| S3-08 · Final acceptance | Hưng + Tá Anh / team | Report, demo, test matrix and U01–U12 prepared. Team records actual results, feedback, reviewed SHA and tag. |
 
 ## Testing, Review, and Handover
+
+**S3-LOG-003 · 19 December 2026.** The review build uses account-specific demo days and the new app folders. [PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) contains the branch. AI-assisted verification recorded 175 pytest cases, 5 Node cases, 9 Edge scenarios and the [source comparison](../data_sources_and_collection_guide.md#source-comparison). The [review schedule](../DEMO.md#six-review-assignments) assigns checks to all six roles. Add actual results to the workbook and PR.
 
 **S3-LOG-002 · AI-assisted local verification.** Starting from `59d8c03`, the implementation was tested on Windows, PostgreSQL 18 and headless Edge. The full backend suite passed **173 tests** with one Starlette/httpx deprecation warning. The production React build passed. Browser checks covered the walkthrough, save failure and retry, Admin editing, catalog pagination and widths of 320 and 390 px with external images blocked. Online photo availability was not checked.
 

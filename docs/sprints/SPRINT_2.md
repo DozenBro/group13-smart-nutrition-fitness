@@ -1,6 +1,6 @@
 # Sprint 2 Workout Planning and Streaks
 
-**Local verification after PR #19 · Implementation in review**
+**Integrated candidate a9d2a5f** · [PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) · [Test matrix](../testing/TRACEABILITY.md#sprint-2) · [Full schema](../design/schema.png)
 
 Read the [main specification](../PROJECT_SPEC.md) and the authentication and ownership sections of [Sprint 1](SPRINT_1.md). This file covers WBS 2.1–2.8.
 
@@ -157,14 +157,14 @@ sequenceDiagram
 | US-AD02 | Admin CRUD, Member denial, repeat imports, catalog edits | API tests passed. Edge opened the Admin catalog. Record independent data review for 40 exercises. |
 | US-W01 | Goals, invalid input, insufficient data, history and ownership | Three goals produced 4/4/3 sessions in Edge. API tests cover error paths, access and saved plan explanations. |
 | US-W04 | Save, retry, concurrency and failure | Edge recovered from a simulated 503. Three concurrent request pairs each created one log on PostgreSQL. |
-| US-S01 | Duplicate dates, yesterday, missed days and midnight | Logic and API tests passed. Same-day completions retained a streak of one. |
-| Regression | Authentication, health and data preservation | 156 backend tests passed. Upgrade, downgrade and re-upgrade preserved earlier records on a temporary PostgreSQL database. |
+| US-S01 | Duplicate dates, yesterday, missed days and midnight | Goal completion tests passed. A session alone earns zero days. Two simultaneous final meal requests advance the account once. |
+| Regression | Authentication, health and data preservation | 175 backend tests passed on a9d2a5f. Earlier upgrade, downgrade and re-upgrade preserved earlier records on a temporary PostgreSQL database. |
 
 - [ ] Apply the [shared Definition of Done](../PROJECT_SPEC.md#definition-of-done) to each task/story.
 - [x] Exercise the goal → plan → completion → streak flow, retries and invalid input locally.
 - [ ] Explain the rules, sequence diagram, tests, and CI for the demonstrated commit.
 - [x] Record D-04. Challenges are outside this submission.
-- [ ] Record actual feedback and one improvement for the next sprint.
+- [x] Record the reported navigation and filtering issues and the [implemented improvements](../DEMO.md#sprint-feedback-and-improvements). Team review remains separate.
 
 ## Work Log and AI Handover
 

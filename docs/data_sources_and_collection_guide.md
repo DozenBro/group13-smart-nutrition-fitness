@@ -40,6 +40,26 @@ For automated tests use `.\.venv\Scripts\python.exe manage.py test`. The launche
 | Review a row | Check its identity, serving, units, preparation, dietary tags, price context and traceable source. In Excel choose **Data → From Text/CSV** and UTF-8 to read Vietnamese names. | Thắng and the assigned data reviewer. |
 | Seed PostgreSQL | [seed_foods.py](../apps/api/nutrition/seed_foods.py) identifies a sample by its original name. The first sync adopts matching legacy rows, updates eligibility and removes unreliable dietary tags. Further imports skip linked rows. | Anyone running the application. |
 
+## Source comparison
+
+The following automated comparison used application `a9d2a5f` and public source files retrieved on 19 December 2026. See [Food checks and Exercise checks](GROUP_13_PLAN.xlsx) for the individual records. Yellow fields are for dated human findings.
+
+- [USDA SR Legacy CSV](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip). Join by FDC ID against food.csv and food_nutrient.csv. All 695 USDA rows match the name and nutrient codes 1008, 1003, 1005 and 1004 for energy, protein, carbohydrate and fat. This check does not verify prices or local recipe equivalence.
+- All 60 curated rows contain a serving, nonnegative nutrient values and a positive estimated price. Of those, 43 give only the general NIN organization label. Record the precise edition, page or manufacturer record for each. WBS 3.2 specifies 60 dishes. Only 21 base records and 12 derived sets are eligible whole meals. Resolve this distinction before reporting full compliance.
+- [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) and [upstream JSON](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json). Compare each name and the instruction text after the local MET line, normalizing whitespace. All 150 names matched. There were 144 exact step matches, five spelling differences and a stray markup fragment. The estimated MET labels, suitability, goal tags and external videos need separate review.
+- The seed flags all 150 exercises as approved. An earlier generator assigned the flag automatically. The present [generator](../scripts/build_exercises_seed.py) defaults to pending and can carry forward earlier values. Twenty-five records share a video URL with another exercise. Verify playback and relevance before using a video in class.
+
+| Entry | Local text | Upstream comparison |
+| --- | --- | --- |
+| Alternate Leg Diagonal Bound | guage | gauge |
+| Linear 3-Part Start Technique | foward | forward |
+| Linear Depth Jump | asborbing | absorbing |
+| Overhead Slam | medine | medicine |
+| Quick Leap | exerise | exercise |
+| Barbell Lunge | `li>` | Fragment absent from source |
+
+The SHA-256 values of the compared source files are `b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0` for the USDA ZIP and `9e6e0362d6ada0ed6d9c130c56a17b938f3af96ecbbf54c67b734cb085bdde63` for the exercise JSON. The live JSON may change.
+
 ## Record the independent review
 
 Thắng and Tá Anh should record one row per reviewed food in the team's evidence sheet. Start with the 33 meal choices and inspect at least 27 additional rows, including ingredients in the bundled portions. Flag any unverifiable price, ingredient or nutrition source instead of treating it as confirmed.

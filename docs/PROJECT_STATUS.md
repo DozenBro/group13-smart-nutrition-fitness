@@ -1,6 +1,27 @@
 # Implementation Status and Open Defects
 
-**Local demo branch · Team acceptance outstanding**
+## Release candidate
+
+**19 December 2026** · [PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) · [Application a9d2a5f](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/a9d2a5fb3674918edb9d4fa6856d43b81b8cac62)
+
+| Check | Evidence and boundary |
+| --- | --- |
+| Build and CI | [Push run 87](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/50494849605) and [PR run 88](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/50494913319) passed for the application snapshot. Check the current PR head separately. |
+| Local verification | An archive of the tracked application used the existing Python environment, an offline npm install and temporary PostgreSQL. All 175 pytest cases, 5 Node tests and the Vite build passed. Alembic detected no schema drift. One Starlette deprecation warning remains. |
+| Interface | Nine headless Edge scenarios passed, including invalid entries, network failures, mobile layouts, both daily completion orders and account controls. [Captured states](testing/walkthrough.html) use fictional data with external media blocked. The browser harness ran outside CI. |
+| Review | [Technical review and follow-up](DEMO.md#sprint-feedback-and-improvements) and [catalog comparison](data_sources_and_collection_guide.md#source-comparison). Human judgments remain separate. |
+| Team acceptance | [Workbook](GROUP_13_PLAN.xlsx) contains twelve user checks, a proposed review schedule and data review rows. Register the tester, exact commit and result. The earlier check on Thắng’s machine covered Sprint 1 only. |
+
+**Review boundary.** The following records distinguish earlier builds from the current candidate. The implementation is ready for peer review. The PR has not been accepted by the team in this record.
+
+### Review findings on the candidate
+
+| Review area | Result | Action |
+| --- | --- | --- |
+| Account state | [The completion transaction](../apps/api/routine.py) locks and refreshes the account before updating progress. The concurrent final-meal test passed. | Tuấn Anh checks the code and records an independent conclusion on PR #20. |
+| Workout catalog | [Admin list](../apps/api/workouts/routes.py#L150) has a 200-row cap with no offset. The 150-entry fixture fits. | Record pagination as follow-up before expanding beyond 200. |
+| Daily targets | The fixed portion model can yield no solution. A missing menu prevents completing a day. | Keep the no-match demonstration and disclose this constraint. |
+| Data and media | Six exercise text differences and 25 entries with shared video URLs require attention. The 60 curated rows include ingredients. | Use the source comparison and record judgments in the workbook. |
 
 ### Daily goals and menu replacement
 

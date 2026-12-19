@@ -16,7 +16,7 @@ Tá Anh coordinated Sprint 1 from 6 November to the review on 21 November 2026. 
 | Task | Deliverable | Owner / reviewer | Plan · WBS | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | S1-01 | Finalize criteria, limits, and D-01/D-02/D-07 | Tá Anh / Thắng | W10 · 1.1 | Done | [#3](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/3) · [Decision register](../PROJECT_SPEC.md#decision-register) |
-| S1-02 | Figma auth/profile/dashboard/admin and error states | Bảo / Tá Anh | W11 · 1.2 | Done (lead report) | Figma review link unrecorded |
+| S1-02 | Figma auth/profile/dashboard/admin and error states | Bảo / Tá Anh | W11 · 1.2 | Done (lead report) | [Screen evidence](../testing/walkthrough.html). Original Figma link unrecorded |
 | S1-03 | User/profile/session/measurement ERD and migration | Tuấn Anh / Đạt | W10 · 1.4 | Done | [#4](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/4) · [#7](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/7) · [ERD](../design/SPRINT_1_ERD.md) |
 | S1-04 | Registration/login/logout/current-user/profile contracts and backend | Tuấn Anh / Đạt | W11 · 1.3 / 1.6 | Done | [#10](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/10) · [API contract](../design/SPRINT_1_API.md) |
 | S1-05 | Authentication and profile interface | Bảo + Tá Anh / Thắng | W11 · 1.6 / 1.7 | Done | [#13](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/13) |
@@ -132,6 +132,8 @@ As an Admin, I want to control account access while preserving user records. [Ad
 | Regression checks | Edge verified two accounts in separate tabs, failed reads, failed saves and an interrupted logout. A non-positive resting energy returned 200 with BMI and `tdee: null`. [Details](../testing/SPRINT_1_TEST_PLAN.md#verification-record) |
 
 ### Human review record
+
+Use U01–U04 and U11 in the [workbook](../GROUP_13_PLAN.xlsx) on the current build. See the [test matrix](../testing/TRACEABILITY.md#sprint-1).
 
 | Follow-up | Owner / reviewer | Evidence to record |
 | --- | --- | --- |

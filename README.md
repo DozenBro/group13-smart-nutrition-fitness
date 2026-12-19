@@ -13,6 +13,17 @@ For the project brief and work to assign, see the [original course description](
 | Pick up my task | [Sprint 1 assignments](docs/sprints/SPRINT_1.md#tasks-and-assignments) and [team Git workflow](docs/GIT_WORKFLOW.md) |
 | See what works and what needs fixing | [Implementation status and known defects](docs/PROJECT_STATUS.md) |
 
+## Course submission
+
+[PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) contains the integrated course build. The application snapshot is `a9d2a5f`. Use the PR head for the latest supporting files. Record the exact SHA you test.
+
+| For | Open |
+| --- | --- |
+| Presenters | [Eight-minute demo and retrospective](docs/DEMO.md) and [Word report](docs/PROJECT_REPORT.docx) |
+| Reviewers | [Story-to-test matrix](docs/testing/TRACEABILITY.md) and [plan with acceptance and source checks](docs/GROUP_13_PLAN.xlsx) |
+| Design | [Architecture](docs/design/architecture.png), [full ERD](docs/design/schema.png), [completion sequence](docs/design/completion.png) and [navigation](docs/design/journey.png) |
+| Offline rehearsal | After cloning, open [walkthrough.html](docs/testing/walkthrough.html) locally. The 15 captured states use fictional accounts. |
+
 ## Repository layout
 
 Run commands from the repository root. Use `START.cmd` to launch the demo and `manage.py` for tests, database tasks and fixtures.

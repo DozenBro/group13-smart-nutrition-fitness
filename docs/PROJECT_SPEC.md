@@ -1,6 +1,8 @@
 # Group 13 Project Specification
 
-**Smart Nutrition and Fitness System · Version 0.15 · 10 December 2026**
+**Smart Nutrition and Fitness System · Version 0.16 · 19 December 2026**
+
+[Submission plan](GROUP_13_PLAN.xlsx) · [Report](PROJECT_REPORT.docx) · [Traceability](testing/TRACEABILITY.md) · [Demo and diagrams](DEMO.md)
 
 ## Problem statement
 
@@ -30,7 +32,7 @@ A Member in Vietnam may record measurements in one place, follow workouts in ano
 | Delivery order | Required demonstration | WBS |
 | --- | --- | --- |
 | [Sprint 1 · Accounts and health](sprints/SPRINT_1.md) | A Member signs in, saves a measurement and reads their indicators and history. An Admin locks and unlocks an account. | 1.1–1.9 |
-| [Sprint 2 · Workout](sprints/SPRINT_2.md) | An Admin maintains the exercise catalog. A Member generates a schedule, completes a session and sees the updated streak. | 2.1–2.8 |
+| [Sprint 2 · Workout](sprints/SPRINT_2.md) | An Admin maintains the exercise catalog. A Member generates a schedule, completes one session and sees the remaining daily goals. Streak credit requires all daily goals. | 2.1–2.8 |
 | [Sprint 3 · Meals and integration](sprints/SPRINT_3.md) | A Member requests a qualifying meal plan, sees the outcome when no combination fits and logs a meal toward the shared activity streak. | 3.1–3.7 |
 | Final acceptance | Repeat the integrated journeys on the local demo build. Record the commit, observations, defects and handover. | 4.1–4.2 |
 
@@ -181,6 +183,8 @@ Track remaining issues in the [defect register](PROJECT_STATUS.md#open-defects).
 
 The [Sprint 3 walkthrough](sprints/SPRINT_3.md#demo-walkthrough) records the local checks for `d47e860`. The 173 backend tests and frontend build passed. The planner uses catalog entries flagged as whole meals. Only the newest plan for today accepts new completions.
 
+See [the candidate checks](PROJECT_STATUS.md#release-candidate) for the newer application snapshot. The earlier commit counts above are historical.
+
 ## Revision History and Sources
 
 
@@ -201,5 +205,6 @@ The [Sprint 3 walkthrough](sprints/SPRINT_3.md#demo-walkthrough) records the loc
 | 0.13 | 3 December 2026 | Add the original brief, feature priorities, architecture rationale and named decision/test handoffs. | Proposed priorities, independent checks and team decisions remain open. |
 | 0.14 | 3 December 2026 | Set local release scope, defer Challenges, and record the health, account, workout and meal rules. | Project lead confirmed core rules and second-machine smoke-test scope. |
 | 0.15 | 10 December 2026 | Consolidate business rules, simplify navigation and distinguish release requirements from commit-specific evidence. | Editorial update using the existing decision and sprint IDs. |
+| 0.16 | 19 December 2026 | Document D-05, feature folders, diagrams, the story-to-test matrix and the acceptance process. | Candidate for team review in PR #20. |
 
-References include the [original course brief](<Project Description.docx>), the Group 13 Agile workbook (`Sprint_Agile_Group13 1.xlsx`), the project execution guide and the tool checklist.
+References include the [original course brief](<Project Description.docx>), the [Group 13 Agile workbook](GROUP_13_PLAN.xlsx), the project execution guide and the tool checklist.
