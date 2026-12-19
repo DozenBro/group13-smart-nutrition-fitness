@@ -6,7 +6,7 @@ from sqlalchemy import delete
 
 from backend.database import SessionLocal, engine
 from backend.main import app
-from backend.models import Measurement, Profile, Session as AuthSession, User
+from backend.models import MealLog, MealPlanItem, MealPlan, Measurement, Profile, Session as AuthSession, User
 
 
 @pytest.fixture(scope='session', autouse=True)
@@ -24,6 +24,8 @@ def require_test_database():
 @pytest.fixture
 def client():
     with SessionLocal() as s:
+        for model in (MealLog, MealPlanItem, MealPlan):
+            s.execute(delete(model))
         s.execute(delete(Measurement))
         s.execute(delete(Profile))
         s.execute(delete(AuthSession))

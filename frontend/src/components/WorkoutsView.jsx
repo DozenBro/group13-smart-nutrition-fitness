@@ -506,7 +506,7 @@ export default function WorkoutsView({ user }) {
     <div className="stack">
       <section className="workout-hero-grid" aria-label="Workout overview and generator">
         <div className="metric-card">
-          <span className="metric-label">Current Streak</span>
+          <span className="metric-label">Activity streak</span>
           <strong className="metric-value">
             {streak ? `${streak.current_streak} day${streak.current_streak === 1 ? '' : 's'}` : '—'}
           </strong>
@@ -517,7 +517,7 @@ export default function WorkoutsView({ user }) {
               <span className="metric-sub">
                 {streak?.last_active_date
                   ? `Last active: ${streak.last_active_date}`
-                  : 'Complete a session to start your streak'}
+                  : 'Complete a workout or meal to start your streak'}
               </span>
             )}
           </div>

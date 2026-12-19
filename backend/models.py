@@ -29,6 +29,7 @@ class Measurement(Base):
 class Food(Base):
     __tablename__ = 'foods'
     __table_args__ = (
+        UniqueConstraint('seed_name', name='uq_food_seed_name'),
         CheckConstraint('calories >= 0', name='food_calories_non_negative'),
         CheckConstraint('protein_g >= 0', name='food_protein_non_negative'),
         CheckConstraint('carbs_g >= 0', name='food_carbs_non_negative'),
@@ -38,6 +39,8 @@ class Food(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(150), unique=True, index=True)
+    seed_name: Mapped[str | None] = mapped_column(String(150))
+    is_meal: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     portion_desc: Mapped[str] = mapped_column(String(100))  # Eg: "one medium bowl (~350g)"
     calories: Mapped[Decimal] = mapped_column(Numeric(7, 2))
     protein_g: Mapped[Decimal] = mapped_column(Numeric(6, 2))
@@ -52,9 +55,6 @@ class Food(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default='true')
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    # Unique=true for name_vi and is_active satisfied the standard (AC4 & AC5) of US-AD03
-        # Ensures that re-importing the sample data file does not result in duplicates
-        # Preserves the historical integrity of users' existing menus even when an administrator deletes or hides an item.
 
 class ExerciseCategory(Base):
     __tablename__ = 'exercise_categories'
@@ -242,3 +242,54 @@ class Session(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     user: Mapped["User"] = relationship(back_populates="sessions")
+
+
+class MealPlan(Base):
+    __tablename__ = 'meal_plans'
+    __table_args__ = (
+        CheckConstraint('target_kcal > 0 AND budget_vnd > 0', name='meal_target_valid'),
+        Index('ix_meal_owner_date', 'user_id', 'service_date', 'id'),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    service_date: Mapped[date] = mapped_column(Date)
+    target_kcal: Mapped[Decimal] = mapped_column(Numeric(9, 2))
+    budget_vnd: Mapped[int] = mapped_column(Integer)
+    preference: Mapped[str] = mapped_column(String(20))
+    tolerance_pct: Mapped[int] = mapped_column(Integer)
+    rule_version: Mapped[str] = mapped_column(String(40))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    items: Mapped[list['MealPlanItem']] = relationship(order_by='MealPlanItem.id')
+
+
+class MealPlanItem(Base):
+    __tablename__ = 'meal_plan_items'
+    __table_args__ = (
+        UniqueConstraint('plan_id', 'slot', name='uq_meal_plan_slot'),
+        UniqueConstraint('plan_id', 'food_id', name='uq_meal_plan_food'),
+        CheckConstraint("slot IN ('breakfast','lunch','dinner')", name='meal_slot_valid'),
+        CheckConstraint('quantity = 1 AND price_vnd >= 0 AND calories > 0', name='meal_portion_valid'),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    plan_id: Mapped[int] = mapped_column(ForeignKey('meal_plans.id'))
+    food_id: Mapped[int] = mapped_column(ForeignKey('foods.id'))
+    slot: Mapped[str] = mapped_column(String(12))
+    food_name: Mapped[str] = mapped_column(String(150))
+    quantity: Mapped[int] = mapped_column(Integer)
+    portion_desc: Mapped[str] = mapped_column(String(100))
+    price_vnd: Mapped[int] = mapped_column(Integer)
+    calories: Mapped[Decimal] = mapped_column(Numeric(7, 2))
+    protein_g: Mapped[Decimal] = mapped_column(Numeric(6, 2))
+    carbs_g: Mapped[Decimal] = mapped_column(Numeric(6, 2))
+    fat_g: Mapped[Decimal] = mapped_column(Numeric(6, 2))
+    nutrition_source: Mapped[str] = mapped_column(String(255))
+    price_source: Mapped[str] = mapped_column(String(255))
+    image_url: Mapped[str | None] = mapped_column(Text)
+    log: Mapped['MealLog | None'] = relationship()
+
+
+class MealLog(Base):
+    __tablename__ = 'meal_logs'
+    item_id: Mapped[int] = mapped_column(ForeignKey('meal_plan_items.id'), primary_key=True)
+    activity_date: Mapped[date] = mapped_column(Date)
+    completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

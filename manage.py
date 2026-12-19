@@ -98,11 +98,10 @@ def database_url(config, name):
 
 
 def sync_catalog_seed(*, fill_missing_exercises=False):
-    import csv
-    from decimal import Decimal
     from sqlalchemy import select
     from backend.database import SessionLocal
-    from backend.models import Exercise, ExerciseCategory, Food
+    from backend.models import Exercise, ExerciseCategory
+    from backend.seed_foods import sync_foods
 
     ex_path = ROOT / 'data' / 'exercises_seed.json'
     food_path = ROOT / 'data' / 'vietnamese_foods.csv'
@@ -147,40 +146,52 @@ def sync_catalog_seed(*, fill_missing_exercises=False):
                 ))
 
         if food_path.exists():
-            existing_foods = {f.name: f for f in session.scalars(select(Food))}
-            with food_path.open('r', encoding='utf-8', newline='') as f:
-                for row_data in csv.DictReader(f):
-                    food = existing_foods.get(row_data['name'])
-                    img = row_data.get('image_url') or None
-                    if food is None:
-                        session.add(Food(
-                            name=row_data['name'],
-                            portion_desc=row_data['portion_desc'],
-                            calories=Decimal(row_data['calories']),
-                            protein_g=Decimal(row_data['protein_g']),
-                            carbs_g=Decimal(row_data['carbs_g']),
-                            fat_g=Decimal(row_data['fat_g']),
-                            price_vnd=int(row_data['price_vnd']),
-                            meal_slot=row_data['meal_slot'],
-                            preference_tags=row_data.get('preference_tags') or None,
-                            nutrition_source=row_data['nutrition_source'],
-                            price_source=row_data['price_source'],
-                            image_url=img,
-                        ))
-                    elif not food.image_url and img:
-                        food.image_url = img
+            sync_foods(session, food_path)
 
         session.commit()
 
 
+def backup_demo(config):
+    """Make a private local snapshot without running a migration first."""
+    directory = LOCAL / 'backups'
+    directory.mkdir(exist_ok=True)
+    path = directory / f'fitness_demo_{secrets.token_hex(6)}.dump'
+    execute([postgres_bin() / f'pg_dump{EXE}', '-h', '127.0.0.1', '-p', PG_PORT,
+             '-U', 'fitness', '-Fc', '-f', path, 'fitness_demo'],
+            env={**os.environ, 'PGPASSWORD': config['password']})
+    print(f'Backup saved in {path.name} under .local/backups.')
+    return path
+
+
+def restore_copy(config, filename):
+    """Restore a local backup to a separate database, never over the demo."""
+    directory = (LOCAL / 'backups').resolve()
+    path = (directory / filename).resolve()
+    if path.parent != directory or path.suffix != '.dump' or not path.is_file():
+        raise SystemExit('Specify a trusted .dump filename from .local/backups.')
+    name = 'fitness_restore_' + secrets.token_hex(6)
+    pg = postgres_bin()
+    connection = ['-h', '127.0.0.1', '-p', PG_PORT, '-U', 'fitness']
+    env = {**os.environ, 'PGPASSWORD': config['password']}
+    execute([pg / f'createdb{EXE}', *connection, name], env=env)
+    execute([pg / f'pg_restore{EXE}', *connection, '--exit-on-error', '--single-transaction',
+             '-d', name, path], env=env)
+    print(f'Restored a separate copy in {name}. The app still uses fitness_demo.')
+    return name
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['run', 'migrate', 'test', 'stop-db', 'create-admin', 'seed-demo'])
+    parser.add_argument('action', choices=['run', 'migrate', 'test', 'stop-db', 'create-admin', 'seed-demo',
+                                           'backup', 'restore-copy'])
+    parser.add_argument('--file', help='For restore-copy, a trusted dump filename under .local/backups.')
     parser.add_argument(
         '--fill-missing-exercises', action='store_true',
         help='With seed-demo, add missing exercises by original name, including renamed samples.',
     )
     args = parser.parse_args()
+    if bool(args.file) != (args.action == 'restore-copy'):
+        parser.error('Specify --file only and always with restore-copy.')
     if args.fill_missing_exercises and args.action != 'seed-demo':
         parser.error('--fill-missing-exercises requires seed-demo.')
     os.chdir(ROOT)
@@ -190,6 +201,12 @@ def main():
         return
         
     config = prepare_database()
+    if args.action == 'backup':
+        backup_demo(config)
+        return
+    if args.action == 'restore-copy':
+        restore_copy(config, args.file)
+        return
     name = 'fitness_test' if args.action == 'test' else 'fitness_demo'
     os.environ['DATABASE_URL'] = database_url(config, name)
     

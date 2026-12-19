@@ -8,6 +8,8 @@ import WorkoutsView from './components/WorkoutsView';
 import FoodsView from './components/FoodsView';
 import AdminView from './components/AdminView';
 import './style.css';
+import './nutrition.css';
+import MealsView from './components/MealsView';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -126,6 +128,13 @@ function App() {
             </button>
             <button
               type="button"
+              className={activeTab === 'meals' ? 'tab active' : 'tab'}
+              onClick={() => setActiveTab('meals')}
+            >
+              Meal planner
+            </button>
+            <button
+              type="button"
               className={activeTab === 'foods' ? 'tab active' : 'tab'}
               onClick={() => setActiveTab('foods')}
             >
@@ -151,8 +160,9 @@ function App() {
           {activeTab === 'workouts' && (
             <WorkoutsView user={user} />
           )}
+          {activeTab === 'meals' && <MealsView onNavigate={setActiveTab} />}
           {activeTab === 'foods' && (
-            <FoodsView />
+            <FoodsView isAdmin={user.role === 'admin'} />
           )}
           {activeTab === 'admin' && user.role === 'admin' && (
             <AdminView currentUser={user} />

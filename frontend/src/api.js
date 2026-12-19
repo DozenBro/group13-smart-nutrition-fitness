@@ -175,19 +175,20 @@ export const workoutApi = {
 export const foodApi = {
   list: (params = {}) => {
     const query = new URLSearchParams();
-    if (params.meal_slot) query.set('meal_slot', params.meal_slot);
-    if (params.max_price_vnd !== '' && params.max_price_vnd != null) {
-      query.set('max_price_vnd', String(params.max_price_vnd));
+    for (const [name, value] of Object.entries(params)) {
+      if (value !== '' && value != null) query.set(name, value);
     }
-    if (params.tag) query.set('tag', params.tag);
-    const qs = query.toString();
-    return request(qs ? `/api/foods?${qs}` : '/api/foods');
+    return request(`/api/foods?${query}`);
   },
-  create: (payload) =>
-    request('/api/foods', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  remove: (foodId) =>
-    request(`/api/foods/${foodId}`, { method: 'DELETE' }),
+  create: (payload) => request('/api/foods', { method: 'POST', body: JSON.stringify(payload) }),
+  update: (id, payload) => request(`/api/foods/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  remove: (id) => request(`/api/foods/${id}`, { method: 'DELETE' }),
+};
+
+export const mealApi = {
+  history: (before) => request(before ? `/api/meal-plans?before_id=${before}` : '/api/meal-plans'),
+  generate: (budget_vnd, preference) => request('/api/meal-plans', {
+    method: 'POST', body: JSON.stringify({ budget_vnd, preference }),
+  }),
+  complete: (id) => request(`/api/meal-plan-items/${id}/complete`, { method: 'POST' }),
 };

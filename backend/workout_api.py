@@ -1,4 +1,3 @@
-from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -7,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from .database import get_session
+from .activity import Today, get_today, user_active_dates
 from .dependencies import AdminDependency, CurrentUserDependency
 from .models import (
     Exercise, ExerciseCategory, PlanItem, WorkoutLog, WorkoutPlan, WorkoutSession,
@@ -18,7 +18,7 @@ from .schemas.workout import (
 )
 from .workout import (
     SELECTION_RULE, TEMPLATES, ExerciseCandidate, InsufficientExercisesError,
-    activity_today, build_plan, calculate_streak,
+    build_plan, calculate_streak,
 )
 
 router = APIRouter(prefix='/api')
@@ -29,12 +29,7 @@ def current_user_id(user: CurrentUserDependency) -> int:
     return user.id
 
 
-def get_today() -> date:
-    return activity_today()
-
-
 CurrentUser = Annotated[int, Depends(current_user_id)]
-Today = Annotated[date, Depends(get_today)]
 
 
 def exercise_output(row: Exercise) -> ExerciseOutput:
@@ -312,10 +307,6 @@ def get_plan(plan_id: int, session: SessionDependency, user_id: CurrentUser):
     if not plan:
         raise HTTPException(status_code=404, detail='Workout plan not found.')
     return plan_output(plan, completed_session_ids(session, user_id, plan))
-
-
-def user_active_dates(session: Session, user_id: int) -> list[date]:
-    return list(session.scalars(select(WorkoutLog.activity_date).where(WorkoutLog.user_id == user_id).distinct()))
 
 
 @router.post('/workout-sessions/{session_id}/complete', response_model=CompletionOutput, status_code=201)

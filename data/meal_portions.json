@@ -1,0 +1,153 @@
+{
+  "main_dishes": [
+    "Phở bò tái",
+    "Phở gà ta",
+    "Bún bò Huế",
+    "Bún riêu cua",
+    "Bún cá Hà Nội",
+    "Hủ tiếu Nam Vang",
+    "Miến gà",
+    "Bánh mì trứng ốp la",
+    "Bánh mì thịt nướng",
+    "Bánh mì ức gà xé",
+    "Xôi xéo",
+    "Xôi gà xé",
+    "Bánh cuốn nhân thịt",
+    "Cháo gà đậu xanh",
+    "Yến mạch nấu sữa tươi không đường",
+    "Cơm tấm sườn bì chả",
+    "Bún chả Hà Nội",
+    "Bún đậu mắm tôm",
+    "Cơm rang dưa bò",
+    "Cơm gà Hội An",
+    "Bún thịt nướng"
+  ],
+  "sets": [
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Xôi xéo",
+        "Trứng gà luộc",
+        "Chuối tiêu chín",
+        "Sữa đậu nành Fami ít đường"
+      ],
+      "portion_desc": "250g sticky rice, 2 eggs, 1 banana, 200ml soy milk"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Bánh mì trứng ốp la",
+        "Khoai lang mật luộc",
+        "Sữa chua Vinamilk ít đường",
+        "Chuối tiêu chín"
+      ],
+      "portion_desc": "1 egg baguette, 150g sweet potato, 100g yogurt, 1 banana"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Yến mạch nấu sữa tươi không đường",
+        "Trứng gà luộc",
+        "Chuối tiêu chín",
+        "Đậu phộng rang"
+      ],
+      "portion_desc": "60g oats with 200ml milk, 2 eggs, 1 banana, 30g peanuts"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Xôi gà xé",
+        "Sữa chua Vinamilk ít đường",
+        "Chuối tiêu chín",
+        "Sữa tươi TH True Milk không đường"
+      ],
+      "portion_desc": "300g chicken rice, 100g yogurt, 1 banana, 180ml milk"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Đậu phụ sốt cà chua",
+        "Rau muống xào tỏi",
+        "Chuối tiêu chín"
+      ],
+      "portion_desc": "300g rice, tofu in tomato sauce, 200g greens, 1 banana"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Cơm gạo lứt",
+        "Trứng rán ngải cứu",
+        "Bông cải xanh luộc",
+        "Khoai lang mật luộc",
+        "Sữa đậu nành Fami ít đường"
+      ],
+      "portion_desc": "300g brown rice, 2 eggs, 150g broccoli, 150g sweet potato, 200ml soy milk"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Đậu phụ sốt cà chua",
+        "Trứng rán ngải cứu",
+        "Bông cải xanh luộc"
+      ],
+      "portion_desc": "150g rice, tofu in tomato sauce, 2 eggs, 150g broccoli"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Đậu phụ sốt cà chua",
+        "Rau muống xào tỏi",
+        "Sữa chua Vinamilk ít đường"
+      ],
+      "portion_desc": "150g brown rice, tofu in tomato sauce, 200g greens, 100g yogurt"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Trứng rán ngải cứu",
+        "Rau muống xào tỏi",
+        "Đậu phộng rang",
+        "Sữa chua Vinamilk ít đường"
+      ],
+      "portion_desc": "300g rice, 2 eggs, 200g greens, 30g peanuts, 100g yogurt"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Ức gà áp chảo sốt tiêu đen",
+        "Bông cải xanh luộc",
+        "Chuối tiêu chín"
+      ],
+      "portion_desc": "300g rice, 150g chicken with pepper sauce, 150g broccoli, 1 banana"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm tấm sườn bì chả",
+        "Canh bí đao nấu tôm",
+        "Ổi nữ hoàng"
+      ],
+      "portion_desc": "1 broken rice plate, 300g shrimp soup, 200g guava"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Cơm gạo lứt",
+        "Cá hồi áp chảo",
+        "Rau muống xào tỏi",
+        "Thanh long ruột trắng"
+      ],
+      "portion_desc": "300g brown rice, 150g salmon, 200g greens, 200g dragon fruit"
+    }
+  ]
+}
