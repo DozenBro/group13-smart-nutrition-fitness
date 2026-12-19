@@ -12,6 +12,8 @@
 | Review | [Technical review and follow-up](DEMO.md#sprint-feedback-and-improvements) and [catalog comparison](data_sources_and_collection_guide.md#source-comparison). Human judgments remain separate. |
 | Team acceptance | [Workbook](GROUP_13_PLAN.xlsx) contains twelve user checks, a proposed review schedule and data review rows. Register the tester, exact commit and result. The earlier check on Thắng’s machine covered Sprint 1 only. |
 
+**Workbook progress.** The lead marked preparation and Sprints 1 and 2 delivered. The plan counts completed task points and excludes optional Challenges. Sprint 3 and final acceptance remain in progress. Delivery does not imply independent approval.
+
 **Review boundary.** The following records distinguish earlier builds from the current candidate. The implementation is ready for peer review. The PR has not been accepted by the team in this record.
 
 ### Review findings on the candidate

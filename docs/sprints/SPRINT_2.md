@@ -4,6 +4,8 @@
 
 Read the [main specification](../PROJECT_SPEC.md) and the authentication and ownership sections of [Sprint 1](SPRINT_1.md). This file covers WBS 2.1–2.8.
 
+**Delivery and acceptance.** The project lead marked WBS 2.1–2.8 Complete in the [plan](../GROUP_13_PLAN.xlsx). The story and task labels below describe the remaining independent checks. The review of 40 exercises, original design evidence and the final build walkthrough are tracked separately.
+
 **Member walkthrough.** Generate a Maintenance plan in **Workouts**. Inspect the seven-day training and rest schedule, then open **Details & guide**. Complete Session 1. Only one session can be logged today, even after changing the goal. Finish three meals to enter the rest day. **Plan progress** counts sessions in this plan. Admins edit exercises in **Admin console → Exercise catalog**.
 
 **Demo status.** All three goals, completion, retry and streak worked in the local build. The Admin catalog opens with 150 imported exercises. Đạt and Thắng still need to document individual review of at least 40 exercises and check the external media used in the demo.
@@ -28,7 +30,7 @@ See the [calendar tests](../../apps/api/tests/test_routine.py), [workout rules t
 
 ### US-AD02 Manage the Exercise Catalog
 
-**As an Admin, I want to manage exercises and categories so that the system has data for workout planning.** Owner Đạt, collaborating with Bảo, reviewer Tuấn Anh. Status In progress. WBS 2.3.
+**As an Admin, I want to manage exercises and categories so that the system has data for workout planning.** Owner Đạt, collaborating with Bảo, reviewer Tuấn Anh. Delivery complete. Independent checks below. WBS 2.3.
 
 **Current implementation.** The Admin editor starts new entries as pending. Import rejects archived categories. Goal filtering runs before the result limit. A normal restart preserves renamed exercises. The generated seed can retain earlier approval flags, so record the human review separately.
 
@@ -39,7 +41,7 @@ See the [calendar tests](../../apps/api/tests/test_routine.py), [workout rules t
 
 ### US-W01 Obtain and View a Goal-Based Plan
 
-**As a Member, I want a schedule matching my goal so that I know what to do each day.** Owner Đạt, collaborating with Bảo, reviewer Tá Anh. Status In progress. WBS 2.4–2.5.
+**As a Member, I want a schedule matching my goal so that I know what to do each day.** Owner Đạt, collaborating with Bảo, reviewer Tá Anh. Delivery complete. Independent checks below. WBS 2.4–2.5.
 
 **Current implementation.** Generating a plan archives the previous one. New plans retain the original template description and selection rule. Earlier plans show their actual number of sessions when the original description is unavailable.
 
@@ -51,7 +53,7 @@ See the [calendar tests](../../apps/api/tests/test_routine.py), [workout rules t
 
 ### US-W04 Record Workout Completion
 
-**As a Member, I want to mark a workout session complete so that my activity is recorded.** Owner Đạt, collaborating with Bảo, reviewer Tuấn Anh. Status In progress. WBS 2.6.
+**As a Member, I want to mark a workout session complete so that my activity is recorded.** Owner Đạt, collaborating with Bảo, reviewer Tuấn Anh. Delivery complete. Independent checks below. WBS 2.6.
 
 **Current implementation.** The server records one log per Member and session, using the account’s current demo date. Retry returns the existing log.
 
@@ -63,7 +65,7 @@ See the [calendar tests](../../apps/api/tests/test_routine.py), [workout rules t
 
 ### US-S01 View the Activity Streak
 
-**As a Member, I want to view consecutive active days so that I can track my habits.** Owner Đạt, reviewer Hưng. Status In progress. WBS 2.6, extended in 3.4.
+**As a Member, I want to view consecutive active days so that I can track my habits.** Owner Đạt, reviewer Hưng. Delivery complete. Independent checks below. WBS 2.6, extended in 3.4.
 
 **Current implementation.** [Daily goals](../../apps/api/routine.py) combine the current menu and the account’s workout log. The account can finish consecutive demo days without changing the system clock.
 
@@ -137,16 +139,16 @@ sequenceDiagram
 
 ## Tasks and Assignments
 
-| Task | Deliverable | Assigned owner / reviewer | Dependencies | Due | Status | Issue/PR |
+| Task | Deliverable | Assigned owner / reviewer | Dependencies | Due | Review evidence | Issue/PR |
 | --- | --- | --- | --- | --- | --- | --- |
 | S2-01 | Prototype and story/workout/streak rule refinement | Bảo + Đạt / Tá Anh | Sprint 1 feedback | — | In review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
 | S2-02 | ERD v2, migrations, contracts, and sequence diagram | Đạt + Tuấn Anh / Hưng | S2-D01–S2-D03 | — | In review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
-| S2-03 | Admin catalog and reviewed seed dataset | Đạt + Bảo / Thắng | S2-02, S2-D04 | — | In progress · data review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
+| S2-03 | Admin catalog and reviewed seed dataset | Đạt + Bảo / Thắng | S2-02, S2-D04 | — | Data review required | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
 | S2-04 | Plan generation and tests for three goals/insufficient data | Đạt / Tá Anh | S2-02, trial data | — | In review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
 | S2-05 | Weekly schedule and plan details from the API | Bảo / Đạt | S2-02 contracts, S2-04 | — | In review | [PR #15](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/15) merged as `5afbbf9`. Browser acceptance pending. |
 | S2-06 | Completion/streak logic and duplicate/date/permission tests | Đạt / Tuấn Anh + Hưng | S2-04, S2-D03 | — | In review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
 | S2-07 | Integration, Sprint 1 regression, and data-preserving migration tests | Hưng + Tá Anh / Tuấn Anh | Integrated flow | — | In review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
-| S2-08 | Review, feedback, challenge decision, and Sprint 3 planning | Tá Anh + Hưng / whole team | S2-07, D-04 | — | In progress · scope decided | — |
+| S2-08 | Review, feedback, challenge decision, and Sprint 3 planning | Tá Anh + Hưng / whole team | S2-07, D-04 | — | Scope decided. Link team feedback | — |
 
 ## Testing and Review
 
