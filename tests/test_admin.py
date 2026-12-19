@@ -1,3 +1,9 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+
+from backend import auth
+
+
 def _register_member(client, email='member@example.com', password='MemberPass123!'):
     r = client.post('/api/auth/register', json={'email': email, 'password': password})
     assert r.status_code == 201, r.text
@@ -35,6 +41,13 @@ def test_member_cannot_lock(client):
     ).status_code == 403
 
 
+def test_admin_cannot_lock_their_own_account(client, admin_headers):
+    me = client.get('/api/auth/me', headers=admin_headers).json()
+    response = client.post(f"/api/admin/users/{me['id']}/lock", headers=admin_headers)
+    assert response.status_code == 403
+    assert client.get('/api/auth/me', headers=admin_headers).status_code == 200
+
+
 def test_lock_member_sets_locked(client, admin_headers):
     _, member_id = _register_member(client)
     r = client.post(f'/api/admin/users/{member_id}/lock', headers=admin_headers)
@@ -58,6 +71,36 @@ def test_locked_member_cannot_log_in(client, admin_headers):
     )
     assert r.status_code == 403
     assert r.json()['detail'] == 'Account is locked.'
+
+
+def test_lock_during_password_check_prevents_session_creation(client, admin_headers, monkeypatch):
+    member, member_id = _register_member(client)
+    verified = Event()
+    resume_login = Event()
+    verify_password = auth.verify_password
+
+    def pause_after_verification(password, stored_hash):
+        valid = verify_password(password, stored_hash)
+        verified.set()
+        assert resume_login.wait(timeout=10)
+        return valid
+
+    monkeypatch.setattr(auth, 'verify_password', pause_after_verification)
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        login = worker.submit(
+            client.post, '/api/auth/login',
+            json={'email': 'member@example.com', 'password': 'MemberPass123!'},
+        )
+        try:
+            assert verified.wait(timeout=10)
+            lock = client.post(f'/api/admin/users/{member_id}/lock', headers=admin_headers)
+            assert lock.status_code == 200
+        finally:
+            resume_login.set()
+        assert login.result(timeout=10).status_code == 403
+
+    assert client.post(f'/api/admin/users/{member_id}/unlock', headers=admin_headers).status_code == 200
+    assert client.get('/api/auth/me', headers=member).status_code == 401
 
 
 def test_unlock_allows_login_and_preserves_data(client, admin_headers):

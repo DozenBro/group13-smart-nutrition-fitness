@@ -117,3 +117,22 @@ def test_estimate_scoped_to_own_data(client):
     alice_est = client.get('/api/health/estimate', headers=alice).json()
     bob_est = client.get('/api/health/estimate', headers=bob).json()
     assert alice_est['bmi'] != bob_est['bmi']
+
+
+def test_unavailable_tdee_preserves_measurement_and_bmi(client, member_headers):
+    profile = {'age_years': 78, 'sex_for_equation': 'female', 'activity_level': 'sedentary'}
+    assert client.put('/api/profile', json=profile, headers=member_headers).status_code == 200
+    record = client.post(
+        '/api/measurements', json={'weight_kg': 0.01, 'height_cm': 50}, headers=member_headers,
+    )
+    assert record.status_code == 201
+
+    response = client.get('/api/health/estimate', headers=member_headers)
+    assert response.status_code == 200
+    estimate = response.json()
+    assert estimate['measurement_id'] == record.json()['id']
+    assert estimate['bmi'] == 0.04
+    assert estimate['tdee'] is None
+    assert estimate['profile_complete'] is True
+    assert estimate['tdee_missing_fields'] == []
+    assert client.get('/api/measurements', headers=member_headers).json() == [record.json()]

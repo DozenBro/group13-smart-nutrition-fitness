@@ -9,7 +9,7 @@ const FIELD_LABELS = {
   activity_level: 'Activity level',
 };
 
-export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
+export default function MeasurementsView({ onGoToProfile }) {
   const [rows, setRows] = useState([]);
   const [estimate, setEstimate] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,14 +32,6 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
         measurementApi.list(),
         healthApi.estimate(),
       ]);
-
-      if (
-        (historyRes.status === 'rejected' && historyRes.reason?.status === 401) ||
-        (estimateRes.status === 'rejected' && estimateRes.reason?.status === 401)
-      ) {
-        onSessionExpired();
-        return;
-      }
 
       if (historyRes.status === 'fulfilled') {
         setRows(historyRes.value);
@@ -69,10 +61,6 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
       const estimateData = await healthApi.estimate();
       setEstimate(estimateData);
     } catch (e) {
-      if (e.status === 401) {
-        onSessionExpired();
-        return;
-      }
       setEstimate(null);
       setEstimateError(e.message || 'Estimated TDEE is still unavailable.');
     } finally {
@@ -107,10 +95,6 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
         setEstimate(updatedEstimate);
         setEstimateError('');
       } catch (estimateErr) {
-        if (estimateErr.status === 401) {
-          onSessionExpired();
-          return;
-        }
         setEstimate(null);
         setEstimateError(
           estimateErr.message ||
@@ -118,10 +102,6 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
         );
       }
     } catch (e) {
-      if (e.status === 401) {
-        onSessionExpired();
-        return;
-      }
       setError(e.message || 'Unable to save the measurement.');
     } finally {
       setSaving(false);
@@ -221,6 +201,10 @@ export default function MeasurementsView({ onSessionExpired, onGoToProfile }) {
                     <strong className="metric-value">{estimate.tdee.toFixed(2)} kcal/day</strong>
                     <span className="metric-sub">Daily energy expenditure estimate</span>
                   </>
+                ) : estimate?.profile_complete ? (
+                  <p role="status" className="warning">
+                    TDEE unavailable for these values. Check your latest weight, height and profile.
+                  </p>
                 ) : !hasMeasurements ? (
                   <p className="empty">Record your first measurement first.</p>
                 ) : (

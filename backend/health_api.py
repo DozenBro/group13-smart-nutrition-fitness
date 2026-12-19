@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from .dependencies import CurrentUserDependency, SessionDependency
-from .health import calculate_bmi, calculate_tdee
+from .health import NonPositiveRestingEnergy, calculate_bmi, calculate_tdee
 from .models import Measurement, Profile
 
 router = APIRouter(prefix='/api/health', tags=['health'])
@@ -57,16 +57,20 @@ def get_estimate(user: CurrentUserDependency, session: SessionDependency):
             profile_complete=False,
         )
 
-    tdee = calculate_tdee(
-        weight_kg=latest.weight_kg,
-        height_cm=latest.height_cm,
-        age_years=profile.age_years,
-        sex_for_equation=profile.sex_for_equation,
-        activity_level=profile.activity_level,
-    )
+    try:
+        tdee = calculate_tdee(
+            weight_kg=latest.weight_kg,
+            height_cm=latest.height_cm,
+            age_years=profile.age_years,
+            sex_for_equation=profile.sex_for_equation,
+            activity_level=profile.activity_level,
+        )
+    except NonPositiveRestingEnergy:
+        tdee = None
+
     return EstimateOutput(
         bmi=bmi,
-        tdee=float(tdee),
+        tdee=float(tdee) if tdee is not None else None,
         tdee_missing_fields=[],
         measurement_id=latest.id,
         measurement_created_at=latest.created_at,

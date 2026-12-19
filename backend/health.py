@@ -10,6 +10,10 @@ ACTIVITY_FACTORS = {
 }
 
 
+class NonPositiveRestingEnergy(ValueError):
+    """The saved inputs are valid individually but cannot yield an energy estimate."""
+
+
 def calculate_bmi(weight_kg: Decimal, height_cm: Decimal) -> Decimal:
     height_m = height_cm / Decimal('100')
     return (weight_kg / (height_m * height_m)).quantize(
@@ -25,7 +29,7 @@ def calculate_tdee(
     sex_for_equation: str,
     activity_level: str,
 ) -> Decimal:
-    """Estimate kcal/day using the proposed S1-07 rules; D-02 awaits review."""
+    """Estimate kcal/day using the D-02 activity factors and rounding rule."""
     for name, value in (('weight_kg', weight_kg), ('height_cm', height_cm)):
         if not isinstance(value, Decimal) or not value.is_finite():
             raise ValueError(f'{name} must be a finite Decimal.')
@@ -48,7 +52,7 @@ def calculate_tdee(
         - Decimal('5') * age_years + coefficient
     )
     if resting_energy <= 0:
-        raise ValueError('Profile produces non-positive resting energy; review the inputs.')
+        raise NonPositiveRestingEnergy('Profile produces non-positive resting energy; review the inputs.')
     return (resting_energy * ACTIVITY_FACTORS[activity_level]).quantize(
         Decimal('0.01'), rounding=ROUND_HALF_UP,
     )

@@ -1,3 +1,5 @@
+import json
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -7,10 +9,12 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
+import manage
+from backend import database, workout_api
 from backend.database import Base, engine, get_session
 from backend.dependencies import hash_token
 from backend.main import app
-from backend.models import Session as AuthSession, User, WorkoutLog
+from backend.models import Session as AuthSession, User, WorkoutLog, WorkoutPlan
 from backend.workout_api import get_today
 
 MEMBER = {'Authorization': 'Bearer member-fixture'}
@@ -150,6 +154,49 @@ def test_seed_import_is_repeatable(client):
     assert len(client.get('/api/exercises', headers=MEMBER).json()) == 12
 
 
+def test_startup_preserves_catalog_edits_and_repairs_missing_media(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(database, 'SessionLocal', client.factory)
+    monkeypatch.setattr(manage, 'ROOT', tmp_path)
+    data = tmp_path / 'data'
+    data.mkdir()
+    sample = exercise_payload(0, image_url='https://example.com/sample.jpg')
+    second = exercise_payload(1, video_url='https://example.com/sample.mp4')
+    path = data / 'exercises_seed.json'
+    path.write_text(json.dumps({'exercises': [sample, second]}), encoding='utf-8')
+    manage.sync_catalog_seed()
+    rows = client.get('/api/admin/exercises', headers=ADMIN).json()
+    assert len(rows) == 2
+    renamed = {**sample, 'name': 'Custom name'}
+    assert client.put(f'/api/admin/exercises/{rows[0]["id"]}', headers=ADMIN, json=renamed).is_success
+    category = next(c for c in client.get('/api/exercise-categories', headers=MEMBER).json()
+                    if c['name'] == sample['category'])
+    assert client.put(f'/api/admin/exercise-categories/{category["id"]}', headers=ADMIN,
+                      json={'name': 'Custom category'}).is_success
+    second['image_url'] = 'https://example.com/added.jpg'
+    path.write_text(json.dumps({'exercises': [sample, second]}), encoding='utf-8')
+    manage.sync_catalog_seed()
+    rows = client.get('/api/admin/exercises', headers=ADMIN).json()
+    assert {r['name'] for r in rows} == {'Custom name', second['name']}
+    assert next(r for r in rows if r['name'] == second['name'])['image_url'] == second['image_url']
+    assert len(client.get('/api/exercise-categories', headers=MEMBER).json()) == 2
+    manage.sync_catalog_seed(fill_missing_exercises=True)
+    assert len(client.get('/api/admin/exercises', headers=ADMIN).json()) == 3
+
+
+def test_batch_import_rejects_archived_category_without_partial_writes(client):
+    category = client.post('/api/admin/exercise-categories', headers=ADMIN, json={'name': 'Cardio'})
+    category_id = category.json()['id']
+    assert client.delete(f'/api/admin/exercise-categories/{category_id}', headers=ADMIN).status_code == 204
+
+    response = client.post('/api/admin/exercises/import', headers=ADMIN, json={
+        'exercises': [exercise_payload(0, category='Strength'), exercise_payload(1, category='Cardio')],
+    })
+    assert response.status_code == 422
+    assert 'Cardio' in response.json()['detail']
+    assert client.get('/api/admin/exercises', headers=ADMIN).json() == []
+    assert client.get('/api/exercise-categories', headers=MEMBER).json() == []
+
+
 def test_members_only_see_approved_exercises(client):
     client.post('/api/admin/exercises/import', headers=ADMIN, json={'exercises': [
         exercise_payload(0), exercise_payload(1, review_status='pending')]})
@@ -203,7 +250,9 @@ def test_new_plan_archives_the_previous_one(client):
 
 
 def test_catalog_edits_do_not_change_existing_plans(client):
-    seed(client)
+    exercises = [exercise_payload(i, image_url='https://example.com/original.jpg',
+                                  video_url='https://example.com/original.mp4') for i in range(6)]
+    assert client.post('/api/admin/exercises/import', headers=ADMIN, json={'exercises': exercises}).is_success
     plan = make_plan(client)
     item = plan['sessions'][0]['items'][0]
     exercise = next(e for e in client.get('/api/admin/exercises', headers=ADMIN).json() if e['id'] == item['exercise_id'])
@@ -211,7 +260,38 @@ def test_catalog_edits_do_not_change_existing_plans(client):
     assert client.put(f'/api/admin/exercises/{exercise["id"]}', headers=ADMIN, json=renamed).status_code == 200
     client.delete(f'/api/admin/exercises/{exercise["id"]}', headers=ADMIN)
     after = client.get('/api/workout-plans/current', headers=MEMBER).json()
-    assert after['sessions'][0]['items'][0]['exercise_name'] == item['exercise_name']
+    assert item['image_url'] == 'https://example.com/original.jpg'
+    assert item['video_url'] == 'https://example.com/original.mp4'
+    assert after['sessions'][0]['items'][0] == item
+
+
+def test_saved_plan_keeps_its_explanation_after_rule_change(client, monkeypatch):
+    seed(client)
+    original = make_plan(client, 'maintenance')
+    template = workout_api.TEMPLATES['maintenance']
+    monkeypatch.setitem(workout_api.TEMPLATES, 'maintenance',
+                        replace(template, description='Revised template'))
+    monkeypatch.setattr(workout_api, 'SELECTION_RULE', 'New selection rule')
+    new_plan = make_plan(client, 'maintenance')
+    assert new_plan['template'] == 'Revised template'
+    assert new_plan['selection_rule'] == 'New selection rule'
+    previous = client.get(f"/api/workout-plans/{original['id']}", headers=MEMBER).json()
+    assert previous['status'] == 'archived'
+    assert previous['template'] == original['template']
+    assert previous['selection_rule'] == original['selection_rule']
+
+
+def test_legacy_plan_reports_saved_sessions_without_guessing_old_rule(client):
+    seed(client)
+    plan = make_plan(client, 'maintenance')
+    with client.factory.begin() as session:
+        row = session.get(WorkoutPlan, plan['id'])
+        row.template_description = None
+        row.selection_rule = None
+    current = client.get('/api/workout-plans/current', headers=MEMBER).json()
+    assert current['template'] == '3 saved sessions'
+    assert current['selection_rule'] == 'The original selection rule was not recorded.'
+    assert current['sessions'] == plan['sessions']
 
 
 def test_completion_is_saved_and_persists(client):

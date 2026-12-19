@@ -4,16 +4,25 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import delete
 
-from backend.database import SessionLocal
+from backend.database import SessionLocal, engine
 from backend.main import app
 from backend.models import Measurement, Profile, Session as AuthSession, User
 
 
+@pytest.fixture(scope='session', autouse=True)
+def require_test_database():
+    # Guard module-specific cleanup fixtures before any of them can clear a table.
+    test_url = os.environ.get('TEST_DATABASE_URL', '')
+    if (
+        engine.url.database != 'fitness_test'
+        or not test_url.endswith('/fitness_test')
+        or os.environ.get('DATABASE_URL') != test_url
+    ):
+        pytest.exit('Run tests with manage.py test using the isolated fitness_test database.', returncode=2)
+
+
 @pytest.fixture
 def client():
-    test_url = os.environ.get('TEST_DATABASE_URL', '')
-    if not test_url.endswith('/fitness_test') or os.environ.get('DATABASE_URL') != test_url:
-        pytest.fail('Run tests with manage.py test using the isolated fitness_test database.')
     with SessionLocal() as s:
         s.execute(delete(Measurement))
         s.execute(delete(Profile))

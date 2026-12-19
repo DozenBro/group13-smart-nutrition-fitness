@@ -1,23 +1,18 @@
-import os
 from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
 
+from backend.database import engine
 from backend.health import calculate_bmi
 
 
 @pytest.fixture
 def client():
-    test_url = os.environ.get('TEST_DATABASE_URL', '')
-    if not test_url.endswith('/fitness_test') or os.environ.get('DATABASE_URL') != test_url:
-        pytest.fail('Run tests with manage.py test using the isolated fitness_test database.')
     from backend.main import app
     from backend.database import get_session
     from sqlalchemy.orm import Session
 
-    engine = create_engine(test_url)
     with engine.connect() as connection:
         transaction = connection.begin()
         session = Session(bind=connection, join_transaction_mode='create_savepoint')
@@ -33,7 +28,6 @@ def client():
             app.dependency_overrides.clear()
             session.close()
             transaction.rollback()
-    engine.dispose()
 
 
 @pytest.fixture

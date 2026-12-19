@@ -50,7 +50,8 @@ def exercise_output(row: Exercise) -> ExerciseOutput:
 def plan_output(plan: WorkoutPlan, completed_ids: set[int]) -> PlanOutput:
     return PlanOutput(
         id=plan.id, goal=plan.goal, status=plan.status, created_at=plan.created_at,
-        template=TEMPLATES[plan.goal].description, selection_rule=SELECTION_RULE,
+        template=plan.template_description or f'{len(plan.sessions)} saved sessions',
+        selection_rule=plan.selection_rule or 'The original selection rule was not recorded.',
         sessions=[
             SessionOutput(
                 id=s.id, day_number=s.day_number, title=s.title,
@@ -58,8 +59,7 @@ def plan_output(plan: WorkoutPlan, completed_ids: set[int]) -> PlanOutput:
                 items=[PlanItemOutput(
                     position=i.position, exercise_id=i.exercise_id,
                     exercise_name=i.exercise_name, instructions=i.instructions,
-                    image_url=i.exercise.image_url if i.exercise else None,
-                    video_url=i.exercise.video_url if i.exercise else None,
+                    image_url=i.image_url, video_url=i.video_url,
                     sets=i.sets, reps=i.reps, duration_seconds=i.duration_seconds,
                     rest_seconds=i.rest_seconds,
                 ) for i in s.items],
@@ -220,6 +220,8 @@ def import_exercises(data: ExerciseImport, session: SessionDependency, admin: Ad
             skipped += 1
             continue
         category = categories.get(item.category)
+        if category is not None and not category.is_active:
+            raise HTTPException(status_code=422, detail=f'Archived category: {item.category}.')
         if category is None:
             category = ExerciseCategory(name=item.category)
             session.add(category)
@@ -242,7 +244,6 @@ def load_plan(session: Session, **filters) -> WorkoutPlan | None:
     query = select(WorkoutPlan).options(
         selectinload(WorkoutPlan.sessions)
         .selectinload(WorkoutSession.items)
-        .selectinload(PlanItem.exercise)
     )
     for column, value in filters.items():
         query = query.where(getattr(WorkoutPlan, column) == value)
@@ -263,11 +264,12 @@ def create_plan(data: PlanInput, session: SessionDependency, user_id: CurrentUse
         select(Exercise).join(ExerciseCategory).where(
             Exercise.is_active.is_(True), Exercise.review_status == 'approved',
             ExerciseCategory.is_active.is_(True)))
+    exercises = {row.id: row for row in rows}
     candidates = [
         ExerciseCandidate(
             id=r.id, name=r.name, category=r.category.name, activity_unit=r.activity_unit,
             instructions=r.instructions, goal_tags=frozenset(t for t in r.goal_tags.split(',') if t))
-        for r in rows
+        for r in exercises.values()
     ]
     try:
         drafts = build_plan(data.goal, candidates)
@@ -278,11 +280,15 @@ def create_plan(data: PlanInput, session: SessionDependency, user_id: CurrentUse
         old.status = 'archived'
     session.flush()
 
-    plan = WorkoutPlan(user_id=user_id, goal=data.goal, status='active')
+    plan = WorkoutPlan(
+        user_id=user_id, goal=data.goal, status='active',
+        template_description=TEMPLATES[data.goal].description, selection_rule=SELECTION_RULE,
+    )
     for draft in drafts:
         session_row = WorkoutSession(day_number=draft.day_number, title=draft.title)
         session_row.items = [PlanItem(
             position=i.position, exercise_id=i.exercise_id, exercise_name=i.exercise_name,
+            image_url=exercises[i.exercise_id].image_url, video_url=exercises[i.exercise_id].video_url,
             instructions=i.instructions, sets=i.sets, reps=i.reps,
             duration_seconds=i.duration_seconds, rest_seconds=i.rest_seconds,
         ) for i in draft.items]

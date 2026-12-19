@@ -14,7 +14,7 @@ const EMPTY_EXERCISE = {
   difficulty: 'beginner',
   activity_unit: 'reps',
   goal_tags: ['weight_loss'],
-  review_status: 'approved',
+  review_status: 'pending',
   source: '',
   image_url: '',
   video_url: '',

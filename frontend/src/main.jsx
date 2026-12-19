@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { authApi, clearToken, getToken } from './api';
+import { authApi, clearToken, getToken, migrateLegacyToken, sessionEvents } from './api';
 import AuthView from './components/AuthView';
 import ProfileView from './components/ProfileView';
 import MeasurementsView from './components/MeasurementsView';
@@ -11,38 +11,37 @@ import './style.css';
 
 function App() {
   const [user, setUser] = useState(null);
-  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [sessionCheck, setSessionCheck] = useState('checking');
   const [activeTab, setActiveTab] = useState('measurements');
   const [loggingOut, setLoggingOut] = useState(false);
   const [authNotice, setAuthNotice] = useState('');
 
-  useEffect(() => {
-    async function checkSession() {
-      if (!getToken()) {
-        setCheckingAuth(false);
-        return;
-      }
-      try {
-        const me = await authApi.me();
-        setUser(me);
-      } catch {
-        clearToken();
-        setUser(null);
-      } finally {
-        setCheckingAuth(false);
-      }
+  async function checkSession() {
+    setSessionCheck('checking');
+    try {
+      if (getToken()) setUser(await authApi.me());
+      setSessionCheck('ready');
+    } catch (error) {
+      setSessionCheck(error.status === 401 ? 'ready' : 'failed');
     }
-    checkSession();
-  }, []);
-
-  function handleSessionExpired() {
-    clearToken();
-    setUser(null);
-    setAuthNotice('Your session expired or was revoked. Please sign in again.');
   }
+
+  useEffect(() => {
+    function handleSessionExpired() {
+      setUser(null);
+      setSessionCheck('ready');
+      setActiveTab('measurements');
+      setAuthNotice('Your session expired or was revoked. Please sign in again.');
+    }
+    migrateLegacyToken();
+    sessionEvents.addEventListener('expired', handleSessionExpired);
+    checkSession();
+    return () => sessionEvents.removeEventListener('expired', handleSessionExpired);
+  }, []);
 
   async function handleLogout() {
     if (loggingOut) return;
+    const token = getToken();
     setLoggingOut(true);
     let logoutWarning = '';
     try {
@@ -50,13 +49,16 @@ function App() {
     } catch (e) {
       if (e?.status !== 401) {
         logoutWarning =
-          'Signed out on this device, but server-side session revocation could not be confirmed. Please sign in and log out again once the connection is restored.';
+          'Signed out of this tab. The server could not confirm that the session ended.';
       }
     } finally {
-      clearToken();
-      setUser(null);
-      setActiveTab('measurements');
-      setAuthNotice(logoutWarning);
+      if (getToken() === token) {
+        clearToken();
+        setUser(null);
+        setSessionCheck('ready');
+        setActiveTab('measurements');
+        setAuthNotice(logoutWarning);
+      }
       setLoggingOut(false);
     }
   }
@@ -78,8 +80,16 @@ function App() {
         )}
       </header>
 
-      {checkingAuth ? (
+      {sessionCheck === 'checking' ? (
         <p role="status">Checking session…</p>
+      ) : sessionCheck === 'failed' ? (
+        <section>
+          <p role="alert">We couldn’t check your session. Check your connection and try again.</p>
+          <button type="button" onClick={checkSession} disabled={loggingOut}>Retry</button>
+          <button type="button" className="secondary" onClick={handleLogout} disabled={loggingOut}>
+            Log out
+          </button>
+        </section>
       ) : !user ? (
         <AuthView
           notice={authNotice}
@@ -133,13 +143,10 @@ function App() {
           </nav>
 
           {activeTab === 'measurements' && (
-            <MeasurementsView
-              onSessionExpired={handleSessionExpired}
-              onGoToProfile={() => setActiveTab('profile')}
-            />
+            <MeasurementsView onGoToProfile={() => setActiveTab('profile')} />
           )}
           {activeTab === 'profile' && (
-            <ProfileView onSessionExpired={handleSessionExpired} />
+            <ProfileView />
           )}
           {activeTab === 'workouts' && (
             <WorkoutsView user={user} />
@@ -148,7 +155,7 @@ function App() {
             <FoodsView />
           )}
           {activeTab === 'admin' && user.role === 'admin' && (
-            <AdminView currentUser={user} onSessionExpired={handleSessionExpired} />
+            <AdminView currentUser={user} />
           )}
         </>
       )}

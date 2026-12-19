@@ -15,10 +15,11 @@ class Measurement(Base):
     __table_args__ = (
         CheckConstraint('weight_kg > 0 AND weight_kg <= 500', name='weight_range'),
         CheckConstraint('height_cm >= 50 AND height_cm <= 250', name='height_range'),
+        Index('ix_measurements_user_created', 'user_id', text('created_at DESC'), text('id DESC')),
     )
 
-    user_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'), nullable=True) # Nullable temporarily for migration
-    user: Mapped["User | None"] = relationship(back_populates="measurements")
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    user: Mapped["User"] = relationship(back_populates="measurements")
     id: Mapped[int] = mapped_column(primary_key=True)
     weight_kg: Mapped[Decimal] = mapped_column(Numeric(5, 2))
     height_cm: Mapped[Decimal] = mapped_column(Numeric(5, 2))
@@ -101,8 +102,10 @@ class WorkoutPlan(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'), index=True)
     goal: Mapped[str] = mapped_column(String(20))
+    template_description: Mapped[str | None] = mapped_column(Text)
+    selection_rule: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(20), default='active', server_default='active')
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -149,6 +152,8 @@ class PlanItem(Base):
     position: Mapped[int] = mapped_column(Integer)
     exercise_name: Mapped[str] = mapped_column(String(150))
     instructions: Mapped[str] = mapped_column(Text)
+    image_url: Mapped[str | None] = mapped_column(Text)
+    video_url: Mapped[str | None] = mapped_column(Text)
     sets: Mapped[int] = mapped_column(Integer)
     reps: Mapped[int | None] = mapped_column(Integer, nullable=True)
     duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -166,7 +171,7 @@ class WorkoutLog(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
     session_id: Mapped[int] = mapped_column(ForeignKey('workout_sessions.id'))
     activity_date: Mapped[date] = mapped_column(Date)
     completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

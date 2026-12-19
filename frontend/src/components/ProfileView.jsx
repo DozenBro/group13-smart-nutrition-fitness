@@ -10,7 +10,7 @@ const ACTIVITY_OPTIONS = [
   { value: 'very_active', label: 'Very active (intense daily exercise)' },
 ];
 
-export default function ProfileView({ onSessionExpired }) {
+export default function ProfileView() {
   const [savedProfile, setSavedProfile] = useState(null);
   const [ageYears, setAgeYears] = useState('');
   const [sex, setSex] = useState('');
@@ -31,10 +31,6 @@ export default function ProfileView({ onSessionExpired }) {
       setSex(data.sex_for_equation || '');
       setActivityLevel(data.activity_level || '');
     } catch (e) {
-      if (e.status === 401) {
-        onSessionExpired();
-        return;
-      }
       setLoadError(e.message || 'Unable to load profile.');
     } finally {
       setLoading(false);
@@ -72,10 +68,6 @@ export default function ProfileView({ onSessionExpired }) {
       setSavedProfile(updated);
       setMessage('Profile saved. Refresh the page to verify persistence.');
     } catch (e) {
-      if (e.status === 401) {
-        onSessionExpired();
-        return;
-      }
       setError(e.message || 'Unable to save profile.');
     } finally {
       setSaving(false);

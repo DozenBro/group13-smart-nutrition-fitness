@@ -1,3 +1,9 @@
+from passlib.hash import bcrypt
+
+from backend.database import SessionLocal
+from backend.models import User
+
+
 def register(client, email='alice@example.com', password='AlicePass123!'):
     return client.post('/api/auth/register', json={'email': email, 'password': password})
 
@@ -43,8 +49,40 @@ def test_register_rejects_admin_role_attempt(client):
 
 
 def test_register_rejects_short_password(client):
-    response = register(client, password='short')
+    response = register(client, password='Q7pZ3')
     assert response.status_code == 422
+    assert 'Q7pZ3' not in response.text
+
+
+def test_password_validation_rejects_nul_without_echoing_input(client):
+    for submit in (register, login):
+        response = submit(client, password='InvalidSecret\x00Value')
+        assert response.status_code == 422
+        assert 'InvalidSecret' not in response.text
+        assert response.json()['detail'][0]['loc'] == ['body', 'password']
+
+
+def test_long_password_uses_all_characters(client):
+    password = 'é' * 127 + 'A'
+    assert register(client, password=password).status_code == 201
+    assert login(client, password=password).status_code == 200
+    assert login(client, password=password[:-1] + 'B').status_code == 401
+
+
+def test_login_accepts_existing_bcrypt_account(client):
+    with SessionLocal.begin() as session:
+        session.add(User(email='alice@example.com', password_hash=bcrypt.hash('AlicePass123!')))
+
+    assert login(client).status_code == 200
+
+
+def test_unseeded_demo_account_rejects_login(client):
+    with SessionLocal.begin() as session:
+        session.add(User(email='demo@example.com', password_hash='placeholder_hash_for_demo'))
+
+    response = login(client, email='demo@example.com', password='Demo123!')
+    assert response.status_code == 401
+    assert response.json()['detail'] == 'Invalid credentials.'
 
 
 def test_login_returns_token(client):

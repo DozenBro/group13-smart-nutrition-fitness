@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -23,7 +25,7 @@ from .health_api import router as health_router
 from .admin import router as admin_router
 
 
-app = FastAPI(title='Group 13 · Measurement demo', version='0.1.0')
+app = FastAPI(title='Group 13 · Smart Nutrition & Fitness', version='0.1.0')
 app.include_router(auth_router)
 app.include_router(profiles_router)
 app.include_router(measurements_router)
@@ -31,6 +33,19 @@ app.include_router(health_router)
 app.include_router(workout_router)
 app.include_router(admin_router)
 SessionDependency = Annotated[Session, Depends(get_session)]
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, error):
+    if request.url.path not in ('/api/auth/register', '/api/auth/login'):
+        return await request_validation_exception_handler(request, error)
+
+    # Validation errors may include the complete request body, including credentials.
+    details = [
+        {key: entry[key] for key in ('loc', 'msg', 'type')}
+        for entry in error.errors()
+    ]
+    return JSONResponse(status_code=422, content={'detail': details})
 
 
 # Schema & Mapper

@@ -16,17 +16,6 @@ def normalize_email(value: str) -> str:
     return value.strip().lower()
 
 
-class RegisterInput(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
-
-    @field_validator('email')
-    @classmethod
-    def _normalize(cls, value: str) -> str:
-        return normalize_email(value)
-
-
 class LoginInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     email: EmailStr
@@ -36,6 +25,17 @@ class LoginInput(BaseModel):
     @classmethod
     def _normalize(cls, value: str) -> str:
         return normalize_email(value)
+
+    @field_validator('password')
+    @classmethod
+    def _check_password(cls, value: str) -> str:
+        if '\x00' in value:
+            raise ValueError('Password cannot contain a null character.')
+        return value
+
+
+class RegisterInput(LoginInput):
+    password: str = Field(min_length=8, max_length=128)
 
 
 class UserOutput(BaseModel):

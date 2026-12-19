@@ -64,6 +64,9 @@ def login(data: LoginInput, session: SessionDependency):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail='Invalid credentials.',
         )
+    # Recheck account status after password verification and hold the same row
+    # lock as the Admin operation until the new session has been committed.
+    session.refresh(user, with_for_update=True)
     if user.is_locked:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

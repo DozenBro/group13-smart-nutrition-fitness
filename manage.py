@@ -97,7 +97,7 @@ def database_url(config, name):
     return f'postgresql+psycopg://fitness:{config["password"]}@127.0.0.1:{PG_PORT}/{name}'
 
 
-def sync_catalog_seed():
+def sync_catalog_seed(*, fill_missing_exercises=False):
     import csv
     from decimal import Decimal
     from sqlalchemy import select
@@ -111,34 +111,40 @@ def sync_catalog_seed():
         if ex_path.exists():
             categories = {c.name: c for c in session.scalars(select(ExerciseCategory))}
             existing_ex = {e.name: e for e in session.scalars(select(Exercise))}
+            # Names can change in Admin. Only populate an empty catalog by default.
+            add_missing = not existing_ex or fill_missing_exercises
             exercises = json.loads(ex_path.read_text(encoding='utf-8')).get('exercises', [])
             for item in exercises:
+                row = existing_ex.get(item['name'])
+                if row is not None:
+                    if not row.image_url and item.get('image_url'):
+                        row.image_url = item['image_url']
+                    if not row.video_url and item.get('video_url'):
+                        row.video_url = item['video_url']
+                    continue
+                if not add_missing:
+                    continue
                 cat = categories.get(item['category'])
+                if cat is not None and not cat.is_active:
+                    continue
                 if cat is None:
                     cat = ExerciseCategory(name=item['category'])
                     session.add(cat)
                     session.flush()
                     categories[item['category']] = cat
-                row = existing_ex.get(item['name'])
-                if row is None:
-                    session.add(Exercise(
-                        name=item['name'],
-                        category_id=cat.id,
-                        equipment=item['equipment'],
-                        difficulty=item['difficulty'],
-                        instructions=item['instructions'],
-                        activity_unit=item['activity_unit'],
-                        goal_tags=','.join(item['goal_tags']),
-                        source=item['source'],
-                        image_url=item.get('image_url'),
-                        video_url=item.get('video_url'),
-                        review_status=item.get('review_status', 'approved'),
-                    ))
-                else:
-                    if not row.image_url and item.get('image_url'):
-                        row.image_url = item['image_url']
-                    if not row.video_url and item.get('video_url'):
-                        row.video_url = item['video_url']
+                session.add(Exercise(
+                    name=item['name'],
+                    category_id=cat.id,
+                    equipment=item['equipment'],
+                    difficulty=item['difficulty'],
+                    instructions=item['instructions'],
+                    activity_unit=item['activity_unit'],
+                    goal_tags=','.join(item['goal_tags']),
+                    source=item['source'],
+                    image_url=item.get('image_url'),
+                    video_url=item.get('video_url'),
+                    review_status=item.get('review_status', 'pending'),
+                ))
 
         if food_path.exists():
             existing_foods = {f.name: f for f in session.scalars(select(Food))}
@@ -170,7 +176,13 @@ def sync_catalog_seed():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['run', 'migrate', 'test', 'stop-db', 'create-admin', 'seed-demo'])
+    parser.add_argument(
+        '--fill-missing-exercises', action='store_true',
+        help='With seed-demo, add missing exercises by original name, including renamed samples.',
+    )
     args = parser.parse_args()
+    if args.fill_missing_exercises and args.action != 'seed-demo':
+        parser.error('--fill-missing-exercises requires seed-demo.')
     os.chdir(ROOT)
     
     if args.action == 'stop-db':
@@ -196,6 +208,10 @@ def main():
         with SessionLocal() as session:
             existing = session.query(User).filter(User.email == 'admin@example.com').first()
             if existing:
+                if existing.role != 'admin':
+                    raise SystemExit('admin@example.com belongs to a non-Admin account. Use another Admin account.')
+                if existing.is_locked:
+                    raise SystemExit('admin@example.com is locked. Ask another Admin to unlock it.')
                 print("  Admin already exists.")
             else:
                 admin = User(
@@ -211,7 +227,7 @@ def main():
                 print("   Password: Admin123!")
 
     elif args.action == 'seed-demo':
-        sync_catalog_seed()
+        sync_catalog_seed(fill_missing_exercises=args.fill_missing_exercises)
         from decimal import Decimal
         from backend.auth_utils import get_password_hash
         from backend.models import Measurement, User
@@ -262,4 +278,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-    

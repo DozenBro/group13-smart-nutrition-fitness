@@ -32,7 +32,9 @@ def lock_user(
     admin: AdminDependency,
     session: SessionDependency,
 ):
-    target = session.get(User, user_id)
+    if admin.id == user_id:
+        raise HTTPException(403, 'You cannot lock your own account.')
+    target = session.get(User, user_id, with_for_update=True, populate_existing=True)
     if target is None:
         raise HTTPException(404, 'User not found.')
     target.is_locked = True
@@ -55,7 +57,7 @@ def unlock_user(
     admin: AdminDependency,
     session: SessionDependency,
 ):
-    target = session.get(User, user_id)
+    target = session.get(User, user_id, with_for_update=True, populate_existing=True)
     if target is None:
         raise HTTPException(404, 'User not found.')
     target.is_locked = False

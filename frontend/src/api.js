@@ -1,14 +1,23 @@
 const TOKEN_KEY = 'g13_auth_token';
+export const sessionEvents = new EventTarget();
 
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  return sessionStorage.getItem(TOKEN_KEY);
 }
 
 export function setToken(token) {
-  localStorage.setItem(TOKEN_KEY, token);
+  sessionStorage.setItem(TOKEN_KEY, token);
 }
 
 export function clearToken() {
+  sessionStorage.removeItem(TOKEN_KEY);
+}
+
+// Migrate the previous shared session once. Each tab then owns its login.
+export function migrateLegacyToken() {
+  const legacyToken = localStorage.getItem(TOKEN_KEY);
+  if (!legacyToken) return;
+  if (!getToken()) setToken(legacyToken);
   localStorage.removeItem(TOKEN_KEY);
 }
 
@@ -24,13 +33,17 @@ export async function request(path, options = {}) {
 
   const response = await fetch(path, { ...options, headers });
 
-  if (response.status === 204) {
-    return null;
+  const body = response.status === 204 ? null : await response.json().catch(() => ({}));
+  if (token !== getToken()) {
+    throw new Error('The session changed while this request was in progress.');
   }
 
-  const body = await response.json().catch(() => ({}));
-
   if (!response.ok) {
+    if (token && response.status === 401) {
+      clearToken();
+      sessionEvents.dispatchEvent(new Event('expired'));
+    }
+
     let message = 'The request failed. Please try again.';
     if (Array.isArray(body.detail) && body.detail.length > 0) {
       const first = body.detail[0];

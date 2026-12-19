@@ -3,7 +3,7 @@ import { adminApi } from '../api';
 import { formatVietnamDateTime } from '../dateUtils';
 import AdminExerciseCatalog from './AdminExerciseCatalog';
 
-export default function AdminView({ currentUser, onSessionExpired }) {
+export default function AdminView({ currentUser }) {
   const [section, setSection] = useState('accounts');
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,10 +19,6 @@ export default function AdminView({ currentUser, onSessionExpired }) {
     try {
       setUsers(await adminApi.listUsers());
     } catch (e) {
-      if (e.status === 401) {
-        onSessionExpired();
-        return;
-      }
       setLoadError(e.message || 'Unable to load accounts.');
     } finally {
       setLoading(false);
@@ -49,10 +45,6 @@ export default function AdminView({ currentUser, onSessionExpired }) {
           : `Unlocked account ${updated.email}.`
       );
     } catch (e) {
-      if (e.status === 401) {
-        onSessionExpired();
-        return;
-      }
       setError(e.message || 'Unable to update account status.');
     } finally {
       setBusyId(null);
