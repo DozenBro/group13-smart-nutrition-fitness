@@ -1,11 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, Check, Flame, Play, SlidersHorizontal } from 'lucide-react';
 import { workoutApi } from '../api';
-
-const GOAL_OPTIONS = [
-  { value: 'weight_loss', label: 'Weight loss (4 sessions/week)', short: 'Weight loss' },
-  { value: 'muscle_gain', label: 'Muscle gain (4 sessions/week)', short: 'Muscle gain' },
-  { value: 'maintenance', label: 'Maintenance (3 sessions/week)', short: 'Maintenance' },
-];
+import { formatDate } from '../dateUtils';
+import { useRefreshOnFocus } from '../useSnapshot';
+import Modal from './Modal';
+import {
+  ExerciseModal, ExerciseThumb, GOAL_OPTIONS, formatGoalLabel, formatPrescription, parseExerciseInstructions,
+} from './ExerciseGuide';
 
 const DIFFICULTY_OPTIONS = [
   { value: 'beginner', label: 'Beginner' },
@@ -15,287 +16,13 @@ const DIFFICULTY_OPTIONS = [
 
 const CATALOG_PAGE_SIZE = 24;
 
-function formatGoalLabel(goal) {
-  return GOAL_OPTIONS.find((opt) => opt.value === goal)?.short || goal.replace('_', ' ');
-}
-
-function parseExerciseInstructions(raw) {
-  if (!raw) {
-    return { target: null, intensity: null, shortIntensity: null, body: '' };
-  }
-  const text = String(raw).trim();
-  const match = text.match(/^\[([^\]]+)\]\s*\n?([\s\S]*)$/);
-  if (!match) {
-    return { target: null, intensity: null, shortIntensity: null, body: text };
-  }
-
-  let target = null;
-  let intensity = null;
-  for (const part of match[1].split('|')) {
-    const clean = part.trim();
-    const targetMatch = clean.match(/^Target:\s*(.+)$/i);
-    if (targetMatch) {
-      target = targetMatch[1].trim();
-      continue;
-    }
-    const intensityMatch = clean.match(/^Intensity:\s*(.+)$/i);
-    if (intensityMatch) {
-      intensity = intensityMatch[1].trim();
-    }
-  }
-
-  const shortIntensity = intensity ? intensity.split('(')[0].trim() : null;
-  return {
-    target,
-    intensity,
-    shortIntensity,
-    body: match[2].trim(),
-  };
-}
-
-function toYouTubeEmbedUrl(url) {
-  if (!url) return null;
-  try {
-    const u = new URL(url);
-    if (u.hostname.includes('youtu.be')) {
-      const id = u.pathname.split('/').filter(Boolean)[0];
-      return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : null;
-    }
-    if (u.hostname.includes('youtube.com')) {
-      if (u.pathname.startsWith('/embed/')) return url;
-      if (u.pathname.startsWith('/shorts/')) {
-        const id = u.pathname.split('/').filter(Boolean)[1];
-        return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : null;
-      }
-      const id = u.searchParams.get('v');
-      return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : null;
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-function isYouTubeUrl(url) {
-  if (!url) return false;
-  try {
-    const host = new URL(url).hostname;
-    return host.includes('youtube.com') || host.includes('youtu.be');
-  } catch {
-    return false;
-  }
-}
-
-function formatPrescription(item) {
-  const volume =
-    item.reps != null
-      ? `${item.sets} sets × ${item.reps} reps`
-      : `${item.sets} sets × ${item.duration_seconds}s`;
-  return { volume, rest: `Rest ${item.rest_seconds}s` };
-}
-
-function ExerciseThumb({ src, alt, className, onClick, hasVideo }) {
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
-
-  const content =
-    src && !failed ? (
-      <img
-        className="exercise-thumb-img"
-        src={src}
-        alt={alt}
-        loading="lazy"
-        onError={() => setFailed(true)}
-      />
-    ) : (
-      <div className="exercise-thumb-placeholder" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M6.5 7v10M17.5 7v10M4 9v6M20 9v6M6.5 12h11" strokeLinecap="round" />
-        </svg>
-      </div>
-    );
-
-  if (!onClick) {
-    return <div className={`exercise-thumb-wrap ${className || ''}`}>{content}</div>;
-  }
-
-  return (
-    <button
-      type="button"
-      className={`exercise-thumb-btn ${className || ''}`}
-      onClick={onClick}
-      aria-label={`View ${alt} details`}
-      title={`View ${alt}`}
-    >
-      {content}
-      {hasVideo && <span className="thumb-play-badge" aria-hidden="true">▶</span>}
-    </button>
-  );
-}
-
-function ExerciseModal({ item, initialTab, onClose }) {
-  const hasVideo = Boolean(item?.video_url);
-  const hasImage = Boolean(item?.image_url);
-  const [mediaTab, setMediaTab] = useState(
-    initialTab === 'video' && hasVideo ? 'video' : hasImage ? 'photo' : hasVideo ? 'video' : 'none'
-  );
-  const [photoFailed, setPhotoFailed] = useState(false);
-
-  useEffect(() => {
-    setPhotoFailed(false);
-    if (initialTab === 'video' && hasVideo) {
-      setMediaTab('video');
-    } else if (hasImage) {
-      setMediaTab('photo');
-    } else if (hasVideo) {
-      setMediaTab('video');
-    } else {
-      setMediaTab('none');
-    }
-  }, [item, initialTab, hasImage, hasVideo]);
-
-  useEffect(() => {
-    if (!item) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [item, onClose]);
-
-  if (!item) return null;
-
-  const parsed = parseExerciseInstructions(item.instructions);
-  const embedUrl = toYouTubeEmbedUrl(item.video_url);
-  const externalLabel = isYouTubeUrl(item.video_url) ? 'Open on YouTube ↗' : 'Open video in new tab ↗';
-
-  return (
-    <div
-      className="video-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="exercise-modal-title"
-      onClick={onClose}
-    >
-      <div className="video-modal exercise-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <div>
-            <h3 id="exercise-modal-title" className="modal-title">{item.title}</h3>
-            {item.subtitle && <p className="metric-sub modal-subtitle">{item.subtitle}</p>}
-          </div>
-          <button type="button" className="secondary" onClick={onClose} aria-label="Close dialog">
-            ✕ Close
-          </button>
-        </div>
-
-        <div className="chip-row modal-chips">
-          {item.prescription && (
-            <>
-              <span className="meta-chip accent">{item.prescription.volume}</span>
-              <span className="meta-chip">{item.prescription.rest}</span>
-            </>
-          )}
-          {parsed.target && <span className="meta-chip">Target: {parsed.target}</span>}
-          {parsed.intensity && <span className="meta-chip">Intensity: {parsed.intensity}</span>}
-          {item.category && <span className="meta-chip">{item.category}</span>}
-          {item.difficulty && <span className={`meta-chip difficulty-${item.difficulty}`}>{item.difficulty}</span>}
-          {item.equipment && <span className="meta-chip">Equipment: {item.equipment}</span>}
-          {(item.goal_tags || []).map((tag) => (
-            <span key={tag} className="meta-chip subtle">{formatGoalLabel(tag)}</span>
-          ))}
-        </div>
-
-        {hasImage && hasVideo && (
-          <div className="tabs modal-media-tabs">
-            <button
-              type="button"
-              className={mediaTab === 'video' ? 'tab active' : 'tab'}
-              onClick={() => setMediaTab('video')}
-            >
-              ▶ Video demo
-            </button>
-            <button
-              type="button"
-              className={mediaTab === 'photo' ? 'tab active' : 'tab'}
-              onClick={() => setMediaTab('photo')}
-            >
-              Photo preview
-            </button>
-          </div>
-        )}
-
-        {mediaTab === 'video' && hasVideo && (
-          <div className="modal-media-stage">
-            {embedUrl ? (
-              <div className="video-frame-wrap">
-                <iframe
-                  src={embedUrl}
-                  title={item.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <video className="video-player" src={item.video_url} controls autoPlay />
-            )}
-            <div className="video-fallback-bar">
-              <span className="metric-sub">
-                Video unavailable in player? Some providers restrict embedding.
-              </span>
-              <a
-                href={item.video_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="external-video-link"
-              >
-                {externalLabel}
-              </a>
-            </div>
-          </div>
-        )}
-
-        {mediaTab === 'photo' && hasImage && (
-          <div className="modal-photo-stage">
-            {!photoFailed ? (
-              <img
-                src={item.image_url}
-                alt={item.title}
-                className="modal-photo"
-                onError={() => setPhotoFailed(true)}
-              />
-            ) : (
-              <p className="empty">Preview image could not be loaded.</p>
-            )}
-          </div>
-        )}
-
-        {parsed.body && (
-          <div className="modal-instructions">
-            <h4>How to perform</h4>
-            <p>{parsed.body}</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export default function WorkoutsView({ user }) {
   const [plan, setPlan] = useState(null);
   const [streak, setStreak] = useState(null);
   const [goal, setGoal] = useState('weight_loss');
-  const [selectedDay, setSelectedDay] = useState('all');
+  const [selectedDay, setSelectedDay] = useState(null);
+  const [changing, setChanging] = useState(false);
+  const catalogRequest = useRef(0);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -334,13 +61,14 @@ export default function WorkoutsView({ user }) {
         const current = await workoutApi.getCurrentPlan();
         setPlan(current);
         setGoal(current.goal);
-        setSelectedDay((prev) =>
-          prev !== 'all' && current.sessions.some((s) => s.id === prev) ? prev : 'all'
-        );
+        setSelectedDay(prev => {
+          if (prev === 'all' || current.sessions.some(session => session.id === prev)) return prev;
+          return current.sessions.find(session => !session.completed)?.id ?? 'all';
+        });
       } catch (e) {
         if (e.status === 404) {
           setPlan(null);
-          setSelectedDay('all');
+          setSelectedDay(null);
         } else {
           throw e;
         }
@@ -358,6 +86,7 @@ export default function WorkoutsView({ user }) {
     difficultyValue = filterDiff,
     goalValue = filterGoal
   ) {
+    const request = ++catalogRequest.current;
     setCatalogLoading(true);
     setCatalogError('');
     try {
@@ -367,12 +96,14 @@ export default function WorkoutsView({ user }) {
         goal: goalValue || undefined,
         limit: 200,
       });
+      if (request !== catalogRequest.current) return;
       setExercises(data);
       setVisibleCount(CATALOG_PAGE_SIZE);
     } catch (e) {
+      if (request !== catalogRequest.current) return;
       setCatalogError(e.message || 'Unable to load exercises.');
     } finally {
-      setCatalogLoading(false);
+      if (request === catalogRequest.current) setCatalogLoading(false);
     }
   }
 
@@ -386,6 +117,11 @@ export default function WorkoutsView({ user }) {
     }
   }, [showCatalog, filterCat, filterDiff, filterGoal]);
 
+  useRefreshOnFocus(() => {
+    loadWorkoutData();
+    if (showCatalog) loadExercises();
+  }, loading || creating || !!completingId || changing || !!modalState);
+
   async function handleGeneratePlan(event) {
     event.preventDefault();
     if (creating) return;
@@ -395,7 +131,8 @@ export default function WorkoutsView({ user }) {
     try {
       const created = await workoutApi.createPlan(goal);
       setPlan(created);
-      setSelectedDay('all');
+      setSelectedDay(created.sessions[0]?.id ?? 'all');
+      setChanging(false);
       setMessage(`Generated new ${formatGoalLabel(goal).toLowerCase()} workout plan.`);
     } catch (e) {
       setError(e.message || 'Unable to generate workout plan.');
@@ -479,7 +216,6 @@ export default function WorkoutsView({ user }) {
 
   const totalSessions = plan?.sessions?.length || 0;
   const completedSessions = plan?.sessions?.filter((s) => s.completed).length || 0;
-  const progressPct = totalSessions > 0 ? Math.round((completedSessions / totalSessions) * 100) : 0;
 
   const displayedSessions = useMemo(() => {
     if (!plan) return [];
@@ -502,123 +238,68 @@ export default function WorkoutsView({ user }) {
   const visibleExercises = filteredExercises.slice(0, visibleCount);
   const hasCatalogFilters = Boolean(filterCat || filterDiff || filterGoal || searchQuery.trim());
 
+  const generator = (
+    <form onSubmit={handleGeneratePlan} className="generator">
+      <p>Goals set the session template. Exercise selection does not use age or health history.</p>
+      <label htmlFor="workout-goal">Workout goal</label>
+      <select id="workout-goal" value={goal} onChange={event => setGoal(event.target.value)} disabled={creating}>
+        {GOAL_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+      </select>
+      {plan && <p className="warning">This replaces your active plan. Recorded activity still counts toward your streak.</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <button type="submit" disabled={creating || loading}>
+        {creating ? 'Generating…' : plan ? 'Replace with new plan' : 'Generate workout plan'}
+      </button>
+    </form>
+  );
+
   return (
     <div className="stack">
-      <section className="workout-hero-grid" aria-label="Workout overview and generator">
-        <div className="metric-card">
-          <span className="metric-label">Activity streak</span>
-          <strong className="metric-value">
-            {streak ? `${streak.current_streak} day${streak.current_streak === 1 ? '' : 's'}` : '—'}
-          </strong>
-          <div>
-            {streak?.active_today ? (
-              <span className="badge active">Active today</span>
-            ) : (
-              <span className="metric-sub">
-                {streak?.last_active_date
-                  ? `Last active: ${streak.last_active_date}`
-                  : 'Complete a workout or meal to start your streak'}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="metric-card">
-          <span className="metric-label">Weekly Progress</span>
-          <strong className="metric-value">
-            {plan ? `${completedSessions} / ${totalSessions}` : '—'}
-          </strong>
-          {plan ? (
-            <>
-              <div
-                className="progress-track"
-                role="progressbar"
-                aria-valuenow={progressPct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Workout plan completion progress"
-              >
-                <div className="progress-fill" style={{ width: `${progressPct}%` }} />
-              </div>
-              <span className="metric-sub">
-                {formatGoalLabel(plan.goal)} · {progressPct}% completed
-              </span>
-            </>
-          ) : (
-            <span className="metric-sub">Generate a plan to track weekly sessions</span>
-          )}
-        </div>
-
-        <form className="metric-card workout-goal-card" onSubmit={handleGeneratePlan}>
-          <label htmlFor="workout-goal" className="metric-label">Workout Goal</label>
-          <select
-            id="workout-goal"
-            value={goal}
-            onChange={(e) => setGoal(e.target.value)}
-            disabled={creating}
-          >
-            {GOAL_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-          <button type="submit" disabled={creating || loading}>
-            {creating ? 'Generating…' : plan ? 'Replace with new plan' : 'Generate workout plan'}
+      <header className="page-head">
+        <h1>{showCatalog ? 'Exercise catalog' : 'Workouts'}</h1>
+        <div className="heading-actions">
+          <button className="secondary" onClick={() => { setShowCatalog(!showCatalog); setMessage(''); }}>
+            <BookOpen size={16} /> {showCatalog ? 'Back to workouts' : 'Browse exercises'}
           </button>
-        </form>
-      </section>
-
-      {error && <p role="alert" className="error">{error}</p>}
-      {message && <p role="status" className="success">{message}</p>}
-
-      <section aria-labelledby="plan-title">
-        <div className="section-heading">
-          <div>
-            <h2 id="plan-title">Active workout plan</h2>
-            {plan && (
-              <p className="metric-sub plan-summary-line">
-                <strong>Goal:</strong> {formatGoalLabel(plan.goal)} · <strong>Template:</strong> {plan.template}
-              </p>
-            )}
-          </div>
-          <div className="heading-actions">
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => setShowCatalog((v) => !v)}
-            >
-              {showCatalog ? 'Hide exercise catalog' : 'Browse exercises'}
-            </button>
-            <button type="button" className="secondary" onClick={loadWorkoutData} disabled={loading}>
-              Reload
-            </button>
-          </div>
+          {plan && !showCatalog && !loadFailed && <button disabled={loading || !!completingId}
+            onClick={() => { setGoal(plan.goal); setError(''); setChanging(true); }}>
+            <SlidersHorizontal size={16} /> Change goal
+          </button>}
         </div>
-
-        {loading ? (
-          <p role="status">Loading workout plan…</p>
-        ) : loadFailed ? (
-          <div className="missing-prompt">
-            <p className="empty">Could not load your workout plan from the server.</p>
-            <button type="button" className="secondary" onClick={loadWorkoutData}>
-              Try again
-            </button>
-          </div>
-        ) : !plan ? (
-          <p className="empty">No active workout plan yet. Choose a goal above and click Generate.</p>
-        ) : (
-          <>
+      </header>
+      {changing && <Modal title="Change goal" onClose={() => { setChanging(false); setError(''); }} busy={creating}>
+        {generator}
+      </Modal>}
+      {!showCatalog && (loading ? <p role="status">Loading workout plan…</p> : loadFailed ?
+        <section><p role="alert" className="error">{error}</p>
+          <button className="secondary" onClick={loadWorkoutData}>Retry</button>
+        </section> : !plan ?
+        <section className="profile"><h2>Build your workout plan</h2>{generator}</section> :
+        <>
+          <section className="plan-overview">
+            <div><small>Active plan</small><h2>{formatGoalLabel(plan.goal)}</h2></div>
+            <div><strong>{completedSessions} / {totalSessions} sessions</strong>
+              <progress aria-label="Plan progress" max={totalSessions} value={completedSessions} />
+            </div>
+            <div><strong><Flame className="flame" size={17} /> {streak.current_streak} day streak</strong>
+              <small>{streak.active_today ? 'Active today' : streak.last_active_date ? 'Last active ' + formatDate(streak.last_active_date) : 'No activity yet'}</small>
+            </div>
+          </section>
+          {error && !changing && <p className="error" role="alert">{error}</p>}
+          {message && <p className="success" role="status">{message}</p>}
+          <section className="training">
             {plan.selection_rule && (
               <details className="rule-details">
                 <summary>How this plan was built</summary>
-                <p>{plan.selection_rule}</p>
+                <p>{plan.template} · {plan.selection_rule}</p>
+                <p>Goals set the session template. Exercise selection does not use age or health history.</p>
               </details>
             )}
 
-            <div className="day-selector-bar" role="tablist" aria-label="Filter workout days">
+            <div className="day-selector-bar" role="group" aria-label="Filter workout days">
               <button
                 type="button"
-                role="tab"
-                aria-selected={selectedDay === 'all'}
+                aria-pressed={selectedDay === 'all'}
                 className={selectedDay === 'all' ? 'day-pill active' : 'day-pill'}
                 onClick={() => setSelectedDay('all')}
               >
@@ -628,8 +309,7 @@ export default function WorkoutsView({ user }) {
                 <button
                   key={s.id}
                   type="button"
-                  role="tab"
-                  aria-selected={selectedDay === s.id}
+                  aria-pressed={selectedDay === s.id}
                   className={[
                     'day-pill',
                     selectedDay === s.id ? 'active' : '',
@@ -639,7 +319,7 @@ export default function WorkoutsView({ user }) {
                     .join(' ')}
                   onClick={() => setSelectedDay(s.id)}
                 >
-                  {s.completed ? '✓ ' : ''}Day {s.day_number}: {s.title}
+                  {s.completed && <Check size={15} />}Day {s.day_number}
                 </button>
               ))}
             </div>
@@ -656,11 +336,10 @@ export default function WorkoutsView({ user }) {
                       <h3 className="session-title">{s.title}</h3>
                     </div>
                     {s.completed ? (
-                      <span className="badge active">✓ Completed</span>
+                      <span className="badge active"><Check size={15} /> Completed</span>
                     ) : (
                       <button
                         type="button"
-                        className="secondary"
                         disabled={completingId !== null}
                         onClick={() => handleComplete(s.id)}
                       >
@@ -722,7 +401,7 @@ export default function WorkoutsView({ user }) {
                                   className="secondary compact-btn video-action-btn"
                                   onClick={() => openPlanItemModal(s, item, 'video')}
                                 >
-                                  ▶ Watch video
+                                  <Play size={14} /> Watch video
                                 </button>
                               )}
                             </div>
@@ -734,10 +413,9 @@ export default function WorkoutsView({ user }) {
                 </article>
               ))}
             </div>
-          </>
-        )}
-      </section>
-
+          </section>
+        </>
+      )}
       {showCatalog && (
         <section aria-labelledby="catalog-title">
           <div className="section-heading">
@@ -856,7 +534,7 @@ export default function WorkoutsView({ user }) {
                               className="secondary compact-btn video-action-btn"
                               onClick={() => openCatalogModal(ex, 'video')}
                             >
-                              ▶ Watch video
+                              <Play size={14} /> Watch video
                             </button>
                           )}
                         </div>
@@ -889,11 +567,8 @@ export default function WorkoutsView({ user }) {
         </section>
       )}
 
-      <ExerciseModal
-        item={modalState?.item || null}
-        initialTab={modalState?.initialTab || 'photo'}
-        onClose={() => setModalState(null)}
-      />
+      {modalState && <ExerciseModal item={modalState.item} initialTab={modalState.initialTab}
+        onClose={() => setModalState(null)} />}
     </div>
   );
 }

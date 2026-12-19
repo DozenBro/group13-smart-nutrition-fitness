@@ -1,4 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { BookOpen, Check, SlidersHorizontal } from 'lucide-react';
+import { useRefreshOnFocus } from '../useSnapshot';
+import { formatDate, kcal } from '../dateUtils';
+import Modal from './Modal';
 import { healthApi, mealApi, workoutApi } from '../api';
 import { FoodImage, money } from './FoodImage';
 
@@ -14,10 +18,15 @@ export default function MealsView({ onNavigate }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [noMatch, setNoMatch] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [failed, setFailed] = useState(false);
   const plan = plans[index];
+  const active = plans[0]?.can_complete;
+  useRefreshOnFocus(load, !!busy || editing || index !== 0 || (!active && !failed));
 
   async function load() {
     setBusy('load');
+    setFailed(false);
     setError('');
     setNotice('');
     try {
@@ -33,7 +42,7 @@ export default function MealsView({ onNavigate }) {
         setBudget(String(history[0].budget_vnd));
         setPreference(history[0].preference);
       }
-    } catch (e) { setError(e.message); }
+    } catch (e) { setFailed(true); setError(e.message); }
     finally { setBusy(''); }
   }
 
@@ -52,6 +61,7 @@ export default function MealsView({ onNavigate }) {
         setNotice(saved.detail + (plan ? ' Your saved plan is unchanged.' : ''));
         return;
       }
+      setEditing(false);
       setPlans([saved, ...plans.map(row => ({ ...row, can_complete: false }))]);
       setIndex(0);
       setNotice('Saved a new plan for today.');
@@ -87,77 +97,107 @@ export default function MealsView({ onNavigate }) {
       setPlans(plans.map(row => row.id === plan.id ? { ...row, items } : row));
       setNoMatch(false);
       setNotice(saved.already_completed ? 'Meal already recorded.' : 'Meal recorded.');
-    } catch (e) { setError(e.message); }
-    finally { setBusy(''); }
+    } catch (e) {
+      if (e.status === 409) await load();
+      setError(e.status === 409 ? 'The plan changed. Your meals have been refreshed.' : e.message);
+    } finally { setBusy(''); }
   }
 
   if (busy === 'load') return <p role="status">Loading your meals…</p>;
   const missing = !estimate?.measurement_id;
   const needsProfile = estimate?.tdee_missing_fields?.length > 0;
 
+  if (failed) return <section><p className="error" role="alert">{error}</p>
+    <button className="secondary" onClick={load}>Retry</button></section>;
+
+  function preferences(open) {
+    setEditing(open);
+    setError('');
+    setNotice('');
+    setNoMatch(false);
+    setPreference(plans[0]?.preference || 'none');
+    setBudget(String(plans[0]?.budget_vnd ?? 150000));
+  }
+
+  const feedback = <>
+    {error && <p className="error" role="alert">{error}</p>}
+    {notice && <p className={noMatch ? 'warning' : 'success'} role="status">{notice}</p>}
+  </>;
+  const generator = estimate?.tdee ? (
+    <form className="generator" onSubmit={generate}>
+      <p>Three different dishes within ±10% of your estimated TDEE ({kcal(estimate.tdee)} kcal). Workout goals do not change this target.</p>
+      <label htmlFor="meal-budget">Daily budget (VND)</label>
+      <input id="meal-budget" required type="number" min="1" max="2147483647" step="1"
+        disabled={!!busy} value={budget} onChange={e => setBudget(e.target.value)} />
+      <label htmlFor="meal-pref">Preference</label>
+      <select id="meal-pref" disabled={!!busy} value={preference} onChange={e => setPreference(e.target.value)}>
+        <option value="none">No preference</option>
+        <option value="vegetarian">Vegetarian</option>
+      </select>
+      {active && <p className="warning">Your previous plan becomes read-only. Meals already logged still count today.</p>}
+      {editing && feedback}
+      <button disabled={!!busy}>{busy === 'generate' ? 'Finding meals…' : 'Generate plan'}</button>
+    </form>
+  ) : (
+    <div className="generator">
+      <p>{missing ? 'Save a measurement first.' : needsProfile ? 'Complete your health profile first.' : 'Check your latest measurement and profile.'}</p>
+      <button className="secondary" onClick={() => onNavigate(needsProfile ? 'profile' : 'measurements')}>
+        {needsProfile ? 'Open health profile' : 'Open progress'}
+      </button>
+    </div>
+  );
+
   return (
-    <div className="nutrition">
-      <section className="meal-controls">
-        <div className="meal-heading">
-          <h2>Daily meal planner</h2>
-          {streak != null && <strong className="meal-badge">Activity streak · {streak} {streak === 1 ? 'day' : 'days'}</strong>}
-          <button className="secondary" onClick={load} disabled={!!busy}>Reload</button>
+    <div className="stack nutrition">
+      <header className="page-head">
+        <h1>Meals</h1>
+        <div className="heading-actions">
+          <button className="secondary" onClick={() => onNavigate('foods')}><BookOpen size={16} /> Food catalog</button>
+          {active && <button onClick={() => preferences(true)} disabled={!!busy}><SlidersHorizontal size={16} /> Preferences</button>}
         </div>
-        {estimate?.tdee ? (
-          <form className="meal-fields" onSubmit={generate}>
-            <div className="energy-target">Estimated TDEE<strong>{estimate.tdee} kcal</strong></div>
-            <label>Daily budget (VND)
-              <input id="meal-budget" required type="number" min="1" max="2147483647" step="1"
-                value={budget} onChange={e => setBudget(e.target.value)} />
-            </label>
-            <label>Preference
-              <select id="meal-pref" value={preference} onChange={e => setPreference(e.target.value)}>
-                <option value="none">No preference</option>
-                <option value="vegetarian">Vegetarian</option>
-              </select>
-            </label>
-            <button disabled={!!busy}>{busy === 'generate' ? 'Finding meals…' : 'Generate plan'}</button>
-          </form>
-        ) : estimate && (
-          <div className="warning">
-            {missing ? 'Save a measurement first. ' : needsProfile ? 'Complete your health profile first. ' : 'Check your latest measurement and profile. '}
-            <button className="secondary" onClick={() => onNavigate(needsProfile ? 'profile' : 'measurements')}>
-              {needsProfile ? 'Open health profile' : 'Open dashboard'}
-            </button>
-          </div>
-        )}
-        {estimate?.tdee && <small>Three different dishes within ±10% of TDEE. Prices are estimates. Only the latest plan for today can be completed.</small>}
-        {error && <p className="error" role="alert">{error}</p>}
-        {notice && <p className={noMatch ? 'warning' : 'success'} role="status">{notice}</p>}
-      </section>
+      </header>
+      {editing ? <Modal title="Regenerate meals" onClose={() => preferences(false)} busy={!!busy}>
+        {generator}
+      </Modal> : feedback}
+      {!active && <section className="profile"><h2>Plan today’s meals</h2>{generator}</section>}
       {plan && (
         <section>
           <div className="meal-heading">
-            <h2>{plan.can_complete ? 'Today' : 'History'} · {plan.service_date}</h2>
+            <h2>{plan.can_complete ? 'Today’s plan' : 'History'} · {formatDate(plan.service_date)}</h2>
             {index > 0 && <button disabled={!!busy} className="secondary" onClick={() => { setIndex(index - 1); setNotice(''); }}>Newer plan</button>}
             {(more || index < plans.length - 1) && <button disabled={!!busy} className="secondary" onClick={older}>Older plan</button>}
           </div>
           <div className="meal-totals">
-            <strong>{plan.total_kcal} / {plan.target_kcal} kcal</strong>
-            <strong>{money(plan.total_price_vnd)} of {money(plan.budget_vnd)}</strong>
+            <div><span>Planned energy</span>
+              <strong>{kcal(plan.total_kcal)} / {kcal(plan.target_kcal)} kcal</strong>
+              <progress className="energy" aria-label="Planned energy" value={plan.total_kcal} max={plan.target_kcal} />
+            </div>
+            <div><span>Estimated cost</span>
+              <strong>{kcal(plan.total_price_vnd)} / {money(plan.budget_vnd)}</strong>
+              <progress aria-label="Budget used" value={plan.total_price_vnd} max={plan.budget_vnd} />
+            </div>
+          </div>
+          <div className="meal-heading plan-info">
             <span>{plan.preference === 'vegetarian' ? 'Vegetarian' : 'No preference'}</span>
             <span>{plan.items.filter(i => i.completed).length} of 3 complete</span>
+            {plan.can_complete ? <span>Activity streak · {streak} {streak === 1 ? 'day' : 'days'}</span>
+              : <span>Read-only</span>}
           </div>
           <div className="dish-grid">
             {plan.items.map(item => (
               <article className="dish" key={item.id}>
-                <FoodImage src={item.image_url} />
+                <FoodImage src={item.image_url} name={item.food_name} />
                 <div className="dish-info">
                   <strong className="slot">{item.slot}</strong>
                   <h3>{item.food_name}</h3>
                   <span>{item.quantity} × {item.portion_desc}</span>
-                  <b>{item.calories} kcal · {money(item.price_vnd)}</b>
+                  <b>{kcal(item.calories)} kcal · {money(item.price_vnd)}</b>
                   <details>
                     <summary>Nutrition & sources</summary>
                     <p>Protein {item.protein_g} g · Carbs {item.carbs_g} g · Fat {item.fat_g} g</p>
                     <p>{item.nutrition_source}</p><p>{item.price_source}</p>
                   </details>
-                  {item.completed ? <strong className="meal-badge">✓ Completed</strong>
+                  {item.completed ? <strong className="meal-badge"><Check size={16} /> Completed</strong>
                     : plan.can_complete && <button disabled={!!busy} onClick={() => complete(item)}>
                       {busy === item.id ? 'Saving…' : 'Mark complete'}
                     </button>}
@@ -165,7 +205,7 @@ export default function MealsView({ onNavigate }) {
               </article>
             ))}
           </div>
-          <small>Closest calorie total first, then lowest cost, then food IDs. Photos illustrate the main ingredient. Dates use Vietnam time.</small>
+          <small>Closest to TDEE first, then lowest cost, then food IDs. Prices and images are illustrative. Completion is final.</small>
         </section>
       )}
     </div>

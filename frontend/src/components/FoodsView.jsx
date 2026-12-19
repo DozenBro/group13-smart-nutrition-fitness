@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { foodApi } from '../api';
+import { kcal } from '../dateUtils';
 import { FoodImage, money } from './FoodImage';
 
 const PAGE = 12;
@@ -43,7 +44,7 @@ function FoodEditor({ food, busy, onCancel, onSave }) {
   );
 }
 
-export default function FoodsView({ isAdmin }) {
+export default function FoodsView({ isAdmin, onBack }) {
   const [foods, setFoods] = useState([]);
   const [filters, setFilters] = useState({});
   const [busy, setBusy] = useState(true);
@@ -98,7 +99,8 @@ export default function FoodsView({ isAdmin }) {
     <div className="nutrition">
       <section>
         <div className="meal-heading" id="catalog-heading">
-          <h2>Food catalog</h2>
+          <h1>Food catalog</h1>
+          {onBack && <button className="secondary" onClick={onBack}>Back to meals</button>}
           {isAdmin && !editing && <button disabled={busy} onClick={() => edit({ meal_slot: 'lunch', is_meal: true })}>Add food item</button>}
         </div>
         {isAdmin && editing && <FoodEditor food={editing} busy={busy} onCancel={() => edit(null)} onSave={save} />}
@@ -131,11 +133,11 @@ export default function FoodsView({ isAdmin }) {
         <div className="dish-grid">
           {foods.slice(0, PAGE).map(food => (
             <article key={food.id} className="dish">
-              <FoodImage src={food.image_url} />
+              <FoodImage src={food.image_url} name={food.name} />
               <div className="dish-info">
                 <strong className="slot">{food.is_meal ? 'Whole meal' : 'Catalog only'} · {food.meal_slot.replaceAll(',', ' / ')}</strong>
                 <h3>{food.name}</h3><span>{food.portion_desc}</span>
-                <b>{food.calories} kcal · {money(food.price_vnd)}</b>
+                <b>{kcal(food.calories)} kcal · {money(food.price_vnd)}</b>
                 <details>
                   <summary>Nutrition & sources</summary>
                   <p>Protein {food.protein_g} g · Carbs {food.carbs_g} g · Fat {food.fat_g} g</p>
