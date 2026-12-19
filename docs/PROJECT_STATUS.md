@@ -1,37 +1,255 @@
-# Project status and demo evidence
+# Implementation Status and Open Defects
 
-**3 December 2026.** The workout and food screens are on `main` at `5afbbf9`. A one-machine Edge run demonstrated workout generation and completion after loading the exercise catalog. The lead later reported a successful run on Thắng’s computer. See the Sprint 1 test record for its scope. [Merge commit](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/5afbbf96ed8d1f500317a211487d25b0d0fe7a92) · [Definition of Done](PROJECT_SPEC.md#definition-of-done)
+**Local verification after PR #19 · Base `48f1940` · Latest checked `main` at `d9a29fa`**
 
-**Local release decisions, 3 December.** Thắng’s computer passed installation, startup and the Sprint 1 Member/Admin flows, as reported by the project lead on 3 December. The run date, build and individual step logs were not supplied. Challenges are deferred. Meal generation remains implementation work. [Decision register](PROJECT_SPEC.md#open-decisions)
+**Local release decisions, 3 December.** Thắng’s computer passed installation, startup and the Sprint 1 Member/Admin flows, as reported by the project lead on 3 December. The run date, build and individual step logs were not supplied. Challenges are deferred. Meal generation remains implementation work. [Decision register](PROJECT_SPEC.md#decision-register)
 
 ## What can we demonstrate?
 
-The 29 November run used Edge, the application and a fresh, isolated PostgreSQL database on one machine.
-
-| Database state | Action in the app | Observed result |
+| Area | Demonstrated | Still open |
 | --- | --- | --- |
-| After migration and `manage.py seed-demo` only | Open Foods and request a `weight_loss` workout plan | The food list was empty. With zero exercises available, plan generation returned HTTP 422. |
-| After importing 150 exercises and 755 foods | Open both catalogs | Each screen showed the first 100 entries by default. |
-| Same imported data | Generate a `weight_loss` plan and mark one session complete | The plan had four sessions. Completing one produced a one-day streak. |
-| Same imported data | Set the maximum food price to 20,000 VND | The food screen returned entries within the price filter. |
+| Sprint 1 · Accounts and health | Member and Admin in separate tabs, profile, BMI, TDEE, history and recovery after failed requests. | Independent review of the worked examples and account rules on the submitted build. |
+| Sprint 2 · Workouts | Admin catalog, plans for three goals, completion, persistence and streak. | Individually review 40 exercises and check the demo media with a connection. |
+| Sprint 3 · Meals | The merged food catalog screen lists and filters imported foods. The 20,000 VND maximum-price filter worked in Edge. The CSV contains 60 curated foods and 695 USDA-derived entries. | Dietary tag corrections, catalog paging, Admin-only food management, meal planning and completion. [Sprint 3](sprints/SPRINT_3.md) |
 
-## Repository and verification
+For new findings, read [the reader review](#reader-review-findings). For assignments, see [next handoffs](#next-handoffs). The [main specification](PROJECT_SPEC.md#definition-of-done) defines when a story can be marked Done.
 
-PR #15 merged on 28 November. GitHub Actions succeeded on the merge commit. The 29 November local test run recorded **143 passed with one warning**. The browser observations above apply to that commit. [PR #15](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/15) · [CI run 46154159494](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/46154159494)
+## Repository and Verification
+
+- [GitHub Actions](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/48468176292) passed on `d9a29fa`. The committed tree of `48f1940` matched that version. The results below include later local changes.
+- **Backend and build.** `manage.py test` passed 156 tests with one Starlette/httpx deprecation warning. The Vite production build passed. The test guard rejected a mismatched database before cleanup.
+- **Edge and FastAPI.** Two accounts retained separate identities. Session retry, interrupted logout, failed reads and saves, lock/unlock, and the non-positive resting energy case behaved as described in the [Sprint 1 test record](testing/SPRINT_1_TEST_PLAN.md#verification-record). The main Member tabs fit widths of 320, 360 and 390 px. The Admin view was checked at 390 px.
+- **Workout.** Two imports retained 150 exercises. The three goals produced 4/4/3 sessions. A simulated 503 did not mark a session complete. A retry persisted after reload. For each of three sessions, two simultaneous requests returned 201 and 200 with one log. The same-day streak stayed at one. External media was blocked during the browser checks.
+- **Database.** Temporary PostgreSQL 18 passed a fresh setup, an upgrade from `c3d4e5f6a7b8`, a downgrade and another upgrade. Existing sample records survived. `alembic check` found no schema differences. The local demo was then upgraded to `e5f6a7b8c9d0`. Counts and checksums of the pre-existing columns matched across all 11 application tables.
+
+## Open Defects
+
+BUG-14 (food price range) and BUG-18 (incorrect dietary tags) remain with Sprint 3. See the original reports below. The food catalog still needs access control, validated filters and paging. [Sprint 3](sprints/SPRINT_3.md)
 
 ## Reader review findings
 
-On 3 December, the six sampled GitHub PRs (#2, #6, #9, #12, #14 and #15) each showed zero submitted reviews. Offline review is unknown. A teammate who reviewed a change can record the commit, what they checked and their conclusion. [Team review workflow](GIT_WORKFLOW.md)
+<a id="food-test-cleanup"></a>
+<a id="bug-19"></a>
 
-## Open defects
-
-| Gap affecting the handoff | Suggested owner and next check |
+| IDs | Current behavior |
 | --- | --- |
-| Workout access and food administration still need consistent session and role checks before acceptance. | Tuấn Anh and Đạt can align workout access with the shared session rules. Thắng can verify that only an Admin can change the food catalog. [Workout criteria](sprints/SPRINT_2.md) · [Food administration criteria](sprints/SPRINT_3.md) |
-| A dashboard estimate failure can obscure saved measurements. | Bảo can check that a Member still sees their saved history and a clear estimate status when the estimate is unavailable. [Dashboard criteria](sprints/SPRINT_1.md) |
-| The default screens expose only part of each catalog, and dietary labels need review before they guide meal choices. | Đạt and Thắng can verify access to entries beyond the first 100. Thắng and Tá Anh can check ingredient-based labels against the source data. [Data collection guide](data_sources_and_collection_guide.md) |
+| BUG-01, 12 | PR #19 uses the signed-in account for Workout and filters goals before limiting results. |
+| BUG-02, 09, 10, 15–17 | Tabs use separate storage. Responses from a previous session cannot replace the current account. The UI distinguishes failed reads from empty data and warns when logout cannot be confirmed. |
+| BUG-03 | The [shared pytest guard](../tests/conftest.py) checks the engine and both database settings before cleanup. Use `manage.py test`. |
+| BUG-04, 06–08, 19 | Login rechecks the locked account row before starting a session. New passwords use `bcrypt_sha256`. Validation rejects NUL and omits rejected values. A placeholder hash fails login cleanly. Existing bcrypt hashes retain their 72-byte limit. |
+| BUG-05 | An invalid energy result keeps the BMI and returns `tdee: null` with status 200. |
+| BUG-11, 13 | The migration restores measurement ownership and the history index. Workout plans and logs reference users. An import targeting an archived category returns 422. |
 
-## Next handoffs
+<details>
+<summary>Earlier checkpoints and original reports for BUG-01 through BUG-19</summary>
 
-- **Hưng with Bảo.** Prepare the local demo using the run reported on Thắng’s computer and repeat the affected checks after any release fixes. [Sprint 1 test record](testing/SPRINT_1_TEST_PLAN.md)
-- **Story owners and reviewers.** Record the outcome of each open check against its acceptance criterion and identify any decision that still needs the team. [Member assignments](PROJECT_SPEC.md#what-each-member-can-take-next) · [Definition of Done](PROJECT_SPEC.md#definition-of-done)
+These reports describe the versions under review at the time. Use the tables above for current status.
+
+- **29 November · merged code and tests.** The checked commit, `5afbbf9`, included the workout and food screens merged through PR #15 on 28 November. GitHub Actions succeeded on that commit. The local suite passed 143 tests with one warning. [PR #15](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/15) · [CI run 46154159494](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/46154159494)
+- **29 November · fresh database.** Edge used a freshly migrated, isolated PostgreSQL database. After only `manage.py seed-demo`, the food list was empty and generating a `weight_loss` plan returned HTTP 422 because there were no exercises.
+- **29 November · after importing both catalogs.** The imports supplied 150 exercises and 755 foods. Each catalog screen displayed the first 100 entries by default. A `weight_loss` plan contained four sessions. Marking one complete produced a streak of 1. The food screen filtered by a maximum price of 20,000 VND.
+- **3 December · review evidence.** All six sampled PRs (#2, #6, #9, #12, #14 and #15) had zero submitted GitHub reviews. Whether teammates reviewed them offline is unknown. The human second-machine run is still pending. [Team verification record](testing/SPRINT_1_TEST_PLAN.md#verification-record)
+
+### Earlier checkpoints
+
+- **26 November.** At that checkpoint, PR #15 (`9894ccc`) was still on a separate branch. GitHub main was `1661aab`, a README-only change from `cf6bfa0`. The application, migrations, datasets and tests matched the 22 November browser and persistence run. [Commit comparison](https://github.com/DozenBro/group13-smart-nutrition-fitness/compare/cf6bfa0...1661aab) · [CI on 1661aab](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/45037131136)
+- **API document check on 23 November.** All 15 documented method/path pairs match the generated OpenAPI schema. Four request examples and 13 successful response examples matched the declared models. Three handled error examples matched the routes’ status codes and messages. [Follow one request in Swagger](design/SPRINT_1_API.md#follow-one-request-in-swagger)
+
+- Application source [cf6bfa0 on GitHub](https://github.com/DozenBro/group13-smart-nutrition-fitness/tree/cf6bfa0485c3d64faf225c20de2f9de4c9a27ac6) includes PRs #10–14. [PR #14](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/14) added the dashboard, chronological chart and Admin interface. The backend and Python tests match `7ea9c67`.
+- **Backend and build.** In the 22 November local run, the existing suite passed **143 tests** with one Starlette/httpx deprecation warning in 28.96 s. A clean install from the committed frontend lockfile and the Vite build passed with 34 modules. The database tests used a fresh PostgreSQL 18 review cluster. The workout API fixtures use SQLite. The 47 arithmetic cases also passed alone in a clean terminal using the [calculation test command](testing/SPRINT_1_TEST_PLAN.md#calculation-examples). [GitHub Actions for this commit](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/45023673685)
+- **Browser and persistence.** Headless Edge ran the built React app against FastAPI and the isolated PostgreSQL database. A new browser login recovered both measurements and the profile after restarting the API and PostgreSQL. The test plan records observed results and the checks awaiting teammates. [Sprint 1 evidence](testing/SPRINT_1_TEST_PLAN.md#verification-record)
+- **Earlier UI evidence.** The PR #14 pass comprised **six checks in total**: one actual React server render of the chart and five controlled component checks. It established the dashboard failure in BUG-15. The later Edge run adds browser evidence for the scenarios named above.
+- **Catalog evidence.** The seeder inserted 755 rows into a fresh review database. The default food list returned 100 and its largest response returned 200. Counts on teammates’ machines depend on their own imports.
+
+### Original defect reports
+
+**P1** marks wrong-account access or a risk of data loss. **P2** marks an incorrect result or misleading behavior under the conditions shown. Names indicate the role best placed to take the next step. Use the story/PR review to record the actual owner and acceptance.
+
+### BUG-01 — Workout trusts caller-supplied identity and role (P1)
+
+Workout routes still use temporary identity and role headers. Earlier API checks showed that the workout module could allow operations without a verified session, including for a locked account. Đạt and Tuấn Anh should use the shared session and role dependencies and cover them with authorization tests. [Workout routes](../backend/workout_api.py)
+
+### BUG-02 — Two tabs can mix displayed user and request token (P1)
+
+An open form keeps the original Member on screen, while each outgoing request reads the latest token from shared browser storage. An account change in another tab can therefore send edits to the wrong account. Bảo should synchronize account changes across tabs and invalidate stale forms. Evidence comes from source and a controlled JavaScript check. [Request client](../frontend/src/api.js) · [App session state](../frontend/src/main.jsx)
+
+### BUG-03 — Food test cleanup can delete the wrong catalog (P1)
+
+- Location: [test_foods.py](../tests/test_foods.py), `clean_foods_table`.
+- It executes unfiltered `DELETE(Food)` and commits without verifying an isolated
+  target. Running plain pytest with a demo DATABASE_URL can remove its catalog.
+- The audit invoked the real test against a disposable SQLite canary, with no
+  TEST_DATABASE_URL. The child test passed, but the canary was deleted.
+- Expected: reject unsafe configuration before mutations, verify the actual
+  connection target, and use controlled test isolation. `manage.py test` selects
+  fitness_test, but the fixture itself remains unsafe outside that command.
+- Suggested owners: Thắng with Tuấn Anh/Hưng. The fixture guard remains open on this commit.
+
+### BUG-04 — Login racing with a lock leaves a live token after unlock (P2)
+
+Login and account locking can commit in an order that leaves a session outside the lock operation’s revocation set. Earlier isolated PostgreSQL checks showed that the affected session was denied while locked and became usable after unlock. Tuấn Anh and Đạt should coordinate the database operations and verify the session lifecycle under concurrency. [Login](../backend/auth.py) · [Account locking](../backend/admin.py)
+
+### BUG-05 — Estimate returns 500 for inputs accepted by its APIs (P2)
+
+- Location: [health_api.py](../backend/health_api.py), `get_estimate`.
+- Female/78/sedentary profile was accepted (200); 1 kg/50 cm measurement was accepted
+  (201). The helper rejected nonpositive resting energy and the estimate returned 500.
+  These inputs satisfy current software limits; that does not make them realistic.
+- Expected: agree an unavailable/validation response and handle the helper's rejection;
+  do not substitute a fabricated TDEE. Add an endpoint test, not only the existing pure test.
+- Suggested owners: Tuấn Anh with Tá Anh/Thắng for the rule and expected example.
+
+### BUG-06 — Accepted password suffixes are ignored by bcrypt (P2)
+
+The input contract counts up to 128 characters while the current hashing configuration effectively uses up to 72 bytes. Accepted passwords can therefore be treated as equivalent. Tuấn Anh should align validation with hashing and document the UTF-8 boundary in D-03. [Input schema](../backend/auth_schemas.py) · [Password hashing](../backend/auth_utils.py)
+
+### BUG-07 — NUL in a schema-valid password produces 500 (P2)
+
+The length check accepts input the hashing library rejects. Registration and login can then return a server error instead of actionable validation. Tuấn Anh should validate unsupported input before hashing and add coverage for both paths. [Authentication](../backend/auth.py)
+
+### BUG-08 — The unseeded migration demo account has an invalid hash (P2)
+
+- Migration [002_auth_and_ownership.py](../migrations/versions/002_auth_and_ownership.py)
+  inserts `placeholder_hash_for_demo`; login calls verify_password without handling
+  an unrecognized hash. Before optional seed-demo replaces it, login to that account
+  returns 500 instead of rejected credentials. Confirmed in the disposable audit DB.
+- Expected: no usable placeholder credential and a controlled response to invalid
+  stored credentials. Preserve existing applied migration history when designing the fix.
+- Suggested owner: Tuấn Anh. Scope is the unseeded account, not all login attempts.
+
+### BUG-09 — Temporary session-check failures erase a valid token (P2)
+
+- Location: [main.jsx](../frontend/src/main.jsx), startup checkSession catch.
+- `/auth/me` network errors and 503 take the same path as invalid authentication:
+  localStorage token is removed, so reconnecting cannot restore the session.
+- Expected: invalidate on authentication rejection; show an error/retry state for
+  temporary failures. Evidence is source/controlled JS, not a browser run.
+- Suggested owner: Bảo.
+
+### BUG-10 — An old 401 response can clear a newer session (P2)
+
+- Location: [ProfileView.jsx](../frontend/src/components/ProfileView.jsx) and
+  [MeasurementsView.jsx](../frontend/src/components/MeasurementsView.jsx), and the new
+  [AdminView.jsx](../frontend/src/components/AdminView.jsx), with
+  main.jsx's unconditional handleSessionExpired.
+- Delay a request's 401; log out and log into another account; let the old response
+  arrive. Its callback can clear the new token/user even after its view unmounted.
+- Expected: cancel/ignore obsolete responses or associate them with their originating
+  session. Evidence is source and a controlled JS probe, not browser acceptance.
+- Suggested owner: Bảo.
+
+### BUG-11 — Workout migration weakens measurement ownership (P2)
+
+- Location: [3df7e9b8317c migration](../migrations/versions/3df7e9b8317c_add_workout_tables.py)
+  and [models.py](../backend/models.py), Measurement.
+- The current head allows NULL user_id and removes ix_measurements_user_created,
+  undoing the earlier account revision. The audit reflected nullable=true, no history
+  index, and successfully flushed an ownerless row before rolling back that probe.
+- Expected: model and a corrective migration preserve the agreed ownership invariant,
+  without guessing owners or destroying data. Authenticated API writes already assign
+  an owner; that does not restore a physical database constraint.
+- Suggested owners: Tuấn Anh with Đạt reviewing the shared-schema change.
+
+### BUG-12 — Exercise goal filtering runs after LIMIT (P2)
+
+- Location: [workout_api.py](../backend/workout_api.py), `list_exercises`.
+- In one category, alphabetically first exercise was muscle_gain and the next was
+  weight_loss. Querying weight_loss with limit=1 returned [], while limit=2 returned
+  the matching exercise. The query limits before the Python goal filter.
+- Expected: filter the eligible catalog before limiting results.
+- Suggested owner: Đạt.
+
+### BUG-13 — Import reports success under an archived category (P2)
+
+- Location: [workout_api.py](../backend/workout_api.py), `import_exercises`.
+- Archive an empty category (204), then batch-import an approved exercise using its
+  name. Import returned 200/created=1, but the member catalog was empty because the
+  parent remained inactive. Ordinary exercise creation checks active categories.
+- Expected: define and enforce reject/reactivate behavior consistently; do not report
+  a usable approved import while hiding it through an inactive parent.
+- Suggested owner: Đạt, with data review by Thắng.
+
+### BUG-14 — Oversized food price becomes a database error (P2)
+
+- Location: FoodInput in [main.py](../backend/main.py), price_vnd.
+- Price 2147483648 passes the current API field's lower-bound check but exceeds the
+  PostgreSQL INTEGER column; create returned 503 after a DataError.
+- Expected: bound the API input to the agreed/database range and return validation
+  feedback. This is an input-validation defect, not evidence the database was offline.
+- Suggested owners: Thắng with Tuấn Anh.
+
+### BUG-15 — Estimate failure hides available history or leaves stale metrics (P2)
+
+- Location: [MeasurementsView.jsx](../frontend/src/components/MeasurementsView.jsx),
+  `loadDashboard` and `save`, introduced by PR #14.
+- Initial load uses Promise.all and updates neither result unless both requests succeed.
+  In a controlled component probe, measurements returned two rows while estimate failed;
+  the screen rendered "No measurements yet" and first-measurement guidance. The known
+  BUG-05 estimate failure is a real backend trigger for this frontend regression.
+- On save, a successful measurement POST updates rows and announces "Dashboard updated"
+  before estimate refresh. If the refresh fails, a controlled probe showed that success
+  message together with an error and the previous latest-BMI value.
+- Expected: keep history/BMI availability independent from estimate failure, clearly mark
+  unavailable/stale metrics, and distinguish a saved measurement from a failed refresh.
+- Evidence: source and controlled execution of the actual component handlers; not a
+  browser run. Suggested owner: Bảo, coordinating BUG-05 with Tuấn Anh.
+
+### Original reader findings
+
+### BUG-16 — Interrupted logout looks complete (P2)
+
+- **What a Member sees.** When the logout request fails before it reaches FastAPI, the app returns to the sign-in screen and gives no indication that server-side logout is unconfirmed.
+- **Evidence.** Edge displayed that outcome when the test interrupted the logout request. Code inspection shows the UI clears local session state in `finally` and the backend records revocation only when the request reaches the handler. The browser check observed the UI and did not inspect or replay a session token. [UI handler](../frontend/src/main.jsx) · [Logout endpoint](../backend/auth.py)
+- **Next step.** Bảo with Tuấn Anh, US-A02 AC3. Distinguish confirmed logout from an unavailable server and give the user a way to retry. Check the ordinary success and interrupted paths.
+
+### BUG-17 — A failed first read looks like an empty profile or account list (P2)
+
+- **What a reader sees.** With a saved profile, an unavailable service produces both an error and “Your profile is not set yet.” In Admin, the same failure produces both an error and “No accounts found.”
+- **Evidence.** In Edge, an intercepted `503` on each view’s first read produced those messages. Reloading after service recovery displayed the existing profile or accounts. Each component renders its initial empty value after the request fails. [Profile view](../frontend/src/components/ProfileView.jsx) · [Admin view](../frontend/src/components/AdminView.jsx)
+- **Next step.** Bảo, US-H01 and US-AD01. Reserve the empty message for a successful empty read. Show a retry action when a read fails. Verify the empty, unavailable and recovered states separately.
+
+### BUG-18 — Food preparation labels can contradict the vegan tag (P2)
+
+- **What the data says.** The committed USDA records for mashed potatoes prepared with whole milk and butter (`fdc_id=168555`) and pasta made with egg (`fdc_id=168901`) both contain the exact tag `vegan`. The importer assigns dietary tags by food category, so an exact-match filter would still return these records. [CSV](../data/vietnamese_foods.csv) · [Importer rules](../scripts/import_usda_foods.py)
+- **Next step.** Thắng with Tá Anh, US-AD03 AC4 and future US-M01 AC1. Review tags against the actual prepared food, correct the committed data, and decide how to update existing seeded rows. The seeder skips matching names. Use these two foods as regression cases. [Seeder](../backend/seed_foods.py)
+
+### BUG-19 — Validation errors can echo a rejected password (P2)
+
+- **Effect.** The registration and login success models omit credentials. A validation error can include the rejected password in the response returned to the submitting client. That conflicts with US-A01 AC3 and makes a copied error response unsuitable as shared demo evidence.
+- **Evidence.** Inspection of the installed FastAPI 0.165.0 and Pydantic 2.14.3 code shows that validation retains rejected input and the registered default handler serializes those details. Both auth input schemas use ordinary strings. This finding concerns the client’s validation response. Application or proxy logs were not inspected. [Authentication schemas](../backend/auth_schemas.py) · [Application error handlers](../backend/main.py)
+- **Next step.** Tuấn Anh should return only safe validation details for credential fields, preserving the field name and a useful message. Confirm the result with a regression assertion that only checks for absence of the sensitive value.
+
+</details>
+
+### Two limits that affect future features
+
+| Area | Effect at this commit | Decision or improvement |
+| --- | --- | --- |
+| **Browsing the food catalog** | An unfiltered client sees at most the first 200 foods ordered by name and ID. The list has no next page, offset or cursor. A seeded catalog of 755 records cannot be fully browsed through that list. | Thắng and Tuấn Anh can add stable pagination and verify that two successive pages have no gaps or duplicates. Applies to US-AD03. [List route](../backend/main.py) |
+| **Explaining a saved workout** | Older plans lack the original template text. They show the saved session count and disclose the missing rule. New plans store both the template and selection rule. | Keep earlier sessions and logs intact. [Regression tests](../tests/test_workout_api.py) |
+
+## Disclosed Limitations and Decisions
+
+- Food writes are explicitly public preparation endpoints today. Admin-only food
+  management remains an unmet Sprint 3 criterion, rather than a newly introduced
+  violation of that temporary API contract.
+- Food tag filtering is substring-based: `vegetarian` also returned a row tagged
+  `non-vegetarian`. Do not claim exact dietary filtering; define validated tag semantics
+  before the meal planner depends on it.
+- Local fixture commands use printed credentials. `create-admin` reports a locked account or a non-Admin using that address. The API rejects self-locking. Ask another Admin to unlock a locked account.
+- Food source strings and generated exercise approval flags are not independent data
+  review. Food servings mix curated portions with USDA per-100-g entries; prices are
+  estimates unless separately sourced and reviewed.
+- Local release verification, backup/restore and human review
+  conclusions must be recorded by the team. This audit does not invent their approval.
+
+## Next Handoffs
+
+| Who | What to review next | Evidence that would close the work |
+| --- | --- | --- |
+| Bảo with Tuấn Anh | Session and dashboard recovery | Confirm tab isolation, failed reads and interrupted logout on the submission build. |
+| Tuấn Anh with Đạt | Account lock and migrations | Review the concurrency test, owner constraints and legacy plan fallback. |
+| Tá Anh with Thắng | Calculation boundaries | Independently check [H-01 and H-02](testing/SPRINT_1_TEST_PLAN.md#calculation-examples). |
+| Thắng with Tuấn Anh and Hưng | Sprint 3 food issues | Review BUG-14 and BUG-18, tag semantics and catalog paging. |
+| Đạt with Thắng | Exercise data | Record the 40 reviewed exercises, sources, suitability and external media checks. |
+| Hưng with the team | Repeat the [walkthrough](testing/SPRINT_1_TEST_PLAN.md#remaining-acceptance-checks) | Record tester, commit, environment and results on the submission build. |

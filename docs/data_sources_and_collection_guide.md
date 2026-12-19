@@ -91,8 +91,6 @@ Stop the server in Terminal 1 (`Ctrl + C`) if needed, then run the full test sui
 
 ---
 
-## 4. Future Expansion (Exercises Dataset)
+## 4. Exercise data
 
-For upcoming workout recommendation features (`exercises` table), the recommended open datasets are:
-* **Free Exercise DB** (`https://github.com/yuhonas/free-exercise-db`): 873 structured exercises with muscle groups, equipment, difficulty levels, and instructions.
-* **Compendium of Physical Activities** (`https://pacompendium.com`): Scientific **MET** values for calorie burn calculation ($\text{Calories} = \text{MET} \times \text{weight\_kg} \times \text{duration\_hours}$).
+Workout uses a separate [150-record JSON file](../data/exercises_seed.json) and [CSV](../data/exercises_seed.csv). The [generator](../scripts/build_exercises_seed.py) marks new or changed exercise records pending. Existing flags do not establish human review. The launcher populates an empty exercise catalog and preserves renamed entries on later starts. See [startup options](../README.md#running-the-application) and [Sprint 2 review](sprints/SPRINT_2.md#testing-and-review).

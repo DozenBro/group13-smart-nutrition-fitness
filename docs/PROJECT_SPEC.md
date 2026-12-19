@@ -1,84 +1,68 @@
 # Group 13 Project Specification
 
-**Smart Nutrition and Fitness System · Course checklist update · 3 December 2026**
-
-This document defines the shared scope, architecture, roles, and workflow. Each sprint document contains its stories, acceptance criteria, API/schema changes, tasks, tests, and work log. Member names follow the roster below. Task acknowledgements, reviewer availability, and deadlines still need to be recorded in the relevant issues.
-
-## Document Map
-
-
-| File                               | Contents                                                                | Current status                                                   |
-| ---------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [PROJECT_SPEC.md](PROJECT_SPEC.md) | Shared goals, scope, architecture, and collaboration workflow           | Shared draft                                                     |
-| [Sprint 1](sprints/SPRINT_1.md) | Accounts, profiles, measurements, BMI/TDEE, history and administration | Demonstrated on one machine. Second-machine setup and Member/Admin flows passed per the lead. Independent code review remains separate. |
-| [Sprint 2](sprints/SPRINT_2.md) | Exercise catalog, workout plans, completion and streaks | Workout journey demonstrated after catalog import. |
-| [Sprint 3](sprints/SPRINT_3.md) | Vietnamese foods, meal suggestions, integration and release | Food catalog available. Meal generation and recording pending. |
-
-**Where to update information** — Update shared scope, architecture, and workflow here. Update story details and rules in the sprint that owns them. Later tasks should reference the original rule ID and document when reusing a rule.
-
-**Starting Sprint 1:** each member reads their [first action](sprints/SPRINT_1.md#first-action-for-each-member), then the [implementation checklist](sprints/SPRINT_1.md#implementation-checklists) for their task. Tuấn Anh and the reviewers should also read the [database deliverables](sprints/SPRINT_1.md#database-deliverables-for-s1-03) before implementing S1-03.
+**Smart Nutrition and Fitness System · Version 0.15 · 10 December 2026**
 
 ## Problem statement
 
-Generic meal plans can be difficult to follow when they assume foods or prices that do not match a Member's preferences and budget in Vietnam. Recording weight in one place, planning workouts in another and ticking off meals elsewhere also makes it hard to see progress or maintain a routine.
-
-The course project brings these tasks into one web application. A Member should be able to follow a measurement through to a health estimate, choose a goal-based workout, request a suitable Vietnamese meal plan, and see which days they completed an activity. An Admin maintains accounts and the exercise and food catalogs. The original brief includes challenges. The team deferred them from this submission under D-04. [Original course brief](<Project Description.docx>) · [Delivery scope](#scope-and-delivery-plan)
+A Member in Vietnam may record measurements in one place, follow workouts in another and still need a meal plan that fits local food prices and preferences. The project connects those activities in one application for a local course demonstration. [Original course brief](<Project Description.docx>)
 
 ## Product Goal
 
-The web application lets Members save profiles and body measurements, view BMI and estimated energy expenditure, obtain workout plans and Vietnamese meal suggestions, and record completion to track habits. Admins manage accounts, exercises, and foods.
+| Actor | What they should be able to do |
+| --- | --- |
+| Member | Record measurements, understand BMI and estimated daily energy expenditure (TDEE), follow a workout plan and choose meals within a daily budget. Track activity across days. |
+| Admin | Manage account status and maintain the exercise and food catalogs used to generate plans. |
 
+## Document Map
 
-| User   | Goal                                                    |
-| ------ | ------------------------------------------------------- |
-| Member | Manage personal data, view plans, and record activities |
-| Admin  | Manage accounts and catalog data                        |
-
-Indicator calculations, plan selection, and streak updates are automated behavior inside the application. Actor definitions in use-case diagrams should match the team's system boundary.
+| Reader question | Where to look |
+| --- | --- |
+| What must the product do in a specific situation? | [Business rules](#business-rules) |
+| What is in scope, who owns it and who agreed to it? | [Delivery plan](#scope-and-delivery-plan) · [Team roles](#roles-and-responsibilities) · [Decision register](#decision-register) |
+| How do we know a story is complete? | [Definition of Done](#definition-of-done) and the acceptance criteria in the owning sprint |
+| How do I run the app or check a reported result? | [Setup](../README.md#installation) · [Sprint 1 test record](testing/SPRINT_1_TEST_PLAN.md) · [Progress and defects](#current-progress-and-open-defects) |
 
 ## Scope and Delivery Plan
 
-
-| Stage | Expected demonstration | Evidence at `5afbbf9` | WBS |
-| --- | --- | --- | --- |
-| Sprint 1 | Member records measurements, views BMI/TDEE and history. Admin manages accounts. | Installation and Member/Admin flows passed on Thắng’s machine per the lead. Defect fixes and independent code review are tracked separately. | 1.1–1.9 |
-| Sprint 2 | Member receives a workout plan, completes a session and sees their streak. | Four sessions and a streak of one observed after exercise import. Shared account checks and human acceptance remain open. | 2.1–2.8 |
-| Sprint 3 | Member receives and logs a meal within the agreed constraints. | Foods catalog and filters available. Recommendations, saved meal plans and combined streak remain pending. | 3.1–3.7 |
-| Final acceptance | Repeatable local demo, user acceptance and handover. | Second-machine result reported by the lead. Final feature acceptance uses the tests for the delivered build. | 4.1–4.2 |
-
-D-04 defers Challenges. Maps, ordering, wearables, payments, social networking, medical diagnosis and AI-generated plans also fall outside this submission.
-
-Use the sprint order above to plan the handoff.
-
 <a id="feature-priorities-for-team-confirmation"></a>
-### Release priorities
+<a id="release-priorities"></a>
 
-Delivery order for this build is foundation, workout, then meals and integration. Tá Anh records any subsequent scope change against D-01.
-
-| Order | Outcome to protect | Evidence for the demo |
+| Delivery order | Required demonstration | WBS |
 | --- | --- | --- |
-| 1 · Foundation | US-A01/A02, US-H01–H05 and US-AD01. A Member owns their data, can save measurements and see indicators and history. An Admin can manage account status. | Two fictional accounts, independently checked calculations, and a history that survives restart. |
-| 2 · Workout | US-AD02, US-W01, US-W04 and US-S01. Use reviewed exercise data to generate a plan, record a session and explain the streak. | A prepared catalog, a saved plan and one completion counted once on that date. |
-| 3 · Meals and integration | US-AD03, US-M01 and US-M02. Generate meals within the agreed energy, preference and budget rules and record completion against the shared streak. | A qualifying plan, a no-match result, and a day containing both a workout and a meal. These meal flows await implementation. |
-| Deferred | US-C01 Challenges | Future backlog. No implementation or acceptance check for this submission. |
+| [Sprint 1 · Accounts and health](sprints/SPRINT_1.md) | A Member signs in, saves a measurement and reads their indicators and history. An Admin locks and unlocks an account. | 1.1–1.9 |
+| [Sprint 2 · Workout](sprints/SPRINT_2.md) | An Admin maintains the exercise catalog. A Member generates a schedule, completes a session and sees the updated streak. | 2.1–2.8 |
+| [Sprint 3 · Meals and integration](sprints/SPRINT_3.md) | A Member requests a qualifying meal plan, sees the outcome when no combination fits and logs a meal toward the shared activity streak. | 3.1–3.7 |
+| Final acceptance | Repeat the integrated journeys on the local demo build. Record the commit, observations, defects and handover. | 4.1–4.2 |
 
-If time runs short, protect validation, account boundaries and the working journeys before visual polish. Tá Anh records any change to assessed scope with the reason and the person who agreed to it.
+The course submission runs locally (D-06). Challenges are deferred (D-04). Maps, ordering, wearables, payments, social networking, medical diagnosis and AI-generated plans are outside this release. Tá Anh records any scope change under D-01.
+
+## Business Rules
+
+These are the agreed outcomes for the release. The linked sprint criteria define how to verify them. Implementation and test results are recorded separately under [Current Progress and Open Defects](#current-progress-and-open-defects).
+
+| Area | Required behavior | Rule and detailed criteria |
+| --- | --- | --- |
+| Accounts and ownership | A Member can read or change only their own private records. The server identifies the account and its role from the session. Only an Admin can manage accounts or change either catalog. | D-03 · [S1-R04/R05](sprints/SPRINT_1.md#sprint-1-rules) · [US-AD02](sprints/SPRINT_2.md#us-ad02-manage-the-exercise-catalog) · [US-AD03](sprints/SPRINT_3.md#us-ad03-manage-vietnamese-foods) |
+| Session lifetime | A Bearer session expires after seven days. Logout revokes that session. Locking an account revokes its existing sessions and prevents login while the account is locked. | D-03 · [US-A02](sprints/SPRINT_1.md#us-a02-log-in-and-log-out) · [US-AD01](sprints/SPRINT_1.md#us-ad01-manage-account-status) |
+| Measurements and BMI | Accept weight greater than 0 and at most 500 kg, height from 50 to 250 cm inclusive, and up to two decimal places for both. Keep saved measurements in history. BMI equals weight in kg divided by height in metres squared, rounded half up to two decimals. | D-02/D-05 · [S1-R01/R02](sprints/SPRINT_1.md#sprint-1-rules) |
+| Energy estimate | For ages 19–78 inclusive, use the latest measurement, current profile, Mifflin–St Jeor equation and activity factor. Members update age manually. If TDEE is unavailable, saved BMI and history remain visible. | D-02 · [US-H04](sprints/SPRINT_1.md#us-h04-view-tdee) · [Formula and worked examples](testing/SPRINT_1_TEST_PLAN.md#calculation-examples) |
+| Workout plan | Select active, approved exercises for the chosen goal. Weight loss and muscle gain each produce four sessions per week. Maintenance produces three. If too few exercises match, explain the shortage. Generating a new plan archives the previous plan and preserves its sessions and logs. | [S2-D01/D02](sprints/SPRINT_2.md#rules-and-decisions) · [US-W01](sprints/SPRINT_2.md#us-w01-obtain-and-view-a-goal-based-plan) |
+| Completion and streak | Count completion on the server’s Vietnam date (UTC+7). A repeated submission counts once. Multiple activities on one date contribute one active day. Yesterday’s streak remains visible until today ends. A full missed day breaks the sequence. Completion logs are append-only, with no backdating or undo. | D-05 · [S2-D03](sprints/SPRINT_2.md#rules-and-decisions) · [US-M02](sprints/SPRINT_3.md#us-m02-record-meals-and-update-activity) |
+| Meal selection | Generate breakfast, lunch and dinner using three distinct foods and one catalog portion per slot. Support no dietary preference or vegetarian. Total energy must be 90–110% of current TDEE inclusive, and total price must be at or below the daily VND budget. Explain when no combination qualifies. | [S3-D01/D02](sprints/SPRINT_3.md#rules-and-decisions) · [US-M01](sprints/SPRINT_3.md#us-m01-obtain-and-view-meal-suggestions) |
+| Catalog history | Archiving or editing an exercise preserves the saved workout prescription and logs. Saved meal plans retain the original portions and prices when foods change. The team’s delivery targets are at least 40 individually reviewed exercises and 60 individually reviewed foods. | [S2-D02/D04](sprints/SPRINT_2.md#rules-and-decisions) · [S3-D02/D03](sprints/SPRINT_3.md#rules-and-decisions) |
 
 ## Roles and Responsibilities
 
-Member names were entered in this main specification and synchronized on 20 November 2026. This table is the source for names and role codes in the sprint specifications, execution guide, beginner PDF, Agile plan, and tool checklist. Keep A–F as stable role codes; show names in task assignments. Each owner acknowledges their task in its issue; reviewers confirm availability there. Everyone tests their own work and obtains another member's review before marking it complete.
+A–F are the stable role codes used across the project plan. Each task has a named owner and reviewer in its sprint. The submitting member explains the result, records any AI assistance and identifies what they personally verified.
 
-
-| Role | Name         | Responsibility                             | Sprint 1 support                                                     |
-| ---- | ------------ | ------------------------------------------ | -------------------------------------------------------------------- |
-| A    | Tá Anh       | Requirements, profiles, BMI/TDEE           | Finalize acceptance criteria, formulas, and hand-calculated examples |
-| B | Tuấn Anh | Backend, database, authentication | Design users/profiles/sessions, migrations, and ownership checks |
-| C | Bảo | Interface and integration | Figma, forms, login screens, dashboard, and charts |
-| D | Đạt | Sprint 2 workout module | Review edge cases, API tests, and access to other accounts' records |
-| E | Thắng | Sprint 3 meal module | Review profile inputs, try user journeys, and prepare sourced data |
-| F | Hưng | Setup, CI, deployment, and browser testing | Run on a second machine, retain CI links, and coordinate the demo |
-
-AI supports the assigned member. Every task has a person responsible for explaining and verifying its result. The initial code was created with AI assistance. The team has yet to confirm attribution of implementation contributions to A–F.
+| Role | Name      | Responsibility                             | Sprint 1 support                                                     |
+| ---- | --------- | ------------------------------------------ | -------------------------------------------------------------------- |
+| A    | Tá Anh   | Requirements, profiles, BMI/TDEE           | Finalize acceptance criteria, formulas, and hand-calculated examples |
+| B    | Tuấn Anh | Backend, database, authentication          | Design users/profiles/sessions, migrations, and ownership checks     |
+| C    | Bảo      | Interface and integration                  | Figma, forms, login screens, dashboard, and charts                   |
+| D    | Đạt     | Sprint 2 workout module                    | Review edge cases, API tests, and access to other accounts' records  |
+| E    | Thắng    | Sprint 3 meal module                       | Review profile inputs, try user journeys, and prepare sourced data   |
+| F    | Hưng     | Setup, CI, deployment, and browser testing | Run on a second machine, retain CI links, and coordinate the demo    |
 
 ## Architecture and Tools
 
@@ -86,66 +70,52 @@ AI supports the assigned member. Every task has a person responsible for explain
 flowchart LR
     U[Member or Admin] --> UI[React and Vite]
     UI -->|REST JSON| API[FastAPI and authorization]
-    API --> H[Account and health routes]
+    API --> H[Accounts, health and Admin routes]
     API --> W[Workout and food catalog routes]
     H --> DB[(PostgreSQL through SQLAlchemy)]
     W --> DB
 ```
 
-
-| Area                          | Tools and status                                                                                   |
-| ----------------------------- | -------------------------------------------------------------------------------------------------- |
-| Frontend                      | React + Vite, JavaScript, CSS, measurement form and history table available                        |
-| Backend/API                   | Python + FastAPI + Pydantic, REST/JSON, Swagger UI                                                 |
-| Database                      | PostgreSQL, SQLAlchemy models, Alembic migrations                                                  |
-| Testing and CI                | pytest + FastAPI TestClient, successful GitHub Actions runs                                        |
-| Additional design and testing | Figma, diagrams.net, and Playwright according to sprint tasks                                      |
-| Startup and hosting | Windows local launcher and local PostgreSQL for the course demo (D-06). |
-
-**Demonstrated application commit `5afbbf9` (29 November).** On one Windows machine, the backend suite passed 143 tests, the frontend built and both new tabs worked after catalog import. The lead subsequently reported a successful test on Thắng’s machine. [Verification record](testing/SPRINT_1_TEST_PLAN.md#verification-record) · [CI on the demonstrated commit](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/46154159494)
+| Layer | Tools and responsibility |
+| --- | --- |
+| Browser | React and Vite render forms, charts and plans. The client sends REST/JSON requests and displays validation, empty and error states. |
+| API | FastAPI and Pydantic validate requests. Backend modules enforce permissions, compute indicators and apply selection and completion rules. Swagger UI exposes the contracts. |
+| Storage | PostgreSQL stores accounts, measurements, catalogs, plans and logs. SQLAlchemy handles persistence. Alembic versions the schema. |
+| Verification and design | pytest and FastAPI TestClient exercise the backend. GitHub Actions builds and tests changes. Browser checks verify integrated flows. Figma and diagrams.net support screen and data design. |
 
 ### Why this architecture
 
-- **React + Vite** keeps forms, charts and navigation in the browser. Saving a measurement and opening another screen can use the same API response without duplicating the BMI formula in JavaScript.
-- **One FastAPI application** lets the group use its Python experience for validation and business rules. Swagger exposes the request and response so frontend and backend owners can agree on a contract before a screen is ready. Keeping health, workout and food routes in one application also gives the six-person team one API to run for the demo.
-- **PostgreSQL, SQLAlchemy and Alembic** keep accounts, measurements, plans and logs linked by keys. A migration gives each teammate the same table structure. The group still needs to load catalog data on each demo machine.
+The team can run one Python API and one PostgreSQL instance on the demo computer. Keeping calculations and ownership checks on the server gives every screen the same rules. Migrations reproduce the schema on another machine, while seed files supply catalog records. The [Sprint 1 ERD](design/SPRINT_1_ERD.md) and [API contract](design/SPRINT_1_API.md) trace a Member’s profile and measurements across these layers.
 
 <a id="open-decisions"></a>
 ## Decision register
 
-The project lead confirmed the local release scope and core product rules on 3 December 2026. This register guides implementation. Test observations and individual reviewers’ conclusions belong in the sprint records.
+The lead confirmed the core release decisions on 3 December 2026. Use the IDs below when a rule changes, and update the owning sprint and its acceptance checks together.
 
-
-| ID | Topic | Owner | Release decision | Rule or follow-up |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ---------------------------------------- | ----------------- |
-| D-01 | Delivery scope | Tá Anh | Adopted 3 December | Prioritize accounts and health, then workouts, then meals. The team will demonstrate the working build locally. |
-| D-02 | Health estimates | Tá Anh / Thắng | Adopted for the course build, 3 December | Use the [Mifflin–St Jeor calculation, activity codes and worked examples](handover/S1-07_HEALTH_HANDOVER.md). Ages 19–78 inclusive. Weight above 0 through 500 kg and height 50–250 cm, both to two decimal places. Members update age manually. Calculate using the latest profile and measurement. An unavailable estimate must leave saved BMI and history visible. |
-| D-03 | Accounts and sessions | Tuấn Anh / Đạt | Adopted for the course build, 3 December | Normalize email, hash passwords with bcrypt and store only the session token hash. Bearer sessions expire after seven days. Logout revokes the session and locking an account revokes existing sessions. Local demo Admin uses the provisioning command. Enforce account and Admin permissions on the server across modules. Regression fixes and peer verification remain implementation work. |
-| D-04 | Challenges (US-C01) | Tá Anh | Deferred by the project lead on 3 December | Outside this submission. Keep the story in the future backlog. |
-| D-05 | Dates and edits | Tá Anh / Bảo | Adopted for the course build, 3 December | Use Vietnam time (UTC+7) for displayed activity dates and streak boundaries. Members may edit their profile. Saved measurements and completion logs are append-only. Credit the server date of completion once per member/day, with no backdating or undo. |
-| D-06 | Demo environment | Hưng | Local only, confirmed 3 December | Run React, FastAPI and PostgreSQL on the demo computer. A public staging URL, hosting and domain are outside this delivery. |
-| D-07 | Team assignments | All six members | Use the named owners and reviewers in the sprint tables. | Roster recorded 20 November. Owners report availability and actual review dates in their issues. |
-
-For each decision, record its ID, the alternatives considered, the chosen rule and reason, the owner and reviewer, the actual date, and the stories or tests affected. A draft stays open until the decision maker confirms it. Update the register and the affected contract together.
-
-**Example from the API contract.** The profile update requires age, sex used by the formula and activity level together so the calculation has a complete profile. A Member can still save measurements and view BMI before entering a profile. D-02 records the equation and supported inputs. [Profile API contract](design/SPRINT_1_API.md)
-
-Workout/streak and meal decisions have separate tables in Sprints 2 and 3. Record decisions affecting multiple sprints here and link from the affected sprint documents. Retain existing IDs when renaming or moving content.
+| ID | Decision | Owner | Record |
+| --- | --- | --- | --- |
+| D-01 | Deliver accounts and health, then workouts, then meals and integration. | Tá Anh | Adopted 3 Dec · [Delivery scope](#scope-and-delivery-plan) |
+| D-02 | Use Mifflin–St Jeor and the agreed input ranges for the course build. | Tá Anh / Thắng | Adopted 3 Dec · [Calculation contract](testing/SPRINT_1_TEST_PLAN.md#calculation-examples) |
+| D-03 | Normalize email. Hash new passwords with Passlib `bcrypt_sha256` and support existing bcrypt records. Store only the session token digest. Provision the demo Admin through the local command. Enforce session and role checks on the server. | Tuấn Anh / Đạt | Adopted 3 Dec · [Account contract](design/SPRINT_1_API.md) |
+| D-04 | Defer Challenges (US-C01) to the future backlog. | Tá Anh | Deferred 3 Dec · [Sprint 3 scope](sprints/SPRINT_3.md#us-c01-basic-challenges) |
+| D-05 | Use UTC+7 for activity dates. Members may update their profile. Measurements and completion logs are append-only. | Tá Anh / Bảo | Adopted 3 Dec · [Completion and streak rules](sprints/SPRINT_2.md#rules-and-decisions) |
+| D-06 | Demonstrate React, FastAPI and PostgreSQL locally. Public hosting and a domain are outside the submission. | Hưng | Confirmed 3 Dec · [Setup](../README.md#installation) |
+| D-07 | Keep role codes A–F. Record task owner, reviewer and actual contribution in sprint issues and PRs. | All six members | Roster recorded 20 Nov · [Responsibilities](#roles-and-responsibilities) |
 
 ### What each member can take next
 
-These assignments follow the project roster. Each owner confirms their reviewer and date under D-07. Record decisions in the relevant decision row and observations in the relevant sprint. Keep the result pending until the named person has done the work.
-
-| Owner | What needs a person | Evidence to hand back |
-| --- | --- | --- |
-| Tá Anh | Maintain release scope and verify D-02 with Thắng. | Link the calculation review and any defects. |
-| Tuấn Anh | **Team decision and code review.** Check the implementation against D-03. Trace which shared API routes enforce them with Đạt. | Chosen rules, reviewed commit, one finding or reason for approval, and issue for each remaining gap. |
-| Bảo | **Browser test.** Use a fictional Member to save a measurement and check what the dashboard shows when the estimate cannot be calculated. Review the screen with Tá Anh. | Inputs, expected and actual history and estimate, commit and screenshot or test record. |
-| Đạt | **Team decision and test.** Verify the streak date and repeat-completion rule with Tá Anh and Bảo (D-05 / S2-D03). Test it with an imported exercise catalog. | Agreed timezone and examples, then actual results for one completion, a repeat on the same date and a missed day. |
-| Thắng | **Independent review and meal decisions.** Check Tá Anh’s TDEE examples by hand. Verify the calorie range, budget boundaries and no-match case (S3-D01 and S3-D02). | Independent expected values, reviewed commit and conclusion for D-02. Pass/fail results for the meal fixtures once implemented. |
-| Hưng | **Demo preparation.** Use the local setup under D-06 and the run reported on Thắng’s computer. | Record the build used for the final demo and any new regression findings. |
+| Member | Verification to hand back |
+| --- | --- |
+| Tá Anh | Link the agreed scope and the calculation review with Thắng to the relevant stories. |
+| Tuấn Anh | Review server-side session, ownership and Admin checks with Đạt. Record the commit, findings and follow-up issues. |
+| Bảo | Show what the Dashboard displays after saving a measurement when TDEE is unavailable. Record the expected and observed result. |
+| Đạt | With Hưng, verify completion, retries, owner isolation, midnight and a missed day against the Sprint 2 rules. |
+| Thắng | Independently check the worked TDEE examples. For meals, provide fixtures at the calorie and budget boundaries, including a no-match case. |
+| Hưng | Coordinate the local walkthrough, record the exact build and check regressions on the demo machine. |
 
 ## Definition of Done
+
+Apply these checks to each story. Its sprint file records the current result beside each AC. The boxes below are the reusable review template.
 
 Acceptance criteria (AC) define verifiable outcomes for each story. Implementation and technical tasks link to their verification results.
 
@@ -192,23 +162,36 @@ Use the sprint log template. Mark completion against evidenced criteria.
 
 When switching AI tools or handing work to another person, provide the commit, task, completed work, test results, and blockers. The specifications provide shared context. Members and AI update logs for each session and compare them with commits/PRs to verify progress.
 
-## Immediate Team Actions
+<a id="immediate-team-actions"></a>
+## Current Progress and Open Defects
 
-Start with the [six named handoffs](#what-each-member-can-take-next). Link the decision or test record in the relevant sprint, then update its acceptance status. Tá Anh and Hưng reconcile dates and owners in the board and sprint records once members confirm them.
+| Baseline | Evidence and outstanding work |
+| --- | --- |
+| Demonstrated at `5afbbf9` | The recorded Windows demo covered the Sprint 1 Member/Admin flows and the workout flow after catalog import. The lead also reported successful setup and Sprint 1 flows on Thắng’s machine. [Test record](testing/SPRINT_1_TEST_PLAN.md#verification-record) · [CI run](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/46154159494) |
+| Shared `main` at `d9a29fa` | PRs #18 and #19 added Admin exercise management, session-based Workout permissions and goal filtering before the result limit. [GitHub Actions](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/48468176292) |
+| Local Sprint 1 and 2 fixes | 156 backend tests passed. The frontend built and Edge checked isolated tabs, account locking, TDEE recovery and all three workout goals. The database upgrade retained the sample records. [Verification details](PROJECT_STATUS.md#repository-and-verification) |
+
+Track remaining issues in the [defect register](PROJECT_STATUS.md#open-defects). Independent review of the calculations and exercise data remains with the assigned reviewers. Sprint 3 still requires Admin-only food changes, meal generation, meal completion and a combined activity streak.
 
 ## Revision History and Sources
 
 
-| Version | Date             | Change                                                                              | Confirmation                     |
-| ------- | ---------------- | ----------------------------------------------------------------------------------- | -------------------------------- |
-| 0.1     | 19 November 2026 | Initial combined Sprint 1 and shared workflow specification                         | Draft prepared with AI           |
-| 0.2     | 19 November 2026 | Split the main and three sprint specifications, retaining Sprint 1 IDs and evidence | Draft awaiting team confirmation |
-| 0.3     | 19 November 2026 | Translate repository documentation into English and update navigation links         | Translation awaiting team review |
-| 0.4 | 20 November 2026 | Synchronize the roster across sprint assignments and planning artifacts | Names supplied by the user; task acknowledgements and reviews pending |
-| 0.5 | 21 November 2026 | Link the sourced S1-07 TDEE proposal and integration handover | D-02 awaits team review; API/UI integration pending |
-| 0.6 | 21 November 2026 | Link actionable Sprint 1 member/task checklists and database handoff requirements | Documentation clarified; task completion still requires verification/review |
-| 0.7 | 21 November 2026 | Record S1-04 auth/profile API implementation; update D-03 to "implemented, awaiting confirmation" | Tuấn Anh's session; formal D-03 confirmation pending |
+| Version | Date             | Change                                                                                                                | Confirmation                                                                |
+| ------- | ---------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 0.1     | 19 November 2026 | Initial combined Sprint 1 and shared workflow specification                                                           | Draft prepared with AI                                                      |
+| 0.2     | 19 November 2026 | Split the main and three sprint specifications, retaining Sprint 1 IDs and evidence                                   | Draft awaiting team confirmation                                            |
+| 0.3     | 19 November 2026 | Translate repository documentation into English and update navigation links                                           | Translation awaiting team review                                            |
+| 0.4     | 20 November 2026 | Synchronize the roster across sprint assignments and planning artifacts                                               | Names supplied by the user; task acknowledgements and reviews pending       |
+| 0.5     | 21 November 2026 | Link the sourced S1-07 TDEE proposal and integration handover                                                         | D-02 awaits team review; API/UI integration pending                         |
+| 0.6     | 21 November 2026 | Link actionable Sprint 1 member/task checklists and database handoff requirements                                     | Documentation clarified; task completion still requires verification/review |
+| 0.7     | 21 November 2026 | Record S1-04 auth/profile API implementation; update D-03 to "implemented, awaiting confirmation"                     | Tuấn Anh's session; formal D-03 confirmation pending                       |
+| 0.8     | 22 November 2026 | Reconcile all three sprint baselines with merged code and add a reproducible defect/evidence checkpoint               | Documentation audit; team decisions and acceptance remain pending           |
+| 0.9     | 22 November 2026 | Reconcile PR #14 dashboard/chart/Admin UI; retain session/backend defects and add dashboard failure-isolation finding | UI implementation exists; browser review and sprint acceptance pending      |
+| 0.10    | 22 November 2026 | Add reader navigation, align the architecture diagram with the current modules, and link the browser test record      | Local walkthrough recorded. Team acceptance pending                         |
+| 0.11    | 23 November 2026 | Refresh the main commit and CI reference, and verify the documented API operations and examples                       | Contract check recorded. US-A01 AC3 remains open                            |
+| 0.12    | 26 November 2026 | Reconcile sprint criteria and separate branch UI work from merged delivery.                                           | Team acceptance pending                                                     |
 | 0.13 | 3 December 2026 | Add the original brief, feature priorities, architecture rationale and named decision/test handoffs. | Proposed priorities, independent checks and team decisions remain open. |
 | 0.14 | 3 December 2026 | Set local release scope, defer Challenges, and record the health, account, workout and meal rules. | Project lead confirmed core rules and second-machine smoke-test scope. |
+| 0.15 | 10 December 2026 | Consolidate business rules, simplify navigation and distinguish release requirements from commit-specific evidence. | Editorial update using the existing decision and sprint IDs. |
 
-References include the [original project description](<Project Description.docx>), the Group 13 Agile workbook (`Sprint_Agile_Group13 1.xlsx`, converted from the original CSV), the project execution guide, the tool checklist, and repository code. The decision tables record the release rules. Changes after 3 December require an updated entry and affected tests.
+References include the [original course brief](<Project Description.docx>), the Group 13 Agile workbook (`Sprint_Agile_Group13 1.xlsx`), the project execution guide and the tool checklist.

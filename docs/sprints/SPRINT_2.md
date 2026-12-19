@@ -1,65 +1,75 @@
 # Sprint 2 Workout Planning and Streaks
 
-**Draft 0.4 · 3 December 2026 · Implementation in progress, acceptance pending**
+**Local verification after PR #19 · Implementation in review**
 
-Read the [main specification](../PROJECT_SPEC.md) and the authentication/ownership sections of [Sprint 1](SPRINT_1.md). This draft expands WBS 2.1–2.8 for refinement. Named owners and reviewers follow the main specification roster. Task acknowledgements, reviewer availability, dates, and algorithms require confirmation.
+Read the [main specification](../PROJECT_SPEC.md) and the authentication and ownership sections of [Sprint 1](SPRINT_1.md). This file covers WBS 2.1–2.8.
 
-**Current implementation.** The workout API, six workout tables, goal templates, completion and streak logic are on `main`. Merge `5afbbf9` added Member exercise browsing, plan generation, workout completion and the streak display. Shared session authentication, Admin catalog screens, data review and browser acceptance remain open. [PR #15](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/15) · [Workout screen](../../frontend/src/components/WorkoutsView.jsx)
+**Demo status.** All three goals, completion, retry and streak worked in the local build. The Admin catalog opens with 150 imported exercises. Đạt and Thắng still need to document individual review of at least 40 exercises and check the external media used in the demo.
 
 ## Goal and Dependencies
 
 **Demo flow** — Member selects a goal → receives a saved schedule → views session details → records completion → sees the correct streak.
 
-The integrated flow uses Sprint 1 accounts and ownership. Exercise data, prototypes, templates, and independent algorithm tests can be prepared while authentication is being completed.
+The API uses Sprint 1 Bearer sessions. Each Member reads and completes their own plan. Only Admins can change the exercise catalog.
 
 | Item | Value |
 | --- | --- |
 | Workout module owner | Đạt |
-| Demo commit / review result | Unavailable |
+| Code and review | Local fixes on `48f1940` after the PR #19 baseline. The team records review on the submission commit. |
 | Inputs from Sprint 1 | Authentication, ownership, migrations, and CI |
 
 ## User Stories and Acceptance Criteria
 
-The story and task status entries below preserve the original sprint plan. For the shipped behavior at `5afbbf9`, see [Implemented workout API and schema](#implemented-workout-api-and-schema).
+See the [workout rules tests](../../tests/test_workout_logic.py), [PostgreSQL API tests](../../tests/test_workout_api.py) and [local verification record](../PROJECT_STATUS.md#repository-and-verification).
+
+**Verified** identifies evidence at the stated layer. **Partial** identifies an outstanding check. Story acceptance also requires the [Definition of Done](../PROJECT_SPEC.md#definition-of-done).
 
 ### US-AD02 Manage the Exercise Catalog
 
-**As an Admin, I want to manage exercises and categories so that the system has data for workout planning.** Owner Đạt, collaborating with Bảo, reviewer Tuấn Anh. Status Not started. WBS 2.3.
+**As an Admin, I want to manage exercises and categories so that the system has data for workout planning.** Owner Đạt, collaborating with Bảo, reviewer Tuấn Anh. Status In progress. WBS 2.3.
 
-- **AC1** Admins create, read, update, and delete/archive exercises and categories according to the agreed policy.
-- **AC2** Names, categories, equipment, difficulty, instructions, activity units, and sources are validated against the data template.
-- **AC3** Members calling administration APIs are rejected. Exercise edits retain the content of existing plans and logs.
-- **AC4** A reviewed seed dataset is imported. The internal delivery target is at least 40 reviewed exercises (S2-D04).
+**Current implementation.** The Admin editor starts new entries as pending. Import rejects archived categories. Goal filtering runs before the result limit. A normal restart preserves renamed exercises. The generated seed can retain earlier approval flags, so record the human review separately.
+
+- **AC1 · Verified in API tests** — Admins can create, read, update and archive exercises and categories. An active exercise prevents archiving its category.
+- **AC2 · Verified in API tests** — Validate the name, category, equipment, difficulty, instructions, activity unit, goal tags and source.
+- **AC3 · Verified in API tests** — Member calls to Admin routes are denied. Editing an exercise preserves existing plan items, including their saved media links.
+- **AC4 · Partial (150 seed entries, human review pending)** A reviewed seed dataset is imported. The internal delivery target is at least 40 reviewed exercises (S2-D04).
 
 ### US-W01 Obtain and View a Goal-Based Plan
 
-**As a Member, I want a schedule matching my goal so that I know what to do each day.** Owner Đạt, collaborating with Bảo, reviewer Tá Anh. Status Not started. WBS 2.4–2.5.
+**As a Member, I want a schedule matching my goal so that I know what to do each day.** Owner Đạt, collaborating with Bảo, reviewer Tá Anh. Status In progress. WBS 2.4–2.5.
 
-- **AC1** Weight loss, muscle gain, and maintenance each produce a valid plan when enough data is available.
-- **AC2** The plan specifies days/sessions, exercises, sets, and repetitions or duration according to the agreed template.
-- **AC3** Missing or invalid goals are rejected. Insufficient matching exercises produce a clear message.
-- **AC4** Plans are saved, readable after refresh, and accessible only by their owner.
-- **AC5** Exercise selection can be explained using its rule/template. Changes to an existing plan follow S2-D01.
+**Current implementation.** Generating a plan archives the previous one. New plans retain the original template description and selection rule. Earlier plans show their actual number of sessions when the original description is unavailable.
+
+- **AC1 · Verified (backend tests)** Weight loss, muscle gain, and maintenance each produce a valid plan when enough data is available.
+- **AC2 · Verified in tests** — Sessions, exercises, sets, repetitions or duration and rest follow S2-D01.
+- **AC3 · Verified (backend tests)** Missing or invalid goals are rejected. Insufficient matching exercises produce a clear message.
+- **AC4 · Verified in API tests and Edge** — Saved plans persist after refresh. Another Member cannot read the plan.
+- **AC5 · Verified in API tests** — The saved explanation survives later template changes. A legacy plan reports when the original rule was not recorded.
 
 ### US-W04 Record Workout Completion
 
-**As a Member, I want to mark a workout session complete so that my activity is recorded.** Owner Đạt, collaborating with Bảo, reviewer Tuấn Anh. Status Not started. WBS 2.6.
+**As a Member, I want to mark a workout session complete so that my activity is recorded.** Owner Đạt, collaborating with Bảo, reviewer Tuấn Anh. Status In progress. WBS 2.6.
 
-- **AC1** Only the owner can complete a session on an allowed date.
-- **AC2** The saved completion state persists after refresh.
-- **AC3** Double clicks, retries, and two concurrent requests create only one completion for the same session.
-- **AC4** Save failures do not display false success. Logs and activity data remain consistent when an operation fails.
-- **AC5** Activity dates follow the agreed rule so Sprint 3 can reuse it.
+**Current implementation.** The server records one log per Member and session, using the completion date in Vietnam. Retry returns the existing log.
+
+- **AC1 · Verified in API tests** — Only the owner can complete a session on the active plan. The server chooses the date.
+- **AC2 · Verified in Edge** — Completion survives a refresh.
+- **AC3 · Verified on PostgreSQL** — Two simultaneous requests for the same session returned 201 and 200 with one log. The check passed for all three sessions of a maintenance plan.
+- **AC4 · Verified in API tests and Edge** — A failed save leaves the session incomplete. A successful retry persists.
+- **AC5 · Verified in tests** — Activity dates use the S2-D03 rule.
 
 ### US-S01 View the Activity Streak
 
-**As a Member, I want to view consecutive active days so that I can track my habits.** Owner Đạt, reviewer Hưng. Status Not started. WBS 2.6, extended in 3.4.
+**As a Member, I want to view consecutive active days so that I can track my habits.** Owner Đạt, reviewer Hưng. Status In progress. WBS 2.6, extended in 3.4.
 
-- **AC1** Completing multiple sessions on one date contributes one active day.
-- **AC2** Consecutive active dates extend the streak. After a full missed date, the next activity starts a new streak.
-- **AC3** Before today's first activity, display the state defined by S2-D03 without treating today as already missed.
-- **AC4** Tests cover the first day, duplicate dates, consecutive dates, missed dates, midnight, and concurrent requests.
-- **AC5** The streak can be reconciled with logs. Private data is accessible only to its account owner.
+**Current implementation.** The streak currently counts workout dates only. Three completions on the same local day produced one active day.
+
+- **AC1 · Verified (backend tests)** Completing multiple sessions on one date contributes one active day.
+- **AC2 · Verified (backend tests)** Consecutive active dates extend the streak. After a full missed date, the next activity starts a new streak.
+- **AC3 · Verified in tests** — Before the first completion today, retain the streak ending yesterday.
+- **AC4 · Verified in tests and a live API check** — Checks cover the first day, duplicate dates, consecutive dates, missed dates, midnight and simultaneous submissions.
+- **AC5 · Verified in API tests** — The streak matches activity logs and is private to the signed-in account.
 
 ## Rules and Decisions
 
@@ -78,7 +88,7 @@ Use S2-D03 as the expected behavior. Tests use a fixed clock. Sprint 3 reference
 
 ### Implemented workout API and schema
 
-All paths in this table share the `/api` prefix. FastAPI routes handle requests and persistence. The workout module selects exercises from approved catalog entries and calculates the streak from distinct activity dates. The router currently trusts caller-supplied identity and role. Tuấn Anh and Đạt must connect Sprint 1 session authentication before accepting owner or Admin isolation. [Routes](../../backend/workout_api.py) · [Schemas](../../backend/schemas/workout.py) · [Workout rules](../../backend/workout.py)
+All paths below share the `/api` prefix. The API resolves the account and role from the session and selects approved exercises from active categories. [Routes](../../backend/workout_api.py) · [Schemas](../../backend/schemas/workout.py) · [Workout rules](../../backend/workout.py)
 
 | Story and criteria | Method and path | Result |
 | --- | --- | --- |
@@ -89,6 +99,8 @@ All paths in this table share the `/api` prefix. FastAPI routes handle requests 
 
 ```mermaid
 erDiagram
+    users ||--o{ workout_plans : owns
+    users ||--o{ workout_logs : records
     exercise_categories ||--o{ exercises : groups
     exercises ||--o{ plan_items : supplies
     workout_plans ||--o{ workout_sessions : schedules
@@ -96,7 +108,7 @@ erDiagram
     workout_sessions ||--o{ workout_logs : records
 ```
 
-`workout_plans.user_id` and `workout_logs.user_id` are integer owner IDs without foreign keys to `users`. A partial unique index permits one active plan per user. A plan item retains the exercise name, instructions and prescription. Each user/session pair has at most one completion row. The workout migration also changes measurement ownership constraints. PostgreSQL migration review remains pending. [SQLAlchemy models](../../backend/models.py) · [Workout migration](../../migrations/versions/3df7e9b8317c_add_workout_tables.py)
+`workout_plans.user_id` and `workout_logs.user_id` reference `users.id`. A partial unique index allows one active plan per user. A user/session pair has at most one completion. Plan items store the prescription, instructions, exercise name and media links. [Models](../../backend/models.py) · [Ownership and media migration](../../migrations/versions/d4e5f6a7b8c9_restore_ownership_and_plan_media.py) · [Plan explanation migration](../../migrations/versions/e5f6a7b8c9d0_store_plan_explanation.py)
 
 ```mermaid
 sequenceDiagram
@@ -115,52 +127,51 @@ sequenceDiagram
     API-->>UI: Return streak and completion (201 first, 200 repeat)
 ```
 
-The stored prescription survives catalog edits, while the explanation for an old plan is generated from the current template. Recurrence and permitted completion dates remain open under S2-D01 and S2-D03. [Plan output](../../backend/workout_api.py)
+**A weekly plan has three or four sessions.** The Member generates the next plan explicitly. Each session counts once, on the server’s UTC+7 date. Creating a replacement preserves previous sessions and their activity logs.
 
 ### Exercise Data Template
 
-`id`, `name`, `category`, `equipment`, `difficulty`, `instructions`, `goal_tags`, `source`, `review_status`. Prescriptions such as sets/reps/duration belong in templates or plan items where appropriate. Each batch has separate data-entry and review owners.
+`id`, `name`, `category`, `equipment`, `difficulty`, `instructions`, `activity_unit`, `goal_tags`, `source`, `image_url`, `video_url`, `review_status`. Prescriptions belong to the template and saved plan. Record the data-entry owner and reviewer separately.
 
 ## Tasks and Assignments
 
 | Task | Deliverable | Assigned owner / reviewer | Dependencies | Due | Status | Issue/PR |
 | --- | --- | --- | --- | --- | --- | --- |
-| S2-01 | Prototype and story/workout/streak rule refinement | Bảo + Đạt / Tá Anh | Sprint 1 feedback | To be filled | Not started | Not created |
-| S2-02 | ERD v2, migrations, contracts, and sequence diagram | Đạt + Tuấn Anh / Hưng | S2-D01–S2-D03 | To be filled | Not started | Not created |
-| S2-03 | Admin catalog and reviewed seed dataset | Đạt + Bảo / Thắng | S2-02, S2-D04 | To be filled | Not started | Not created |
-| S2-04 | Plan generation and tests for three goals/insufficient data | Đạt / Tá Anh | S2-02, trial data | To be filled | Not started | Not created |
-| S2-05 | Weekly schedule and plan details from the API | Bảo / Đạt | S2-02 contracts, S2-04 | To be filled | Not started | Not created |
-| S2-06 | Completion/streak logic and duplicate/date/permission tests | Đạt / Tuấn Anh + Hưng | S2-04, S2-D03 | To be filled | Not started | Not created |
-| S2-07 | Integration, Sprint 1 regression, and data-preserving migration tests | Hưng + Tá Anh / Tuấn Anh | Integrated flow | To be filled | Not started | Not created |
-| S2-08 | Review, feedback, challenge decision, and Sprint 3 planning | Tá Anh + Hưng / whole team | S2-07, D-04 | To be filled | Not started | Not created |
+| S2-01 | Prototype and story/workout/streak rule refinement | Bảo + Đạt / Tá Anh | Sprint 1 feedback | — | In review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
+| S2-02 | ERD v2, migrations, contracts, and sequence diagram | Đạt + Tuấn Anh / Hưng | S2-D01–S2-D03 | — | In review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
+| S2-03 | Admin catalog and reviewed seed dataset | Đạt + Bảo / Thắng | S2-02, S2-D04 | — | In progress · data review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
+| S2-04 | Plan generation and tests for three goals/insufficient data | Đạt / Tá Anh | S2-02, trial data | — | In review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
+| S2-05 | Weekly schedule and plan details from the API | Bảo / Đạt | S2-02 contracts, S2-04 | — | In review | [PR #15](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/15) merged as `5afbbf9`. Browser acceptance pending. |
+| S2-06 | Completion/streak logic and duplicate/date/permission tests | Đạt / Tuấn Anh + Hưng | S2-04, S2-D03 | — | In review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
+| S2-07 | Integration, Sprint 1 regression, and data-preserving migration tests | Hưng + Tá Anh / Tuấn Anh | Integrated flow | — | In review | [PR #9](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/9); [checkpoint](../PROJECT_STATUS.md) |
+| S2-08 | Review, feedback, challenge decision, and Sprint 3 planning | Tá Anh + Hưng / whole team | S2-07, D-04 | — | In progress · scope decided | — |
 
 ## Testing and Review
 
-[API test cases](../../tests/test_workout_api.py) cover catalog changes, plan generation, persisted items, repeated completion and owner-scoped reads with fixture identities. [Workout logic cases](../../tests/test_workout_logic.py) cover templates and streak dates. Live acceptance with real sessions remains pending.
+**Local verification.** Edge used the production React build, FastAPI and temporary PostgreSQL 18. Online media was disabled for these checks. Repeat the demo with the team’s chosen links and record the result on the submitted commit.
 
-**Live handoff (pending).** For S2-07, Hưng and Tá Anh run the merged UI against a disposable PostgreSQL database after shared authentication is integrated. Tuấn Anh reviews. Sign in with two fictional Members, save a plan, reload it, complete one session twice, and confirm one log and one active day. Check that the other Member cannot read or complete that session. Record the commit, workout-session IDs, expected and observed responses, and UI result against US-W01 AC4, US-W04 AC1–AC3 and US-S01 AC1/AC5. Use S2-D03 for midnight and backdating checks.
-
-| Story | Required checks | Acceptance evidence recorded in the original plan |
+| Story | Required checks | Current evidence |
 | --- | --- | --- |
-| US-AD02 | Admin CRUD, Member denial, repeat seed import, history after edits/deletion | None yet |
-| US-W01 | Three goals, invalid/empty goal, insufficient exercises, refresh, another user's plan | None yet |
-| US-W04 | Success, retries, concurrency, invalid dates, transaction failure | None yet |
-| US-S01 | Duplicate/consecutive/missed dates, midnight, no activity yet today | None yet |
-| Regression | Authentication/health still pass, migration preserves old data | None yet |
+| US-AD02 | Admin CRUD, Member denial, repeat imports, catalog edits | API tests passed. Edge opened the Admin catalog. Record independent data review for 40 exercises. |
+| US-W01 | Goals, invalid input, insufficient data, history and ownership | Three goals produced 4/4/3 sessions in Edge. API tests cover error paths, access and saved plan explanations. |
+| US-W04 | Save, retry, concurrency and failure | Edge recovered from a simulated 503. Three concurrent request pairs each created one log on PostgreSQL. |
+| US-S01 | Duplicate dates, yesterday, missed days and midnight | Logic and API tests passed. Same-day completions retained a streak of one. |
+| Regression | Authentication, health and data preservation | 156 backend tests passed. Upgrade, downgrade and re-upgrade preserved earlier records on a temporary PostgreSQL database. |
 
 - [ ] Apply the [shared Definition of Done](../PROJECT_SPEC.md#definition-of-done) to each task/story.
-- [ ] Demonstrate goal → plan → completion → streak, then retries and invalid input.
+- [x] Exercise the goal → plan → completion → streak flow, retries and invalid input locally.
 - [ ] Explain the rules, sequence diagram, tests, and CI for the demonstrated commit.
-- [ ] Record D-04 before including challenges in Sprint 3.
+- [x] Record D-04. Challenges are outside this submission.
 - [ ] Record actual feedback and one improvement for the next sprint.
 
 ## Work Log and AI Handover
 
-Use the [shared prompt](../PROJECT_SPEC.md#shared-ai-prompt). No Sprint 2 work session has been confirmed yet.
+Use the [shared prompt](../PROJECT_SPEC.md#shared-ai-prompt). Record member verification and approval separately from automated runs.
 
 | Log | Date / member | Task | Result | Commit/PR/test | Reviewer and conclusion |
 | --- | --- | --- | --- | --- | --- |
-| None yet | To be filled | To be filled | To be filled | To be filled | To be filled |
+| S2-LOG-001 | 22 November 2026 / AI-assisted source audit requested by user | S2-02/03/04/06/07 | Merged backend/data reviewed; defects and UI gaps remain | PR #9; 143-case suite; PROJECT_STATUS.md | Awaiting owner/reviewer acknowledgement |
+| S2-LOG-002 | Local changes after PR #19 / AI-assisted checks | S2-02 to S2-07 | Updated ownership, catalog import, media and plan explanations. Verified three goals, retry and simultaneous completion. | [Local checks](../PROJECT_STATUS.md#repository-and-verification) | Human review to be recorded by the team. |
 
 ```text
 Log: S2-LOG-[number]
@@ -184,4 +195,7 @@ Blockers / next steps: [details]
 | 0.1 | 19 November 2026 | Expand WBS 2.1–2.8, retaining story IDs from the execution guide | Draft prepared with AI, awaiting team confirmation |
 | 0.2 | 19 November 2026 | Translate into English and update navigation links | Awaiting team review |
 | 0.3 | 20 November 2026 | Synchronize named owners and reviewers with the main specification roster | Names supplied by the user; task acknowledgements and reviews pending |
-| 0.4 | 3 December 2026 | Describe the merged workout UI, API contracts, relational model and completion flow at `5afbbf9` | Source review only. Team decisions and live acceptance pending. |
+| 0.4 | 22 November 2026 | Reconcile merged Sprint 2 groundwork, evidence, remaining UI/auth/data scope and open defects | Documentation audit; no story acceptance inferred |
+| 0.5 | 22 November 2026 | Clarify stored sessions, repeat completion and historical template explanations | S2-D01/D03 awaiting team decision |
+| 0.6 | 26 November 2026 | Update individual criteria against main 1661aab and recorded evidence. | Team acceptance pending |
+| 0.7 | 3 December 2026 | Describe the merged workout UI, API contracts, relational model and completion flow at `5afbbf9` | Source review only. Team decisions and live acceptance pending. |

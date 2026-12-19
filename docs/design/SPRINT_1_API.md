@@ -1,18 +1,30 @@
 # Sprint 1 API Contract
 
-**22 November 2026 · Implemented by S1-04, S1-06, and S1-09**
+**Sprint 1 · S1-04, S1-06 and S1-09 · Includes local regression fixes after PR #19**
 
 [OpenAPI (Swagger UI)](http://127.0.0.1:8013/docs) when the backend is running · [Sprint 1 requirements](../sprints/SPRINT_1.md) · [Detailed ERD](SPRINT_1_ERD.md)
 
-This document records the request/response contract for the account, profile, measurement, TDEE estimate, and admin account-management endpoints implemented in S1-04, S1-06, and S1-09. It supplements the food endpoints already documented in `SPRINT_1.md`. Fictional examples; no real user data.
+This document records the request/response contract for the account, profile, measurement, TDEE estimate, and admin account-management endpoints implemented in S1-04, S1-06, and S1-09. It supplements the food groundwork described in [PROJECT_STATUS.md](../PROJECT_STATUS.md). Fictional examples; no real user data.
+
+## Implementation and Acceptance Status
+
+To trace a working example, save a measurement with `POST /api/measurements`, read the recent rows with `GET /api/measurements`, then read the latest BMI/TDEE with `GET /api/health/estimate`. The dashboard displays the returned values. [Member walkthrough](../testing/SPRINT_1_TEST_PLAN.md#member-walkthrough) · [Known deviations](../PROJECT_STATUS.md)
+
+## Follow one request in Swagger
+
+1. Start the app and open [Swagger UI](http://127.0.0.1:8013/docs). Use a fictional Member you created for the demo.
+2. Expand `POST /api/auth/login` and use **Try it out** to sign in as that Member. Copy the returned `token` into Swagger’s **Authorize** dialog for HTTPBearer. Keep the token private. Swagger has its own authorization state.
+3. Expand `GET /api/measurements`, choose **Try it out**, then **Execute**. The **Server response** shows the actual HTTP status and rows for your Member. Compare the latest row with **Dashboard & history**.
+
+The generated [OpenAPI schema](http://127.0.0.1:8013/openapi.json) lists declared responses. Some runtime errors below are documented only in this guide. For example, Swagger lists `200` and `422` for login, while the route can also return `401` or `403`. An authorized logout returns `204` with an empty body.
 
 ## Conventions
 
 - **Content type:** `application/json` for all request and response bodies.
 - **Authentication:** `Authorization: Bearer <token>` header on protected endpoints. The token is returned once by `POST /api/auth/login` and is never recoverable from the server.
 - **Session lifetime:** 7 days from login. Expired sessions are rejected with `401`.
-- **Error shape:** all error responses use FastAPI's standard `{"detail": "<message>"}` body.
-- **Status codes:** `401` = not authenticated (missing/invalid/expired/revoked token, or locked account on a protected request); `403` = authenticated but forbidden (only `POST /api/auth/login` on a locked account, or admin endpoints called by a non-admin, use this); `404` = resource not found; `409` = conflict (duplicate email); `422` = Pydantic validation failure.
+- **Error shape** — Handled failures use `{"detail": "<message>"}`. Input validation returns an array in `detail`. Login and registration return only `loc`, `type` and `msg` for each validation error.
+- **Status codes** — `401` for a missing, invalid, expired or revoked session. `403` for a locked login, a Member calling an Admin endpoint or an Admin attempting to lock their own account. `404` for a missing resource, `409` for a conflict and `422` for invalid input.
 - **Email normalization:** emails are lowercased and stripped before storage and lookup. `Alice@Example.COM` and `alice@example.com` are the same account.
 
 ## `POST /api/auth/register` — public
@@ -27,11 +39,11 @@ Creates a Member account. Does not create a session; the client must call `POST 
 | Field | Type | Rules |
 | --- | --- | --- |
 | `email` | string | Valid email; normalized (lowercase + strip) before storage |
-| `password` | string | 8–128 characters |
+| `password` | string | 8–128 characters, excluding the null character |
 
 Extra fields are rejected (`extra='forbid'`). In particular, `role` and `user_id` cannot be supplied by the client — this satisfies US-A01 AC4.
 
-**Responses:**# Sprint 1 API Contract
+**Responses:**
 
 
 - `201` — created:
@@ -44,7 +56,7 @@ Extra fields are rejected (`extra='forbid'`). In particular, `role` and `user_id
   ```
 - `422` — invalid email format, short password, or extra fields.
 
-Passwords and password hashes never appear in any response.
+New accounts use Passlib `bcrypt_sha256`. Existing bcrypt hashes remain usable with their original 72-byte limit. Login and registration responses omit passwords and hashes, including on validation failure. [Regression tests](../../tests/test_auth.py)
 
 ## `POST /api/auth/login` — public
 
@@ -72,7 +84,7 @@ Passwords and password hashes never appear in any response.
   { "detail": "Account is locked." }
   ```
 
-The raw `token` is returned once. The server stores only `sha256(token)` in `sessions.token_hash` (per ERD §sessions). Multiple concurrent sessions per user are allowed; `logout` revokes only the current one.
+The login response returns the raw token once. PostgreSQL stores `sha256(token)` in `sessions.token_hash`. A Member can have multiple sessions, and normal logout revokes the current session. [Session table](SPRINT_1_ERD.md#sessions)
 
 ## `POST /api/auth/logout` — requires auth
 
@@ -82,6 +94,8 @@ The raw `token` is returned once. The server stores only `sha256(token)` in `ses
 
 - `204` — current session revoked (`sessions.revoked_at` set). Other sessions for the same user remain valid.
 - `401` — missing, invalid, expired, or already-revoked token.
+
+After a confirmed `204` the server has revoked the session. If the network interrupts logout, the tab clears its token and warns that the server could not confirm revocation.
 
 ## `GET /api/auth/me` — requires auth
 
@@ -94,7 +108,7 @@ The raw `token` is returned once. The server stores only `sha256(token)` in `ses
 
 **Responses on failure:** `401` with `{"detail": "Invalid or expired session."}` for any of: missing token, unknown token hash, revoked session, expired session, or a locked account whose session somehow survives revocation. A locked account is treated as unauthenticated rather than returning `403`, because a locked user's sessions should already have been revoked by S1-09; revealing "account exists but is locked" to a stale-token holder is less safe than treating it as unauthenticated.
 
-This endpoint is how the frontend determines login state after a page refresh (US-A02 AC1).
+Each browser tab stores its session in `sessionStorage`. On refresh the app validates the token through this endpoint. A 401 clears that session. A temporary failure offers Retry. The first tab opened after upgrading can import a previous shared token once.
 
 ## `GET /api/profile` — requires auth
 
@@ -116,7 +130,7 @@ This endpoint is how the frontend determines login state after a page refresh (U
 { "user_id": 42, "age_years": null, "sex_for_equation": null, "activity_level": null, "updated_at": null }
 ```
 
-Returns `200` with nulls rather than `404` when the profile is empty, so the frontend can distinguish "not filled in yet" from "endpoint unreachable."
+A successful `200` with null fields represents an empty profile. A failed read shows a retry action.
 
 The `user_id` is always the authenticated user's ID. The client cannot request another user's profile — there is no ID in the path (US-H01 AC4).
 
@@ -186,7 +200,7 @@ Extra fields are rejected (`extra='forbid'`); in particular, `user_id` cannot be
 
 **Headers:** `Authorization: Bearer <token>`
 
-Returns the authenticated user's current health estimate, using their **most recent measurement** and their **current profile**. This is not a historical TDEE: the estimate reflects today's profile against today's measurement, per ERD §measurements.
+Returns the authenticated Member’s estimate using their **latest saved measurement** and **current profile**. Changing the profile can therefore change the estimate for the same measurement. [Measurement table](SPRINT_1_ERD.md#measurements)
 
 **Response `200`** (profile complete):
 ```json
@@ -212,7 +226,7 @@ Returns the authenticated user's current health estimate, using their **most rec
 }
 ```
 
-**Response `200`** (no measurement yet):
+**Response `200`** (no measurement yet). This branch returns `profile_complete: false` before looking up the profile, even if a profile has been saved. Use `measurement_id` for the first-measurement prompt and `GET /api/profile` to check the saved profile itself.
 ```json
 {
   "bmi": null,
@@ -224,14 +238,16 @@ Returns the authenticated user's current health estimate, using their **most rec
 }
 ```
 
-The frontend should:
-- Hide or disable the TDEE panel when `tdee` is `null`
-- Show a "fill in your profile" prompt listing `tdee_missing_fields` when `profile_complete` is `false` but `bmi` is not `null`
-- Show a "record your first measurement" prompt when `measurement_id` is `null`
+| Response | Dashboard behavior |
+| --- | --- |
+| `measurement_id` is null | Prompt for the first measurement. |
+| Measurement exists and `tdee_missing_fields` contains names | Display BMI, explain which profile fields to complete, and link to **Health profile**. |
+| `tdee` has a value | Display the estimate with kcal/day. |
+| `profile_complete` is true and `tdee` is null | Resting energy is non-positive. Keep BMI and history visible and prompt the Member to check their values. |
 
-The formula and inputs follow the S1-07 TDEE proposal; the result is `null` when the profile is incomplete, per US-H04 AC3.
+The endpoint returns `200` for all four outcomes. [Calculation examples](../testing/SPRINT_1_TEST_PLAN.md#calculation-examples)
 
-**Responses on failure:** `401` (no/invalid/expired/revoked token).
+An invalid or expired session returns `401`. A database failure can return `503`.
 
 ## `GET /api/admin/users` — requires auth + admin role
 
@@ -255,7 +271,7 @@ The user object has the same shape as `GET /api/auth/me`: `id`, `email`, `role`,
 
 **Headers:** `Authorization: Bearer <token>`
 
-Sets `users.is_locked = true` and revokes every non-revoked session for that user, in the same transaction. Per ERD §sessions, locking must revoke existing sessions atomically so old tokens cannot be used after the lock.
+The login and lock operations serialize on the target user row. A lock sets `is_locked` and revokes sessions in one transaction. An Admin attempting to lock their own account receives `403`.
 
 **Response `200`:**
 ```json
@@ -264,18 +280,18 @@ Sets `users.is_locked = true` and revokes every non-revoked session for that use
 
 **Responses on failure:**
 - `401` — no/invalid token
-- `403` — authenticated as member, not admin
+- `403` — the caller is a Member or the Admin is trying to lock their own account
 - `404` — user ID does not exist
 
 Once locked:
 - The user cannot log in — `POST /api/auth/login` returns `403` with `{"detail": "Account is locked."}`
-- Any old token the user held now returns `401` on protected endpoints, because every session row was revoked
+- Existing tokens remain revoked after unlocking. Protected Workout routes use the same session checks.
 
 ## `POST /api/admin/users/{user_id}/unlock` — requires auth + admin role
 
 **Headers:** `Authorization: Bearer <token>`
 
-Sets `users.is_locked = false`. Does **not** restore prior sessions — old tokens remain revoked, per ERD §sessions ("Unlocking must not clear prior revocations or restore old tokens"). The member must log in again to obtain a new session.
+Clears `users.is_locked`. Sessions already revoked during a lock retain their revocation timestamp. In the normal sequential flow the Member logs in again to obtain a new session. [Session table](SPRINT_1_ERD.md#sessions)
 
 Prior measurements, profile, and session history are preserved.
 
@@ -284,24 +300,24 @@ Prior measurements, profile, and session history are preserved.
 { "id": 2, "email": "member@example.com", "role": "member", "is_locked": false, "created_at": "2026-11-21T09:05:00Z" }
 ```
 
-**Responses on failure:** `401`, `403`, `404` as above.
+**Responses on failure** — `401` for an invalid session, `403` for a Member and `404` for an unknown user.
 
-## `GET /api/foods`, `POST /api/foods`, `DELETE /api/foods/{id}` — public (Sprint 3 prep)
+## `GET /api/foods`, `POST /api/foods`, `DELETE /api/foods/{food_id}` — public (Sprint 3 prep)
 
-These are documented in `SPRINT_1.md`; not repeated here. They do not participate in Sprint 1 auth.
+These public preparation endpoints list/create/deactivate foods in backend/main.py. There is no food update endpoint or Admin guard yet. This is unfinished Sprint 3 administration; see [PROJECT_STATUS.md](../PROJECT_STATUS.md).
 
-## Open decisions referenced by this contract
+## Account and health decisions
 
-- **D-03 (set 3 December).** Use normalized email, bcrypt and opaque seven-day Bearer sessions with a stored token digest. Provision the local Admin through `manage.py create-admin`. Verify permissions and revocation in each module.
-- **D-02 (set 3 December).** Use the stored profile, latest measurement, ages 19–78, and the five activity codes in the [health handover](../handover/S1-07_HEALTH_HANDOVER.md).
+- **D-03** — Normalized email, seven-day Bearer sessions and a local Admin created by `manage.py create-admin`. [Decision register](../PROJECT_SPEC.md#decision-register)
+- **D-02** — Use the current profile, latest measurement, ages 19–78 and one of the five [activity codes](../../backend/health.py).
 
 ## Related files
 
 - `backend/auth.py`, `backend/profiles.py`, `backend/auth_schemas.py`, `backend/dependencies.py` — S1-04 auth and profile implementation.
 - `backend/measurements.py`, `backend/measurement_schemas.py`, `backend/health_api.py` — S1-06 measurement ownership and TDEE estimate implementation.
-- `backend/admin.py` — S1-09 admin account management (`require_admin`, list, lock, unlock).
-- `tests/test_auth.py`, `tests/test_profiles.py` — 18 tests for the account and profile endpoints.
+- [Account administration](../../backend/admin.py) lists, locks and unlocks accounts. The `require_admin` check lives in the [shared dependencies](../../backend/dependencies.py).
+- `tests/test_auth.py`, `tests/test_profiles.py` — account and profile tests, including password handling and validation responses.
 - `tests/test_measurements.py`, `tests/test_permissions.py` — measurement tests plus cross-account and estimate tests.
-- `tests/test_admin.py` — 10 tests covering admin authorization, lock/revocation, unlock, and data preservation.
-- `backend/models.py` §`User`, `Profile`, `Session`, `Measurement` — storage shapes.
+- `tests/test_admin.py` — Admin permissions, self-lock prevention, login during a lock, revocation, unlock and data preservation.
+- [Storage models](../../backend/models.py) define `User`, `Profile`, `Session` and `Measurement`.
 - `migrations/versions/002_auth_and_ownership.py` — schema, constraints, and indexes for Sprint 1 accounts.
