@@ -299,6 +299,7 @@ export default function AdminExerciseCatalog({ currentUser }) {
 
   return (
     <div className="stack">
+      <h1>Exercise catalog</h1>
       <section aria-labelledby="admin-cat-title">
         <div className="section-heading">
           <h2 id="admin-cat-title">Exercise categories ({categories.length})</h2>
@@ -555,14 +556,6 @@ export default function AdminExerciseCatalog({ currentUser }) {
                 />
                 Include archived
               </label>
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => loadCatalog(includeArchived)}
-                disabled={loading}
-              >
-                Reload
-              </button>
             </div>
           </div>
 
