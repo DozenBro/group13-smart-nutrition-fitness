@@ -40,7 +40,7 @@ Each Given/When/Then example is an independent check using fictional accounts.
 
 **P1 · FR-103** — Members need profile inputs for energy estimates.
 
-- **AC1** — Members update their age manually. Accept age 19–78, male or female for the equation and one of [five activity levels](../../docs/testing/TRACEABILITY.md#calculation-examples).
+- **AC1** — Members update their age manually. Accept age 19–78, male or female for the equation and one of [five activity levels](#calculation-rules).
 - **AC2** — Given valid inputs, when saved and reloaded, then all three values persist.
 - **AC3** — Invalid edits show an error and preserve previous values.
 - **AC4** — Supplying another account ID cannot expose or modify its profile.
@@ -60,7 +60,7 @@ Each Given/When/Then example is an independent check using fictional accounts.
 **P1 · FR-105** — Members need immediate feedback before completing a profile.
 
 - **AC1** — Given 70 kg and 175 cm, when viewing Progress, then BMI reads 22.86.
-- **AC2** — Divide kilograms by metres squared. Round half up to two decimals.
+- **AC2** — Apply the [BMI formula and rounding rule](#calculation-rules).
 - **AC3** — Each tab shows its Member’s latest BMI or prompts for a first reading.
 - **AC4** — Independently verify the limits and both worked examples.
 
@@ -68,8 +68,8 @@ Each Given/When/Then example is an independent check using fictional accounts.
 
 **P1 · FR-106** — Members need TDEE to generate menus.
 
-- **AC1** — Apply [D-02 inputs, Mifflin–St Jeor equation, factors and rounding](../../docs/testing/TRACEABILITY.md#calculation-examples).
-- **AC2** — Unit tests must reproduce H-01 and H-02.
+- **AC1** — Apply [D-02 inputs, Mifflin–St Jeor equation, factors and rounding](#calculation-rules).
+- **AC2** — Unit tests must reproduce [H-01 and H-02](../../docs/testing/TRACEABILITY.md#calculation-examples).
 - **AC3** — Given a reading, when profile inputs are missing or resting energy is nonpositive, then retain BMI and history, withhold TDEE and explain what to check.
 - **AC4** — Label the estimate in kcal/day.
 
@@ -91,6 +91,18 @@ Each Given/When/Then example is an independent check using fictional accounts.
 - **AC3** — Given active sessions, when an Admin locks the account, then revoke them and block new logins, including concurrent attempts.
 - **AC4** — Unlock permits fresh login and restores records. Old sessions stay revoked.
 - **AC5** — Listings omit passwords and hashes.
+
+## Calculation rules
+
+D-02 uses the latest valid measurement and the current profile. Compute BMI even if the profile is incomplete. Round each final indicator half up to two decimals.
+
+- **BMI** = weight in kg / (height in metres)².
+- **Resting energy** = 10 × kg + 6.25 × cm − 5 × age + coefficient. Use +5 for male and −161 for female. [Mifflin–St Jeor source](https://pubmed.ncbi.nlm.nih.gov/2305711/)
+- **TDEE** = unrounded positive resting energy × activity factor, in kcal/day. See [US-H04 AC3](#us-h04) when an estimate is unavailable.
+
+| Sedentary | Lightly active | Moderately active | Active | Very active |
+| --- | --- | --- | --- | --- |
+| 1.2 | 1.375 | 1.55 | 1.725 | 1.9 |
 
 ## Edge cases
 

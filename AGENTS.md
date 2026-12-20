@@ -4,7 +4,7 @@ These rules apply to everyone working on Smart Nutrition & Fitness, including AI
 
 ## Where to start
 
-Read the [constitution](.specify/memory/constitution.md) and [feature index](docs/PROJECT_SPEC.md#business-rules). For an existing feature, open its `spec.md`, `plan.md` and `tasks.md` before making changes. Keep each acceptance criterion in its owning feature. Use links in sprint records and the test matrix. Preserve stable IDs. US-S01 belongs to feature 003 even though it began in Sprint 2.
+Read the [constitution](.specify/memory/constitution.md) and [feature index](specs/README.md#feature-index). For an existing feature, open its `spec.md`, `plan.md` and `tasks.md` before making changes. Keep each acceptance criterion in its owning feature. Keep sprint assignments, PRs and technical checkboxes together in that feature’s `tasks.md`. Link test evidence from the matrix. Preserve stable IDs. US-S01 belongs to feature 003 even though it began in Sprint 2.
 
 ## You can do this on your task branch
 
@@ -30,4 +30,4 @@ Read the [constitution](.specify/memory/constitution.md) and [feature index](doc
 
 Open a PR with the task ID, what changed, and the checks you ran. For a UI change, build the frontend and try the affected flow in the browser, including a failure case. For documentation, check the wording and links. Merge after another member approves, required checks pass, and review comments and conflicts are resolved.
 
-See the [project spec and Definition of Done](docs/PROJECT_SPEC.md#definition-of-done) and the [team Git workflow](docs/GIT_WORKFLOW.md).
+See the [team workflow and Definition of Done](docs/GIT_WORKFLOW.md#definition-of-done).

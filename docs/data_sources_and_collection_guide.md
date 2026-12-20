@@ -15,7 +15,7 @@ Together these give **755 different names**. Read calories, protein, carbohydrat
 
 The [portion list](../data/meal_portions.json) enables 21 base dishes and adds 12 bundled portions. Each bundle sums the price, energy, protein, carbohydrate and fat of its named components. Repeated names count twice. For example, the rice and tofu set includes two 150 g bowls of rice, tofu in tomato sauce, greens and a banana. The totals are project estimates. See [how bundle images work](#images-and-videos).
 
-A fresh database therefore has **767 entries** and **33 eligible meal portions**, including 11 vegetarian choices. The other entries remain searchable under **Meals → Food catalog**. Only whole meals participate in [selection](../apps/api/nutrition/planner.py). A vegetarian bundle requires every component to have the exact vegetarian tag. The USDA importer no longer infers vegetarian or vegan status from a food category. The ambiguous tofu dish with a shrimp paste option is excluded from these labels.
+A fresh database therefore has **767 entries** and **33 eligible meal portions**, including 11 vegetarian choices. The other entries remain searchable under **Meals → Food catalog**. See [meal eligibility](../specs/003-meals-daily-goals/spec.md#functional-requirements). A vegetarian bundle requires every component to have the exact vegetarian tag. The USDA importer no longer infers vegetarian or vegan status from a food category. The ambiguous tofu dish with a shrimp paste option is excluded from these labels.
 
 ## Load the catalog on your machine
 
@@ -70,9 +70,9 @@ The SHA-256 values of the compared source files are `b80817294b8850530aaedf2e515
 
 Use **Food checks** and **Exercise checks** in the [workbook](overall/GROUP_13_PLAN.xlsx). Record who checked each entry, when, the original reference, findings and corrections.
 
-| Review | Who | Evidence to record |
+| Review | Assignment | Evidence to record |
 | --- | --- | --- |
-| Food | Thắng and Tá Anh | Review the 60 curated records and the 12 derived portions separately. Check serving, nutrients, ingredients, tags, dated price and source. Flag any uncertainty. |
-| Exercise | Đạt and Thắng | Review at least 40 of the 150 movements, including instructions, suitability, tags and linked media. [Exercise CSV](../data/exercises_seed.csv) · [Sprint 2](sprints/SPRINT_2.md#testing-and-review) |
+| Food | [S3-02 · T308](../specs/003-meals-daily-goals/tasks.md#s3-02-food-api-schema-and-seed) | Review the curated records and the 12 derived portions separately. Check serving, nutrients, ingredients, tags, dated price and source. Flag any uncertainty. |
+| Exercise | [S2-03 · T208](../specs/002-workout/tasks.md#s2-03-admin-catalog-and-exercise-review) | Apply [SC-203](../specs/002-workout/spec.md#success-criteria) to the [exercise CSV](../data/exercises_seed.csv). Check instructions, suitability, tags and linked media. |
 
 The launcher fills an empty exercise catalog. Later runs preserve renamed exercises. The [generator](../scripts/build_exercises_seed.py) defaults to pending for new records. See [startup options](../README.md#demo-accounts-and-data).

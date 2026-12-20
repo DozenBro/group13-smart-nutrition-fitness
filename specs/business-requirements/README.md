@@ -1,6 +1,6 @@
 # Business requirements
 
-A student in Vietnam needs to combine measurements, exercise and an affordable daily menu. The local course release supports Members and Admins. [Original brief](<../../docs/overall/Project Description.docx>) · [Scope decisions](../../docs/PROJECT_SPEC.md#decision-register) · [User journeys](../use-cases/README.md)
+[Original brief](<../../docs/overall/Project Description.docx>) · [Scope decisions](../README.md#decision-register) · [User journeys](../use-cases/README.md)
 
 ## BR-001
 

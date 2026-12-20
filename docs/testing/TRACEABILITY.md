@@ -68,13 +68,11 @@ For acceptance, record the build and observations in the workbook. For any failu
 
 **Admin check (U04).** Open a second tab directly from the address bar. Sign in as Admin, find this fictional account in **Admin console → User accounts** and lock it. Refresh the Member tab and verify that the session is invalid and login blocked. Unlock the account. A fresh login should recover both records.
 
-**Integrated checks (U05–U11).** For U05, edit a test exercise as Admin and confirm the saved plan keeps its original instructions. Follow the [workout checks](../sprints/SPRINT_2.md#testing-and-review) and [two-day meal example](../sprints/SPRINT_3.md#demo-walkthrough). If continuing from U06, skip the workout step in the meal example. Use a new account for an independent run. Repeat the journeys after a restart on the second machine. Follow the [release checklist](../DEMO.md#release-checklist) for U12.
+**Integrated checks.** For U05, edit a test exercise as Admin and verify an existing plan retains the original instructions. Continue with [U06–U09](../../specs/acceptance-criteria/README.md#daily-goals). For U10, add, edit and archive a fictional food. Use a separate Member tab to check that catalog changes are denied and saved prices remain unchanged. Repeat on a second machine after restart for U11, then use the [release checklist](../DEMO.md#release-checklist) for U12.
 
 ## Calculation examples
 
-Use the current profile and latest measurement. BMI is weight in kg divided by height in metres squared. For TDEE, calculate resting energy as `10 × kg + 6.25 × cm − 5 × age + coefficient`, where the coefficient is +5 for male and −161 for female. Multiply by the [activity factor](../../apps/api/health/calculations.py) before rounding half up to two decimal places. [Mifflin–St Jeor source](https://pubmed.ncbi.nlm.nih.gov/2305711/)
-
-Activity factors are sedentary 1.2, lightly active 1.375, moderately active 1.55, active 1.725 and very active 1.9.
+Compare [D-02 calculation rules](../../specs/001-accounts-health/spec.md#calculation-rules) with the [implementation](../../apps/api/health/calculations.py) using the following inputs.
 
 | Case | Input | Expected result |
 | --- | --- | --- |
@@ -86,7 +84,7 @@ For a database-free check, run `.\.venv\Scripts\python.exe -m pytest --noconftes
 
 ## Reading the matrix
 
-Open a UC to see the business need and alternative flow. Open a story ID to read its criteria. The matrix links the **15 in-scope stories** to representative tests of application `a9d2a5f`. Use [the workbook](../overall/GROUP_13_PLAN.xlsx) to record actual human results in the Acceptance sheet. A passing automated check does not sign off a story. U11 repeats setup, persistence and the main journeys on a second machine. U12 records review and release approval.
+Open a UC to see the business need and alternative flow. Open a story ID to read its criteria. The matrix links the **15 in-scope stories** to representative tests of application `a9d2a5f`. Use [the workbook](../overall/GROUP_13_PLAN.xlsx) to record actual human results in the Acceptance sheet. A passing automated check does not sign off a story. See [manual checks](#member-walkthrough) for U11 and U12.
 
 The test links open the corresponding functions on GitHub at the recorded source lines. When moving tests, update the links with the code. Run the full suite from the repository root with `.\.venv\Scripts\python.exe manage.py test`. To isolate a case on Windows, set `$env:PYTEST_ADDOPTS = '-k test_two_tabs_finish_last_rest_day_meal_once'`, run the same command, then remove that temporary filter with `Remove-Item Env:PYTEST_ADDOPTS`. Use only the isolated test database.
 

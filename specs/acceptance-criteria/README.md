@@ -6,7 +6,7 @@ The numbered criteria live with [accounts and health](../001-accounts-health/spe
 
 [BR-004](../business-requirements/README.md#br-004) → [UC-008](../use-cases/README.md#uc-008) → [US-S01](../003-meals-daily-goals/spec.md#us-s01) and [US-M02](../003-meals-daily-goals/spec.md#us-m02) → [tests](../../docs/testing/TRACEABILITY.md#sprint-3)
 
-Start with a fresh fictional account on the original seed. Use H-01 from the [worked examples](../../docs/testing/TRACEABILITY.md#calculation-examples). The following totals are fixture expectations. Edits to the catalog can change them.
+Start with a fresh fictional account on the original seed. Run U06 once, then continue U07–U09 on the same account. Use H-01 from the [worked examples](../../docs/testing/TRACEABILITY.md#calculation-examples). The following totals are fixture expectations. Edits to the catalog can change them.
 
 | Case | Action | Expected result |
 | --- | --- | --- |

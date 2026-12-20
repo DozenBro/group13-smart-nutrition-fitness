@@ -4,19 +4,19 @@
 
 Group 13’s Software Engineering project combines measurement history, goal-based workouts and Vietnamese meal planning in one local web application. Members track daily goals. Admins manage accounts and catalogs.
 
-**Start here** · [Feature index](docs/PROJECT_SPEC.md#business-rules) · [Install](#installation) · [Run](#running-the-application) · [Demo](docs/DEMO.md) · [Test](#development-and-testing)
+**Start here** · [Feature index](specs/README.md#feature-index) · [Install](#installation) · [Run](#running-the-application) · [Demo](docs/DEMO.md) · [Test](#development-and-testing)
 
 ## Course submission
 
 | What do you need? | Open |
 | --- | --- |
-| Understand the problem and the agreed scope | [Original brief](<docs/overall/Project Description.docx>) · [Specification and business rules](docs/PROJECT_SPEC.md) |
-| Find an assignment or review a story | [Plan and acceptance workbook](docs/overall/GROUP_13_PLAN.xlsx) · [Sprint 1](docs/sprints/SPRINT_1.md) · [Sprint 2](docs/sprints/SPRINT_2.md) · [Sprint 3](docs/sprints/SPRINT_3.md) · [Git workflow](docs/GIT_WORKFLOW.md) |
-| Explain how the app works | [Architecture, ERD and API](docs/design/README.md) · [Catalog and media sources](docs/data_sources_and_collection_guide.md) |
+| Understand the problem and the agreed scope | [Original brief](<docs/overall/Project Description.docx>) · [Specification and business rules](specs/README.md) |
+| Find an assignment or review a story | [Plan and acceptance workbook](docs/overall/GROUP_13_PLAN.xlsx) · [Sprint 1](specs/001-accounts-health/tasks.md) · [Sprint 2](specs/002-workout/tasks.md) · [Sprint 3](specs/003-meals-daily-goals/tasks.md) · [Git workflow](docs/GIT_WORKFLOW.md) |
+| Explain how the app works | [Architecture and API](docs/design/README.md) · [ERD](specs/entities/README.md) · [Catalog and media sources](docs/data_sources_and_collection_guide.md) |
 | Check the evidence and remaining work | [Results, limitations and story tests](docs/testing/TRACEABILITY.md) · [Manual checks](docs/testing/TRACEABILITY.md#member-walkthrough) |
 | Present the project | [Report](docs/overall/PROJECT_REPORT.docx) · [Eight-minute demo](docs/DEMO.md) · [Offline walkthrough](docs/testing/walkthrough.html) |
 
-[PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) merged as `0aaab92`. The report covers application snapshot `a9d2a5f`. The [Spec Kit requirements](specs/business-requirements/README.md) document the integrated behavior retrospectively. Record the commit you actually test. To use the offline walkthrough, open the HTML file locally with its adjacent `screens` folder.
+[PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) merged as `0aaab92`. The report covers application snapshot `a9d2a5f`. Record the commit you actually test. To use the offline walkthrough, open the HTML file locally with its adjacent `screens` folder.
 
 ## Repository layout
 
@@ -28,8 +28,8 @@ Run commands from the repository root. Use `START.cmd` to launch the demo and `m
 | [apps/web/src](apps/web/src) | React. [main.jsx](apps/web/src/main.jsx) connects screens. [features](apps/web/src/features) groups screens by task. [shared](apps/web/src/shared) holds the API client, reusable UI and helpers. |
 | [API tests](apps/api/tests) · [Web tests](apps/web/tests) | Each app keeps its own tests and dependency files. Database revisions live in [API migrations](apps/api/migrations). |
 | [data](data) · [scripts](scripts) | Shared catalog sources, import tools and the demo account generator. PostgreSQL stores runtime data separately in the private `.local` directory. |
-| [specs](specs) | [Use cases](specs/use-cases/README.md), [entities](specs/entities/README.md) and feature requirements, plans and tasks. [Spec Kit workflow](docs/GIT_WORKFLOW.md#working-with-spec-kit) |
-| [docs](docs) | Project scope, sprint assignments, architecture, course files and verification evidence. |
+| [specs](specs/README.md) | Requirements, [use cases](specs/use-cases/README.md), [entity model](specs/entities/README.md), technical plans, sprint work and ownership. [Spec Kit workflow](docs/GIT_WORKFLOW.md#working-with-spec-kit) |
+| [docs](docs) | Architecture, API reference, course files, data sources, Git workflow, demo and test results. |
 
 For a meal change, start in [MealsView](apps/web/src/features/nutrition/MealsView.jsx), follow the request to [meal routes](apps/api/nutrition/meals.py), then check [menu selection](apps/api/nutrition/planner.py) and [tests](apps/api/tests/test_meals.py).
 

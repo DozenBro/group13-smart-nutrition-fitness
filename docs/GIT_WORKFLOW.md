@@ -4,13 +4,13 @@ Use your own name and GitHub account. Follow the [setup guide](../README.md#inst
 
 ## 1. Agree on the task
 
-Choose a task from [Sprint 1](sprints/SPRINT_1.md), [Sprint 2](sprints/SPRINT_2.md) or [Sprint 3](sprints/SPRINT_3.md). Link an issue with the story ID, expected result, owner, reviewer and dependencies. Agree with affected teammates before changing shared rules, routes, schema or overlapping files.
+Choose a task from [Sprint 1](../specs/001-accounts-health/tasks.md), [Sprint 2](../specs/002-workout/tasks.md) or [Sprint 3](../specs/003-meals-daily-goals/tasks.md). Link an issue with the story ID, expected result, owner, reviewer and dependencies. Agree with affected teammates before changing shared rules, routes, schema or overlapping files.
 
 ### Working with Spec Kit
 
-Open the [feature index](PROJECT_SPEC.md#business-rules). Each feature uses the Lean preset. The checked-in [Spec Kit](https://github.com/github/spec-kit/tree/ef49c03881f773da55019f50bc41156a6334ec43) files support Codex. Running the app or reading Markdown needs no Spec Kit installation.
+Open the [feature index](../specs/README.md#feature-index). Each feature uses the Lean preset. The checked-in [Spec Kit](https://github.com/github/spec-kit/tree/ef49c03881f773da55019f50bc41156a6334ec43) files support Codex. Running the app or reading Markdown needs no Spec Kit installation.
 
-- **Existing feature.** Edit the owning `spec.md` first for a rule change. Update the technical approach in `plan.md`, dependency-ordered work in `tasks.md` and affected links in [Traceability](testing/TRACEABILITY.md). Sprint files own assignments and delivery evidence. Keep actual results in the workbook.
+- **Existing feature.** Edit the owning `spec.md` first for a rule change. Update the technical approach in `plan.md`, dependency-ordered work in `tasks.md` and affected links in [Traceability](testing/TRACEABILITY.md). Keep sprint IDs, owners, reviewer and PR evidence with the checklist in `tasks.md`. Record human acceptance in the [workbook](overall/GROUP_13_PLAN.xlsx).
 - **New feature.** In Codex chat, give `$speckit-specify` an unused directory such as `specs/004-example` and the expected outcome. Review before `$speckit-plan`, then `$speckit-tasks`. Run `$speckit-analyze` on the selected feature and review findings before implementing an approved change. Never regenerate completed work just to reorganize documents.
 - **Check one feature.** In a fresh PowerShell terminal at the project root, select its directory for this session. The command checks file presence. Ask the agent to review the actual content separately, naming the same directory. The feature pointer is local and ignored by Git.
 
@@ -49,7 +49,7 @@ A commit stays local until you push. A branch push updates the branch and any ex
 
 ## 4. Record evidence and review
 
-Use one entry in the PR for each contributor. Link the PR in the sprint instead of copying the full log.
+Use one entry in the PR for each contributor. Link the PR under the corresponding sprint ID in `tasks.md`.
 
 ```text
 Member, date, task and story IDs:
@@ -61,7 +61,13 @@ Skipped checks, risks and next steps:
 Reviewer and conclusion when available:
 ```
 
-The reviewer checks the criteria, code, test evidence and failure cases. Push corrections to the same branch. Request another look at significant changes. Resolve feedback and conflicts, check CI and obtain another member’s approval before **Squash and merge**. Include the task ID. The author or agreed reviewer can merge. These are team rules. Check the [Definition of Done](PROJECT_SPEC.md#definition-of-done) before closing the story.
+The reviewer checks the criteria, code, test evidence and failure cases. Push corrections to the same branch. Request another look at significant changes. Resolve feedback and conflicts, check CI and obtain another member’s approval before **Squash and merge**. Include the task ID. The author or agreed reviewer can merge. These are team rules. Check the [Definition of Done](#definition-of-done) before closing the story.
+
+## Definition of Done
+
+Move a story through Not started → In progress → In review → Done. If blocked, record the issue, owner and next check.
+
+Mark a **story** Done when its acceptance criteria have been checked, relevant tests pass on the recorded build, the UI, API and database work together, and another member has reviewed the change. Update the specification, migrations and setup instructions when affected. Record each person’s work and AI assistance. A completed work package in Excel can still require independent verification.
 
 ## If main moves during review
 
@@ -80,8 +86,8 @@ For conflicts, use `git status`, compare the affected lines with the other owner
 Keep shared code and documentation in English. Use fictional records. Remove secrets and private data from prompts, screenshots and commits. Never push directly to `main`.
 
 ```text
-Read AGENTS.md, docs/PROJECT_SPEC.md and the relevant specs/<feature>/ files.
-My name / role: [from the main roster]
+Read AGENTS.md, specs/README.md and the relevant specs/<feature>/ files.
+My name / role: [from docs/DEMO.md, Six review assignments]
 Task / issue / acceptance criteria: [IDs, links, and expected outcomes]
 Current branch / starting commit: [actual values]
 Work only on this task branch. Preserve unrelated changes.

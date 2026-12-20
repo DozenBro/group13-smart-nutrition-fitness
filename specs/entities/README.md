@@ -1,18 +1,38 @@
-# Domain vocabulary
+# Entity model
 
-Use these meanings when writing requirements. See the [ERD and migration notes](../../docs/design/README.md#data-model) for storage and keys.
+[Feature index](../README.md#feature-index) · [ORM models](../../apps/api/core/models.py) · [Migration history](../../docs/design/README.md#migration-checkpoints)
 
-| Concept | Meaning and relationship |
-| --- | --- |
-| Account | One Member or Admin identity. Administration grants catalog and account controls, never access to another person’s private plan. |
-| Login session | A revocable sign-in belonging to an account. Several can exist at once. |
-| Health profile | The account’s optional current inputs for estimating energy. |
-| Measurement | One dated height and weight observation. BMI belongs to this pair. TDEE also depends on the current profile. |
-| Exercise and category | A reusable movement belongs to one category. A prescription specifies sets, repetitions or time, and rest. |
-| Workout plan | One goal and its ordered sessions. A workout session contains saved prescriptions. Its completion log records one performed session. |
-| Food and portion | A priced serving with nutrients and sources. Ingredients can be searchable without qualifying as an entire meal. A bundled portion can combine several ingredients. |
-| Menu | A dated meal plan. Each item captures a portion for a slot. A meal log records completion of that saved item. |
-| Demo day | The account’s working date for meals and workouts. Real login and measurement timestamps are independent. |
-| Streak | Consecutive fully credited demo days. Plan progress counts sessions, while logged calories sum completed items on the active menu. |
+Start at **users**. Follow the orange lines from `users` to `meal_plans`, then to `meal_plan_items`. A user can have many plans. Each item can have at most one `meal_logs` entry because its ID is also the log's primary key. The diagram shows selected columns and all foreign keys.
 
-[Accounts](../001-accounts-health/spec.md) · [Workouts](../002-workout/spec.md) · [Menus and daily goals](../003-meals-daily-goals/spec.md)
+![Fourteen application tables and their foreign keys](../../docs/design/diagrams/schema.png)
+
+[Mermaid source](../../docs/design/diagrams/schema.mmd) · [Original Sprint 1 Figma proposal](https://www.figma.com/design/PeCVNPvqxn1UOfWI806p8F/Group-13---Sprint-1-Detailed-ERD?node-id=2-2)
+
+## Accounts and health
+
+| Entity | Table | Relationship and constraints |
+| --- | --- | --- |
+| Account | `users` | One Member or Admin identity with a normalized email and password hash. Administration grants account and catalog controls. Personal plans remain private. |
+| Login session | `sessions` | An account can have several revocable sessions. Only the token digest is stored. |
+| Health profile | `profiles` | Optional. The profile key is also the user key. Its current inputs affect TDEE. |
+| Measurement | `measurements` | A dated height and weight pair used for BMI. History is indexed by owner, timestamp and ID. |
+
+## Workouts
+
+| Entity | Tables | Relationship and constraints |
+| --- | --- | --- |
+| Exercise | `exercise_categories`, `exercises` | A movement belongs to one category. |
+| Workout plan | `workout_plans`, `workout_sessions` | An account can have one active plan with ordered sessions for its goal. |
+| Prescription | `plan_items` | Each session saves the exercise name, instructions, media, sets, repetitions or time, and rest. |
+| Workout completion | `workout_logs` | A user and session pair has at most one log. |
+
+## Meals and daily progress
+
+| Entity | Tables | Relationship and constraints |
+| --- | --- | --- |
+| Food | `foods` | A priced serving with nutrients and sources. Searchable ingredients can form a bundled portion. |
+| Menu | `meal_plans`, `meal_plan_items` | Each dated plan saves a target and rule version. Slots and foods are unique within a menu. Items retain their original servings, nutrients and prices. |
+| Meal completion | `meal_logs` | The saved item ID is the log’s primary key. |
+| Demo day and streak | `users` and completion logs | The account’s activity date and consecutive credited days follow [US-S01](../003-meals-daily-goals/spec.md#us-s01). The login and measurement clocks remain independent. |
+
+[Accounts](../001-accounts-health/spec.md) · [Workouts](../002-workout/spec.md) · [Meals](../003-meals-daily-goals/spec.md)

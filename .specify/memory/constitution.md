@@ -16,7 +16,7 @@ Use fictional records. Never commit credentials, tokens, local database files or
 
 ## IV. Human review and evidence
 
-Use task branches and reviewed pull requests. No direct push to main or self-approval. Keep shared code and documents in English. Identify AI assistance, the author's own checks and the exact build tested. Never invent a result, attribution or date. Apply the [Definition of Done](../../docs/PROJECT_SPEC.md#definition-of-done) before closing a story.
+Use task branches and reviewed pull requests. No direct push to main or self-approval. Keep shared code and documents in English. Identify AI assistance, the author's own checks and the exact build tested. Never invent a result, attribution or date. Apply the [Definition of Done](../../docs/GIT_WORKFLOW.md#definition-of-done) before closing a story.
 
 ## Governance
 
