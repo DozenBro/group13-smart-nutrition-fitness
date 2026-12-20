@@ -116,8 +116,8 @@ def generate(data: PlanInput, user: CurrentUserDependency, session: SessionDepen
     user = lock_account(session, user.id)
     day = account_day(user, today)
     active = current_id(session, user.id, day)
-    if 0 < meal_count(session, active) < len(SLOTS):
-        raise HTTPException(409, 'Finish your current meals before changing the budget or preference.')
+    if meal_count(session, active) > 0:
+        raise HTTPException(409, 'Meals already logged. You can choose a new menu on the next day.')
     previous = current_id(session, user.id, day - ONE_DAY)
     foods = session.scalars(select(Food).where(Food.is_active, Food.is_meal))
     chosen = select_meals(foods, target, data.budget_vnd, data.preference,

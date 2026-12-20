@@ -3,7 +3,7 @@ import { BookOpen, Check, SlidersHorizontal } from 'lucide-react';
 import { useRefreshOnFocus } from '../../shared/useSnapshot';
 import { formatDate, kcal } from '../../shared/dateUtils';
 import RoutineStatus, { completionMessage } from '../../shared/RoutineStatus';
-import { canReplace } from '../../shared/routine';
+import { canReplace, loggedCalories } from '../../shared/routine';
 import Modal from '../../shared/Modal';
 import { healthApi, mealApi, workoutApi } from '../../shared/api';
 import { FoodImage, money } from './FoodImage';
@@ -28,6 +28,8 @@ export default function MealsView({ onNavigate }) {
   const locked = active && !canReplace(plans[0]);
   const pending = plan?.items.filter(row => !row.completed) || [];
   const done = plan?.items.filter(row => row.completed) || [];
+  const logged = loggedCalories(plan);
+  const waitingForWorkout = locked && plans[0].items.every(item => item.completed);
   const dirty = budget !== String(plans[0]?.budget_vnd ?? 150000) || preference !== (plans[0]?.preference || 'none');
   useRefreshOnFocus(load, !!busy || editing || index !== 0 || (!active && dirty));
 
@@ -145,7 +147,7 @@ export default function MealsView({ onNavigate }) {
         <option value="none">No preference</option>
         <option value="vegetarian">Vegetarian</option>
       </select>
-      {active && <p className="warning">Replacing the plan resets its calories to zero. Earlier meals stay in History.</p>}
+      {active && <p className="warning">You can change today’s menu until you log your first meal.</p>}
       {editing && feedback}
       <button disabled={!!busy}>{busy === 'generate' ? 'Finding meals…' : 'Generate plan'}</button>
     </form>
@@ -169,7 +171,12 @@ export default function MealsView({ onNavigate }) {
         </div>
       </header>
       <RoutineStatus state={streak} />
-      {locked && <small>Finish all three meals before changing your budget or preference.</small>}
+      {waitingForWorkout ? (
+        <div className="meal-heading">
+          <strong>All meals logged. Finish your workout to start the next day.</strong>
+          <button onClick={() => onNavigate('workouts')}>Go to workouts</button>
+        </div>
+      ) : locked && <small>Meals logged. You can change preferences on the next day.</small>}
       {editing ? <Modal title="Regenerate meals" onClose={() => preferences(false)} busy={!!busy}>
         {generator}
       </Modal> : feedback}
@@ -182,9 +189,9 @@ export default function MealsView({ onNavigate }) {
             {(more || index < plans.length - 1) && <button disabled={!!busy} className="secondary" onClick={older}>Older plan</button>}
           </div>
           <div className="meal-totals">
-            <div><span>Planned energy</span>
-              <strong>{kcal(plan.total_kcal)} / {kcal(plan.target_kcal)} kcal</strong>
-              <progress className="energy" aria-label="Planned energy" value={plan.total_kcal} max={plan.target_kcal} />
+            <div><span>Calories logged / planned</span>
+              <strong>{kcal(logged)} / {kcal(plan.total_kcal)} kcal</strong>
+              <progress className="energy" aria-label="Calories logged" value={logged} max={plan.total_kcal} />
             </div>
             <div><span>Estimated cost</span>
               <strong>{plan.total_price_vnd.toLocaleString('en-US')} / {money(plan.budget_vnd)}</strong>
@@ -194,6 +201,7 @@ export default function MealsView({ onNavigate }) {
           <div className="meal-heading plan-info">
             <span>{plan.preference === 'vegetarian' ? 'Vegetarian' : 'No preference'}</span>
             <span>{done.length} of 3 complete</span>
+            <span>Daily target · {kcal(plan.target_kcal)} kcal</span>
             {plan.can_complete ? <span>Daily goal streak · {streak.current_streak} {streak.current_streak === 1 ? 'day' : 'days'}</span>
               : <span>Read-only</span>}
           </div>
@@ -220,7 +228,7 @@ export default function MealsView({ onNavigate }) {
             ))}
           </div>
           {plan.can_complete && done.length > 0 && <details className="completed-meals">
-            <summary>Completed meals · {kcal(done.reduce((sum, row) => sum + row.calories, 0))} kcal</summary>
+            <summary>Completed meals · {kcal(logged)} kcal</summary>
             {done.map(item => <div className="preview-row" key={item.id}>
               <FoodImage src={item.image_url} name={item.food_name} />
               <div><small className="slot">{item.slot}</small><strong>{item.food_name}</strong>

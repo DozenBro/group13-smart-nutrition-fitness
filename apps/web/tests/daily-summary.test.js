@@ -30,10 +30,10 @@ test('only completed items in the current plan contribute calories', async () =>
   assert.equal(next.logged, 0);
 });
 
-test('meal replacement is available only before starting or after finishing', () => {
+test('the first logged meal locks the menu through the end of the account day', () => {
   for (const count of [0, 1, 2, 3]) {
     const items = [0, 1, 2].map(i => ({ completed: i < count }));
-    assert.equal(canReplace({ items }), count === 0 || count === 3);
+    assert.equal(canReplace({ items }), count === 0);
   }
 });
 
