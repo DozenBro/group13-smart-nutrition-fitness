@@ -13,9 +13,9 @@ Together these give **755 different names**. Read calories, protein, carbohydrat
 
 ## From catalog portions to meals
 
-The [portion list](../data/meal_portions.json) enables 21 base dishes and adds 12 bundled portions. Each bundle sums the price, energy, protein, carbohydrate and fat of its named components. Repeated names count twice. For example, the rice and tofu set includes two 150 g bowls of rice, tofu in tomato sauce, greens and a banana. The totals are project estimates. See [how bundle images work](#images-and-videos).
+The [portion list](../data/meal_portions.json) enables 21 base dishes and adds 39 bundled portions. Each bundle sums the price, energy, protein, carbohydrate and fat of its named components. Repeated names count twice. For example, the rice and tofu set includes two 150 g bowls of rice, tofu in tomato sauce, greens and a banana. The totals are project estimates. See [how bundle images work](#images-and-videos).
 
-A fresh database therefore has **767 entries** and **33 eligible meal portions**, including 11 vegetarian choices. The other entries remain searchable under **Meals → Food catalog**. See [meal eligibility](../specs/003-meals-daily-goals/spec.md#functional-requirements). A vegetarian bundle requires every component to have the exact vegetarian tag. The USDA importer no longer infers vegetarian or vegan status from a food category. The ambiguous tofu dish with a shrimp paste option is excluded from these labels.
+A fresh database therefore has **794 entries** and **60 eligible meal portions**, including 24 vegetarian choices. The other entries remain searchable under **Meals → Food catalog**. See [meal eligibility](../specs/003-meals-daily-goals/spec.md#functional-requirements). A vegetarian bundle requires every component to have the exact vegetarian tag. The USDA importer no longer infers vegetarian or vegan status from a food category. The ambiguous tofu dish with a shrimp paste option is excluded from these labels.
 
 ## Load the catalog on your machine
 
@@ -45,7 +45,7 @@ For automated checks use the [test command and database guard](../README.md#deve
 The following automated comparison used application `a9d2a5f` and public source files retrieved on 19 December 2026. See [Food checks and Exercise checks](overall/GROUP_13_PLAN.xlsx) for the individual records. Yellow fields are for dated human findings.
 
 - [USDA SR Legacy CSV](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip). Join by FDC ID against food.csv and food_nutrient.csv. All 695 USDA rows match the name and nutrient codes 1008, 1003, 1005 and 1004 for energy, protein, carbohydrate and fat. This check does not verify prices or local recipe equivalence.
-- All 60 curated rows contain a serving, nonnegative nutrient values and a positive estimated price. Of those, 43 give only the general NIN organization label. Record the precise edition, page or manufacturer record for each. WBS 3.2 specifies 60 dishes. Only 21 base records and 12 derived sets are eligible whole meals. Resolve this distinction before reporting full compliance.
+- All 60 curated rows contain a serving, nonnegative nutrient values and a positive estimated price. Of those, 43 give only the general NIN organization label. Record the precise edition, page or manufacturer record for each. WBS 3.2 specifies 60 dishes. The expanded catalog at `4c39bdc` provides 21 single dishes and 39 combined portions. The 27 added sets use existing servings for nine breakfast options and 18 lunch or dinner options. Review their components and prices separately.
 - [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) and [upstream JSON](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json). Compare each name and the instruction text after the local MET line, normalizing whitespace. All 150 names matched. There were 144 exact step matches, five spelling differences and a stray markup fragment. The estimated MET labels, suitability, goal tags and external videos need separate review.
 - The seed flags all 150 exercises as approved. An earlier generator assigned the flag automatically. The present [generator](../scripts/build_exercises_seed.py) defaults to pending and can carry forward earlier values. Twenty-five records share a video URL with another exercise. Verify playback and relevance before using a video in class.
 
@@ -63,7 +63,7 @@ The SHA-256 values of the compared source files are `b80817294b8850530aaedf2e515
 ## Images and videos
 
 - **Catalog photos.** Of 755 CSV records, 754 have a Wikimedia URL and one has none. [Commit 8c1835c](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/8c1835c) added the links. Different foods can share a photo. A photo alone cannot establish the ingredients, portion or dietary label.
-- **Combined meals.** The seed copies the first component’s image URL. For the 12 original sets, [MealArt](../apps/web/src/features/nutrition/MealArt.jsx) draws local SVG illustrations when the original ingredient link is present or missing. A replacement photo supplied by an editor can take precedence. [FoodImage](../apps/web/src/features/nutrition/FoodImage.jsx) displays a generic illustration if an ordinary photo fails.
+- **Combined meals.** The seed copies the first component’s image URL. For bundles with a recognized first ingredient, [MealArt](../apps/web/src/features/nutrition/MealArt.jsx) draws local SVG illustrations when the original ingredient link is present or missing. A replacement photo supplied by an editor can take precedence. [FoodImage](../apps/web/src/features/nutrition/FoodImage.jsx) displays a generic illustration if an ordinary photo fails.
 - **Exercise media.** Open the [exercise seed](../data/exercises_seed.json) to trace the source and video URL. Before presenting, check that the clip plays and matches the movement. Remote images and video need a connection. Individual copyright and attribution terms have not been audited.
 
 ## Record the independent review
@@ -72,7 +72,7 @@ Use **Food checks** and **Exercise checks** in the [workbook](overall/GROUP_13_P
 
 | Review | Assignment | Evidence to record |
 | --- | --- | --- |
-| Food | [S3-02 · T308](../specs/003-meals-daily-goals/tasks.md#s3-02-food-api-schema-and-seed) | Review the curated records and the 12 derived portions separately. Check serving, nutrients, ingredients, tags, dated price and source. Flag any uncertainty. |
+| Food | [S3-02 · T308](../specs/003-meals-daily-goals/tasks.md#s3-02-food-api-schema-and-seed) | Review the curated records and the 39 derived portions separately. Check serving, nutrients, ingredients, tags, dated price and source. Flag any uncertainty. |
 | Exercise | [S2-03 · T208](../specs/002-workout/tasks.md#s2-03-admin-catalog-and-exercise-review) | Apply [SC-203](../specs/002-workout/spec.md#success-criteria) to the [exercise CSV](../data/exercises_seed.csv). Check instructions, suitability, tags and linked media. |
 
 The launcher fills an empty exercise catalog. Later runs preserve renamed exercises. The [generator](../scripts/build_exercises_seed.py) defaults to pending for new records. See [startup options](../README.md#demo-accounts-and-data).

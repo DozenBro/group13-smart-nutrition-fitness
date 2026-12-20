@@ -1,6 +1,6 @@
 # Group 13 demo and release review
 
-**Application build [a9d2a5f](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/a9d2a5fb3674918edb9d4fa6856d43b81b8cac62) · [PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20)**
+**Application build [4c39bdc](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/4c39bdc7283f019fc43097affc9d7a7fa8921a8e)**
 
 [Report](overall/PROJECT_REPORT.docx) · [Design and diagram sources](design/README.md) · [Test matrix](testing/TRACEABILITY.md) · [Workbook](overall/GROUP_13_PLAN.xlsx)
 
@@ -10,7 +10,7 @@
 
 1. Use the agreed submission commit and follow the [installation instructions](../README.md#installation). Record `git rev-parse HEAD` and the machine in the Acceptance sheet. Back up existing local data before upgrading. Use a clean test installation for exact meal totals.
 2. Launch with `.\START.cmd`. Open [the app](http://127.0.0.1:8013) and [Swagger](http://127.0.0.1:8013/docs). Create the [local Admin](../README.md#demo-accounts-and-data) and open a second tab directly from the address bar. Use fictional accounts only.
-3. Close unrelated tabs. Check media before the talk. For a fallback, open [the screen walkthrough](testing/walkthrough.html) in a local browser after cloning. Keep its screens folder beside it. These 15 captures document the implemented interface. The original UI prototype remains unlinked. Use the arrow keys to step through the captured interface or choose a view from the menu.
+3. Close unrelated tabs. Check media before the talk. For a fallback, open [the screen walkthrough](testing/walkthrough.html) in a local browser after cloning. Keep its screens folder beside it. Two meal captures show the updated menu. The other 13 illustrate the earlier build. Use the current acceptance criteria for meal totals. The original UI prototype remains unlinked. Use the arrow keys to step through the captured interface or choose a view from the menu.
 4. Use a fresh Member for the numbers below. The optional showcase script uses a **different** profile and has already completed breakfast and one workout. Keep it for a short alternative demo.
 
 ## Eight minute presentation
@@ -24,7 +24,7 @@ These are proposed speaking assignments. Each speaker should explain the relevan
 | 1:45–2:55 | Bảo | [Profile](testing/screens/profile.png), [Progress](testing/screens/progress.png), [mobile](testing/screens/mobile.png) | Enter 25, Male, Moderately active. Record 69 kg and then 70 kg at 175 cm. Show BMI 22.86 and 2,594.31 kcal. Invalid height leaves history intact. |
 | 2:55–4:00 | Đạt | [Workout goal](testing/screens/goal.png), [exercise guide](testing/screens/guide.png) | Generate a Maintenance plan. Show sets and rest. Complete the first session. The account needs three meals before earning a day. A new goal cannot grant a second workout today. |
 | 4:00–5:25 | Thắng | [Meals](testing/screens/menu.png), [no match](testing/screens/no-match.png) | Use [U07–U08](../specs/acceptance-criteria/README.md#daily-goals). Compare the vegetarian menu with the failed budget search, then log breakfast and show what happens when trying to replace a partial menu. |
-| 5:25–6:50 | Hưng | Today, [completion sequence](design/diagrams/completion.png), [concurrency test](../apps/api/tests/test_meals.py#L267) | Finish lunch and dinner. Show the new date, streak and calorie count. Complete [U09](../specs/acceptance-criteria/README.md#daily-goals) and explain how two requests give one credit. |
+| 5:25–6:50 | Hưng | Today, [completion sequence](design/diagrams/completion.png), [concurrency test](../apps/api/tests/test_meals.py#L286) | Finish lunch and dinner. Show the new date, streak and calorie count. Complete [U09](../specs/acceptance-criteria/README.md#daily-goals) and explain how two requests give one credit. |
 | 6:50–7:30 | Tuấn Anh | [Admin console](testing/screens/admin.png) | Lock the fictional Member from the other tab, then reload the Member tab. Unlock and sign in again. The old session remains revoked and history survives. |
 | 7:30–8:00 | Tá Anh | [Test matrix](testing/TRACEABILITY.md) and [CI](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/50494913319) | Trace [UC-008](../specs/use-cases/README.md#uc-008) through US-S01 to a test. State one limit of the demo clock and one limit of the catalog. Identify the remaining human checks. |
 
@@ -35,7 +35,7 @@ These are proposed speaking assignments. Each speaker should explain the relevan
 | Why a single API? | One transaction can store a log and award a streak. Each feature has its own routes and rules. Inspect [the shared service](../apps/api/routine.py). |
 | Can the same action count twice? | Lock the account row, re-read the latest state, check the log and commit once. One simultaneous response creates the log, the other returns the existing state. |
 | How are the meals ranked? | Compare [US-M01 AC4](../specs/003-meals-daily-goals/spec.md#us-m01) with the [planner](../apps/api/nutrition/planner.py). With B, L and D eligible portions, the search examines up to B × L × D triples. |
-| What if no plan exists? | Show the [size of the eligible catalog](data_sources_and_collection_guide.md#from-catalog-portions-to-meals). At 3,000 kcal and 150,000 VND the current catalog has no solution. A bigger budget cannot always help. |
+| What if no plan exists? | Show the [size of the eligible catalog](data_sources_and_collection_guide.md#from-catalog-portions-to-meals). At 4,000 kcal and 150,000 VND the current catalog has no solution. A bigger budget cannot always help. |
 | How is this a simulation? | A complete day advances the account immediately. A real calendar gap can reset the streak. The feature demonstrates transitions without waiting overnight. |
 | What did AI contribute? | The shared work includes AI-assisted implementation, test execution, refactoring, source comparison and report drafting. Each person should identify one suggested change, how they checked it and any limitation they found. |
 

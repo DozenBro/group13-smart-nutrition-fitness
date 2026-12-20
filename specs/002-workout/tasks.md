@@ -28,7 +28,7 @@ The lead reported WBS 2.1–2.8 delivered. The catalog review and the integrated
 ## S2-05. Schedule and exercise guide
 **Bảo / Đạt** · [PR #15](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/15) · [Guide](../../docs/testing/screens/guide.png)
 
-- [x] T204 [US-W01] Display schedules and guides in `apps/web/src/features/workouts/WorkoutsView.jsx` (S2-01, S2-05).
+- [x] T204 [US-W01] Display schedules and guides in `apps/web/src/features/workouts/WorkoutsView.jsx` (S2-01, S2-05). On return from another tab, follow the next unfinished session if the account day changed. Preserve the All sessions filter. See [regression coverage](../../apps/web/tests/daily-summary.test.js).
 
 ## S2-06. Session completion and streak
 **Đạt / Tuấn Anh + Hưng** · [API tests](../../apps/api/tests/test_workout_api.py) · [Calendar tests](../../apps/api/tests/test_routine.py) · [T305](../003-meals-daily-goals/tasks.md#s3-04-meal-completion-and-shared-streak) combines both planners.

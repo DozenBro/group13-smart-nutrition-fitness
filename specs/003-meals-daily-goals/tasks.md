@@ -9,7 +9,7 @@ The meal flow is implemented. WBS 3.1–3.7 includes the food review. WBS 4.1–
 ## S3-01. Rules and fixtures
 **Thắng + Bảo / Tá Anh** · Implemented. See [US-M01](spec.md#us-m01).
 
-- [x] T302 [US-M01] Define FR-302 eligible portions in `data/meal_portions.json` and compare fixture totals in `apps/api/tests/test_meals.py`.
+- [x] T302 [US-M01] Define the 60 FR-302 meal options (21 dishes and 39 sets) in `data/meal_portions.json` and compare fixture totals in `apps/api/tests/test_meals.py`.
 
 ## S3-02. Food API, schema and seed
 **Thắng + Tuấn Anh / Đạt** · Technical work implemented. [Source comparison](../../docs/data_sources_and_collection_guide.md#source-comparison).
@@ -18,12 +18,12 @@ The meal flow is implemented. WBS 3.1–3.7 includes the food review. WBS 4.1–
 - [ ] T308 [US-AD03] Thắng and Tá Anh conduct the [food review](../../docs/data_sources_and_collection_guide.md#record-the-independent-review). Check the 60 records and derived portions, then compare the count of eligible dishes with WBS 3.2 in `docs/overall/GROUP_13_PLAN.xlsx`.
 
 ## S3-03. Selection and saved plans
-**Thắng + Bảo / Đạt** · Implemented and tested · [Plan tests](../../apps/api/tests/test_meals.py#L116)
+**Thắng + Bảo / Đạt** · Implemented and tested · [Plan tests](../../apps/api/tests/test_meals.py#L134)
 
 - [x] T303 [US-M01] Select and persist FR-302 menus in `apps/api/nutrition/planner.py` and `apps/api/nutrition/meals.py` after T301–T302.
 
 ## S3-04. Meal completion and shared streak
-**Thắng + Đạt / Tuấn Anh** · Implemented and tested · [Calendar tests](../../apps/api/tests/test_meals.py#L202) · [S2-06](../002-workout/tasks.md#s2-06-session-completion-and-streak) supplies the workout result.
+**Thắng + Đạt / Tuấn Anh** · Implemented and tested · [Calendar tests](../../apps/api/tests/test_meals.py#L221) · [S2-06](../002-workout/tasks.md#s2-06-session-completion-and-streak) supplies the workout result.
 
 - [x] T304 [US-M02] Enforce FR-303 replacement and logging in `apps/api/nutrition/meals.py` and `apps/web/src/shared/routine.js` after T303.
 - [x] T305 [US-S01] Combine FR-304 daily goals in `apps/api/routine.py` with workout completion and T304 (S2-06, S3-04).

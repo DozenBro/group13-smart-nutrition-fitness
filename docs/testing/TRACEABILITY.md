@@ -4,6 +4,10 @@
 
 ## Verification record
 
+**20 December 2026 · [4c39bdc](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/4c39bdc7283f019fc43097affc9d7a7fa8921a8e)**. All 177 Python cases and 6 Node tests passed, including [two high-energy targets](../../apps/api/tests/test_meals.py#L77) on consecutive days and [workout selection](../../apps/web/tests/daily-summary.test.js). The Vite build passed. Alembic detected no drift. One Starlette deprecation warning remains.
+
+An isolated upgrade added 27 rows to 767 existing records and zero on a second import. A fresh Edge session completed the U07–U09 flow using the expanded catalog. Returning to a second Workouts tab on day 3 selected Session 2 and showed Mark complete. Locking and unlocking the account revoked both sessions and preserved both menus. External media were blocked. Record independent acceptance separately.
+
 **19 December 2026** · [PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) · [Application a9d2a5f](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/a9d2a5fb3674918edb9d4fa6856d43b81b8cac62)
 
 | Check | Evidence and boundary |
@@ -14,7 +18,7 @@
 | Review | [Technical review and follow-up](../DEMO.md#sprint-feedback-and-improvements) and [catalog comparison](../data_sources_and_collection_guide.md#source-comparison). Human judgments remain separate. |
 | Team acceptance | [Workbook](../overall/GROUP_13_PLAN.xlsx) contains twelve user checks, a proposed review schedule and data review rows. Register the tester, exact commit and result. The earlier check on Thắng’s machine covered Sprint 1 only. |
 
-**Spec Kit adoption · 20 December 2026.** The application tree matches merge `0aaab92`. On documentation commit `480764f`, `manage.py test` passed 175 cases with the same warning, `npm.cmd --prefix apps/web test` passed five cases and the Vite build succeeded. No browser or human acceptance results were added by this rerun.
+**Spec Kit adoption · 20 December 2026.** The initial application tree matched merge `0aaab92`. On documentation commit `480764f`, `manage.py test` passed 175 cases with the same warning, `npm.cmd --prefix apps/web test` passed five cases and the Vite build succeeded. No browser or human acceptance results were added by this rerun.
 
 **Earlier evidence.** On 3 December the lead reported that Thắng’s machine passed setup and Sprint 1 Member/Admin flows. The exact build and individual steps were unrecorded. Repeat U11 on the submission commit. The earlier `cf6bfa0` restart check recovered both measurements and the profile after restarting PostgreSQL and the API.
 
@@ -26,7 +30,7 @@
 | --- | --- |
 | Personal data | Tuấn Anh and Đạt check ownership, session revocation and migration results. Bảo retries failed reads on the final build. |
 | Exercise catalog | The [Admin list](../../apps/api/workouts/routes.py) returns at most 200 exercises with no offset. The 150 examples fit. Đạt and Thắng check at least 40 individually, including media. |
-| Meals | A fixed serving per slot can leave no match even with a higher budget. Without a menu the day cannot be completed. The 33 whole meals include 11 vegetarian options. Thắng and Tá Anh check 60 foods and the derived sets. |
+| Meals | A fixed serving per slot can leave no match even with a higher budget. Without a menu the day cannot be completed. The 60 meal portions include 24 vegetarian options. Thắng and Tá Anh check 60 foods and the derived sets. |
 | Evidence | The walkthrough captures the implemented UI. The original UI prototype is unlinked. Automated results do not establish a peer review, a live media check or U12 approval. |
 
 <details>
@@ -84,7 +88,7 @@ For a database-free check, run `.\.venv\Scripts\python.exe -m pytest --noconftes
 
 ## Reading the matrix
 
-Open a UC to see the business need and alternative flow. Open a story ID to read its criteria. The matrix links the **15 in-scope stories** to representative tests of application `a9d2a5f`. Use [the workbook](../overall/GROUP_13_PLAN.xlsx) to record actual human results in the Acceptance sheet. A passing automated check does not sign off a story. See [manual checks](#member-walkthrough) for U11 and U12.
+Open a UC to see the business need and alternative flow. Open a story ID to read its criteria. The matrix links the **15 in-scope stories** to representative tests of application `4c39bdc`. Use [the workbook](../overall/GROUP_13_PLAN.xlsx) to record actual human results in the Acceptance sheet. A passing automated check does not sign off a story. See [manual checks](#member-walkthrough) for U11 and U12.
 
 The test links open the corresponding functions on GitHub at the recorded source lines. When moving tests, update the links with the code. Run the full suite from the repository root with `.\.venv\Scripts\python.exe manage.py test`. To isolate a case on Windows, set `$env:PYTEST_ADDOPTS = '-k test_two_tabs_finish_last_rest_day_meal_once'`, run the same command, then remove that temporary filter with `Remove-Item Env:PYTEST_ADDOPTS`. Use only the isolated test database.
 
@@ -119,7 +123,7 @@ The test links open the corresponding functions on GitHub at the recorded source
 | [UC-005](../../specs/use-cases/README.md#uc-005) · [US-W01](../../specs/002-workout/spec.md#us-w01) AC4–5 | [Read a saved plan](../../apps/api/workouts/routes.py) | [Owner](../../apps/api/tests/test_workout_api.py#L238) · [Saved rule](../../apps/api/tests/test_workout_api.py#L269) | U05, U11 |
 | [UC-005](../../specs/use-cases/README.md#uc-005) · [US-W04](../../specs/002-workout/spec.md#us-w04) AC1–3 | [Complete one owned session](../../apps/api/workouts/routes.py) | [Save](../../apps/api/tests/test_workout_api.py#L298) · [Retry](../../apps/api/tests/test_workout_api.py#L309) · [Owner](../../apps/api/tests/test_workout_api.py#L318) | U06. Repeat the same session in two tabs |
 | [UC-005](../../specs/use-cases/README.md#uc-005) · [US-W04](../../specs/002-workout/spec.md#us-w04) AC4–5 | [Roll back failed writes and date the log](../../apps/api/workouts/routes.py) | [Rollback](../../apps/api/tests/test_workout_api.py#L334) · [Day eight](../../apps/api/tests/test_workout_api.py#L377) | U06 |
-| [UC-008](../../specs/use-cases/README.md#uc-008) · [US-S01](../../specs/003-meals-daily-goals/spec.md#us-s01) AC1–3 | [Advance one day when the goals are met](../../apps/api/routine.py) | [Alternate days](../../apps/api/tests/test_meals.py#L202) · [Two tabs](../../apps/api/tests/test_meals.py#L267) | U06, U08, U09 |
+| [UC-008](../../specs/use-cases/README.md#uc-008) · [US-S01](../../specs/003-meals-daily-goals/spec.md#us-s01) AC1–3 | [Advance one day when the goals are met](../../apps/api/routine.py) | [Alternate days](../../apps/api/tests/test_meals.py#L221) · [Two tabs](../../apps/api/tests/test_meals.py#L286) | U06, U08, U09 |
 | [UC-008](../../specs/use-cases/README.md#uc-008) · [US-S01](../../specs/003-meals-daily-goals/spec.md#us-s01) AC4–5 | [Retain progress across logins and handle gaps](../../apps/api/routine.py) | [Vietnam time](../../apps/api/tests/test_routine.py#L31) · [Missed day](../../apps/api/tests/test_routine.py#L25), [Goal change](../../apps/api/tests/test_workout_api.py#L354) | U09, U11 |
 
 ## Sprint 3
@@ -128,11 +132,11 @@ The test links open the corresponding functions on GitHub at the recorded source
 
 | Use case and criteria | Behavior and implementation | Test or screen | Human check |
 | --- | --- | --- | --- |
-| [UC-006](../../specs/use-cases/README.md#uc-006) · [US-AD03](../../specs/003-meals-daily-goals/spec.md#us-ad03) AC1, AC3, AC5 | [Manage foods without rewriting history](../../apps/api/nutrition/foods.py) | [Access and archive](../../apps/api/tests/test_foods.py#L110), [History](../../apps/api/tests/test_meals.py#L116) | U10 |
+| [UC-006](../../specs/use-cases/README.md#uc-006) · [US-AD03](../../specs/003-meals-daily-goals/spec.md#us-ad03) AC1, AC3, AC5 | [Manage foods without rewriting history](../../apps/api/nutrition/foods.py) | [Access and archive](../../apps/api/tests/test_foods.py#L110), [History](../../apps/api/tests/test_meals.py#L134) | U10 |
 | [UC-006](../../specs/use-cases/README.md#uc-006) · [US-AD03](../../specs/003-meals-daily-goals/spec.md#us-ad03) AC2, AC4 | [Import and validate portions](../../apps/api/nutrition/seed_foods.py) | [Metadata](../../apps/api/tests/test_meals.py#L61) checks structure only | Food checks. Review 60 rows and bundled portions |
-| [UC-007](../../specs/use-cases/README.md#uc-007) · [US-M01](../../specs/003-meals-daily-goals/spec.md#us-m01) AC1–4 | [Match slots, energy and budget](../../apps/api/nutrition/planner.py) | [Limits](../../apps/api/tests/test_meals.py#L32) · [Prerequisites](../../apps/api/tests/test_meals.py#L104) · [Eligible dishes](../../apps/api/tests/test_meals.py#L50) · [Previous day](../../apps/api/tests/test_meals.py#L184) | U07, U09 |
-| [UC-007](../../specs/use-cases/README.md#uc-007) · [US-M01](../../specs/003-meals-daily-goals/spec.md#us-m01) AC5 | [Restrict plan history to the owner](../../apps/api/nutrition/meals.py) | [Owner](../../apps/api/tests/test_meals.py#L116) | U10, U11 |
-| [UC-008](../../specs/use-cases/README.md#uc-008) · [US-M02](../../specs/003-meals-daily-goals/spec.md#us-m02) AC1–2 | [Reject stale plans and duplicate credit](../../apps/api/nutrition/meals.py) | [Replacement](../../apps/api/tests/test_meals.py#L165) · [Retries](../../apps/api/tests/test_meals.py#L146) | U08 |
-| [UC-008](../../specs/use-cases/README.md#uc-008) · [US-M02](../../specs/003-meals-daily-goals/spec.md#us-m02) AC3–4 | [Update daily progress and current calories](../../apps/web/src/shared/routine.js) | [Rollback](../../apps/api/tests/test_meals.py#L254) · [Two tabs](../../apps/api/tests/test_meals.py#L267), [Node cases](../../apps/web/tests/daily-summary.test.js) | U08, U09 |
+| [UC-007](../../specs/use-cases/README.md#uc-007) · [US-M01](../../specs/003-meals-daily-goals/spec.md#us-m01) AC1–4 | [Match slots, energy and budget](../../apps/api/nutrition/planner.py) | [Limits](../../apps/api/tests/test_meals.py#L32) · [Prerequisites](../../apps/api/tests/test_meals.py#L122) · [Eligible dishes](../../apps/api/tests/test_meals.py#L50) · [Previous day](../../apps/api/tests/test_meals.py#L202) | U07, U09 |
+| [UC-007](../../specs/use-cases/README.md#uc-007) · [US-M01](../../specs/003-meals-daily-goals/spec.md#us-m01) AC5 | [Restrict plan history to the owner](../../apps/api/nutrition/meals.py) | [Owner](../../apps/api/tests/test_meals.py#L134) | U10, U11 |
+| [UC-008](../../specs/use-cases/README.md#uc-008) · [US-M02](../../specs/003-meals-daily-goals/spec.md#us-m02) AC1–2 | [Reject stale plans and duplicate credit](../../apps/api/nutrition/meals.py) | [Replacement](../../apps/api/tests/test_meals.py#L183) · [Retries](../../apps/api/tests/test_meals.py#L164) | U08 |
+| [UC-008](../../specs/use-cases/README.md#uc-008) · [US-M02](../../specs/003-meals-daily-goals/spec.md#us-m02) AC3–4 | [Update daily progress and current calories](../../apps/web/src/shared/routine.js) | [Rollback](../../apps/api/tests/test_meals.py#L273) · [Two tabs](../../apps/api/tests/test_meals.py#L286), [Node cases](../../apps/web/tests/daily-summary.test.js) | U08, U09 |
 
 [US-M02](../../specs/003-meals-daily-goals/spec.md#us-m02) AC5 excludes undo and backdating under D-05. US-C01 is deferred under D-04. Neither is counted as a passing feature. The [team review record](../overall/GROUP_13_PLAN.xlsx) separates technical evidence from individual acceptance.

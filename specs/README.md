@@ -18,7 +18,7 @@ Students in Vietnam need to combine measurement history, goal-based exercise and
 | [002 · Exercise catalog and workout plans](002-workout/spec.md) | [Plan](002-workout/plan.md) | [Sprint 2 · WBS 2.1–2.8](002-workout/tasks.md) |
 | [003 · Meals, daily goals and streaks](003-meals-daily-goals/spec.md) | [Plan](003-meals-daily-goals/plan.md) | [Sprint 3 · WBS 3.1–3.7](003-meals-daily-goals/tasks.md) |
 
-**Trace one rule.** How do two simultaneous clicks earn just one day? [BR-004](business-requirements/README.md#br-004) → [UC-008](use-cases/README.md#uc-008) → [US-S01 AC3](003-meals-daily-goals/spec.md#us-s01) → [day advancement](../apps/api/routine.py) → [two-tab test](../apps/api/tests/test_meals.py#L267) → [U08–U09](acceptance-criteria/README.md#daily-goals). Sprint 2 introduced the streak. Feature 003 owns the final rule shared with meals.
+**Trace one rule.** How do two simultaneous clicks earn just one day? [BR-004](business-requirements/README.md#br-004) → [UC-008](use-cases/README.md#uc-008) → [US-S01 AC3](003-meals-daily-goals/spec.md#us-s01) → [day advancement](../apps/api/routine.py) → [two-tab test](../apps/api/tests/test_meals.py#L286) → [U08–U09](acceptance-criteria/README.md#daily-goals). Sprint 2 introduced the streak. Feature 003 owns the final rule shared with meals.
 
 **How to read a feature.** `spec.md` defines the behavior. `plan.md` explains the design. `tasks.md` pairs each sprint assignment with technical work and evidence. P1 marks core flows and P2 supporting flows.
 

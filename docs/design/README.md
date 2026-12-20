@@ -36,7 +36,7 @@ Read the sequence diagram from top to bottom. Each column represents a participa
 
 ![React sends the meal to FastAPI. The first save advances the day. A second click returns the existing log.](diagrams/completion.png)
 
-[Mermaid source](diagrams/completion.mmd) · [Meal endpoint](../../apps/api/nutrition/meals.py) · [Daily goals](../../apps/api/routine.py) · [Simultaneous final meal test](../../apps/api/tests/test_meals.py#L267)
+[Mermaid source](diagrams/completion.mmd) · [Meal endpoint](../../apps/api/nutrition/meals.py) · [Daily goals](../../apps/api/routine.py) · [Simultaneous final meal test](../../apps/api/tests/test_meals.py#L286)
 
 - **Was the meal saved?** `201` means a new log was created. A retry returns `200` with the original date, even if the day has advanced. The streak stays unchanged on retry.
 - **Did the day advance?** Check `day_advanced`. When true, the log belongs to the previous day (`activity_date`) and the UI reloads the new demo day (`as_of`).

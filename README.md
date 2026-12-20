@@ -16,7 +16,7 @@ Group 13’s Software Engineering project combines measurement history, goal-bas
 | Check the evidence and remaining work | [Results, limitations and story tests](docs/testing/TRACEABILITY.md) · [Manual checks](docs/testing/TRACEABILITY.md#member-walkthrough) |
 | Present the project | [Report](docs/overall/PROJECT_REPORT.docx) · [Eight-minute demo](docs/DEMO.md) · [Offline walkthrough](docs/testing/walkthrough.html) |
 
-[PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) merged as `0aaab92`. The report covers application snapshot `a9d2a5f`. Record the commit you actually test. To use the offline walkthrough, open the HTML file locally with its adjacent `screens` folder.
+[PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) merged as `0aaab92`. The report covers [4c39bdc](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/4c39bdc7283f019fc43097affc9d7a7fa8921a8e) with 60 meal options. The offline screens illustrate the earlier build and can show different totals. Record the commit you actually test. To use the offline walkthrough, open the HTML file locally with its adjacent `screens` folder.
 
 ## Repository layout
 
