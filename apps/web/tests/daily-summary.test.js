@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formatDate, kcal, vietnamDay } from '../src/shared/dateUtils.js';
-import { canReplace, canTrain, todaysMeals } from '../src/shared/routine.js';
+import { canReplace, canTrain, selectWorkoutSession, todaysMeals } from '../src/shared/routine.js';
 
 const today = '2026-12-19';
 const yesterday = '2026-12-18';
@@ -49,4 +49,13 @@ test('Vietnam day boundary, date-only labels and display rounding', () => {
   assert.equal(vietnamDay(new Date('2026-12-18T17:00:00Z')), today);
   assert.equal(formatDate(today), '19/12/2026');
   assert.equal(kcal(2594.5), '2,595');
+});
+
+test('returning after another tab advances the day selects the next workout', () => {
+  const sessions = [{ id: 1, completed: true }, { id: 2, completed: false }];
+  assert.equal(selectWorkoutSession(sessions, 1, true), 2);
+  assert.equal(selectWorkoutSession(sessions, 1, false), 1);
+  assert.equal(selectWorkoutSession(sessions, 'all', true), 'all');
+  assert.equal(selectWorkoutSession(sessions, 99, false), 2);
+  assert.equal(selectWorkoutSession([sessions[0]], 1, true), 'all');
 });

@@ -14,3 +14,11 @@ export function canReplace(plan) {
 export function canTrain(state) {
   return state?.day_type === 'training' && !state.workout_completed;
 }
+
+// A different tab can advance the account while this view is in the background.
+// Keep an explicit filter during the same day, including a review of a past session.
+export function selectWorkoutSession(sessions, selected, dayChanged) {
+  if (selected === 'all') return 'all';
+  if (!dayChanged && sessions.some(session => session.id === selected)) return selected;
+  return sessions.find(session => !session.completed)?.id ?? 'all';
+}
