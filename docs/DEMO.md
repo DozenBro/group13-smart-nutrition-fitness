@@ -8,7 +8,7 @@
 
 ## Before presenting
 
-1. Check out the PR branch and follow the [installation instructions](../README.md#installation). Record `git rev-parse HEAD` and the machine in the Acceptance sheet. Back up existing local data before upgrading. Use a clean test installation for exact meal totals.
+1. Use the agreed submission commit and follow the [installation instructions](../README.md#installation). Record `git rev-parse HEAD` and the machine in the Acceptance sheet. Back up existing local data before upgrading. Use a clean test installation for exact meal totals.
 2. Launch with `.\START.cmd`. Open [the app](http://127.0.0.1:8013) and [Swagger](http://127.0.0.1:8013/docs). Create the [local Admin](../README.md#demo-accounts-and-data) and open a second tab directly from the address bar. Use fictional accounts only.
 3. Close unrelated tabs. Check media before the talk. For a fallback, open [the screen walkthrough](testing/walkthrough.html) in a local browser after cloning. Keep its screens folder beside it. These 15 captures document the implemented interface. The original UI prototype remains unlinked. Use the arrow keys to step through the captured interface or choose a view from the menu.
 4. Use a fresh Member for the numbers below. The optional showcase script uses a **different** profile and has already completed breakfast and one workout. Keep it for a short alternative demo.
@@ -26,7 +26,7 @@ These are proposed speaking assignments. Each speaker should explain the relevan
 | 4:00–5:25 | Thắng | [Meals](testing/screens/menu.png), [no match](testing/screens/no-match.png) | Vegetarian at 150,000 VND yields 2,565 kcal for 135,000 VND. Try 1 VND. The old menu remains. Close preferences and log breakfast. Partial menus cannot be replaced. |
 | 5:25–6:50 | Hưng | Today, [completion sequence](design/diagrams/completion.png), [concurrency test](../apps/api/tests/test_meals.py#L267) | Finish lunch and dinner. Streak becomes one and calories reset. On the rest day, Vegetarian at 200,000 VND works. Finish three meals to start the next training day. Explain how two requests give one credit. |
 | 6:50–7:30 | Tuấn Anh | [Admin console](testing/screens/admin.png) | Lock the fictional Member from the other tab, then reload the Member tab. Unlock and sign in again. The old session remains revoked and history survives. |
-| 7:30–8:00 | Tá Anh | [Test matrix](testing/TRACEABILITY.md) and [CI](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/50494913319) | Trace US-S01 to a test. State one limit of the demo clock and one limit of the catalog. Identify the remaining human checks. |
+| 7:30–8:00 | Tá Anh | [Test matrix](testing/TRACEABILITY.md) and [CI](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/50494913319) | Trace [UC-008](../specs/use-cases/README.md#uc-008) through US-S01 to a test. State one limit of the demo clock and one limit of the catalog. Identify the remaining human checks. |
 
 ## Engineering discussion
 
@@ -70,4 +70,4 @@ Each person can use one PR comment to record the actual time, task ID, work perf
 - Open **Review shifts** in the workbook. The schedule is proposed. Use the original course weeks for planning and Git for historical authorship. Each member enters their actual time, contribution, AI assistance, evidence link and review conclusion.
 - In **Acceptance**, use Pass only after observing the expected behavior. For failures include the steps, actual outcome, issue link and rerun on the corrected commit. Record the tester and environment.
 - In **Food checks** and **Exercise checks**, record source, serving or movement, reviewer, date and findings. Check the original link before claiming a video works.
-- Capture the independent PR review and CI result on the final SHA. Tá Anh records a release decision with Hưng. Keep the branch open until the team approves the candidate.
+- Capture the independent PR review and CI result on the final SHA. Tá Anh records a release decision with Hưng. Record the acceptance result separately from the Git merge.

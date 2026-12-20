@@ -4,7 +4,7 @@
 
 Group 13’s Software Engineering project combines measurement history, goal-based workouts and Vietnamese meal planning in one local web application. Members track daily goals. Admins manage accounts and catalogs.
 
-**Start here** · [Install](#installation) · [Run](#running-the-application) · [Demo](docs/DEMO.md) · [Test](#development-and-testing)
+**Start here** · [Feature index](docs/PROJECT_SPEC.md#business-rules) · [Install](#installation) · [Run](#running-the-application) · [Demo](docs/DEMO.md) · [Test](#development-and-testing)
 
 ## Course submission
 
@@ -16,7 +16,7 @@ Group 13’s Software Engineering project combines measurement history, goal-bas
 | Check the evidence and remaining work | [Results, limitations and story tests](docs/testing/TRACEABILITY.md) · [Manual checks](docs/testing/TRACEABILITY.md#member-walkthrough) |
 | Present the project | [Report](docs/overall/PROJECT_REPORT.docx) · [Eight-minute demo](docs/DEMO.md) · [Offline walkthrough](docs/testing/walkthrough.html) |
 
-[PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) contains the integrated build. The reported checks refer to application snapshot `a9d2a5f`. Record the commit you actually test. To use the offline walkthrough, open the HTML file locally with its adjacent `screens` folder.
+[PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) merged as `0aaab92`. The report covers application snapshot `a9d2a5f`. The [Spec Kit requirements](specs/business-requirements/README.md) document the integrated behavior retrospectively. Record the commit you actually test. To use the offline walkthrough, open the HTML file locally with its adjacent `screens` folder.
 
 ## Repository layout
 
@@ -28,7 +28,8 @@ Run commands from the repository root. Use `START.cmd` to launch the demo and `m
 | [apps/web/src](apps/web/src) | React. [main.jsx](apps/web/src/main.jsx) connects screens. [features](apps/web/src/features) groups screens by task. [shared](apps/web/src/shared) holds the API client, reusable UI and helpers. |
 | [API tests](apps/api/tests) · [Web tests](apps/web/tests) | Each app keeps its own tests and dependency files. Database revisions live in [API migrations](apps/api/migrations). |
 | [data](data) · [scripts](scripts) | Shared catalog sources, import tools and the demo account generator. PostgreSQL stores runtime data separately in the private `.local` directory. |
-| [docs](docs) | Project scope, sprint assignments, design and evidence. |
+| [specs](specs) | [Use cases](specs/use-cases/README.md), [entities](specs/entities/README.md) and feature requirements, plans and tasks. [Spec Kit workflow](docs/GIT_WORKFLOW.md#working-with-spec-kit) |
+| [docs](docs) | Project scope, sprint assignments, architecture, course files and verification evidence. |
 
 For a meal change, start in [MealsView](apps/web/src/features/nutrition/MealsView.jsx), follow the request to [meal routes](apps/api/nutrition/meals.py), then check [menu selection](apps/api/nutrition/planner.py) and [tests](apps/api/tests/test_meals.py).
 
@@ -40,8 +41,6 @@ These commands use Windows PowerShell. Install Git, Python 3.14, Node.js 24 with
 git clone https://github.com/DozenBro/group13-smart-nutrition-fitness.git
 cd group13-smart-nutrition-fitness
 ```
-
-For the review build, switch to `feature/dashboard-and-planner-redesign` before installing dependencies if your clone is on an earlier `main`. Check `git status` first to protect local edits.
 
 Install the Python packages and build the interface from the repository root. If you already have a `.venv`, skip the first line. After switching from the earlier folder layout, run both npm commands to set up `apps/web`.
 
@@ -129,7 +128,7 @@ The last required action immediately earns one streak day, starts the next day a
 
 The demo date is the later of the current Vietnam date and the day after the latest completed day. A full missed day breaks the streak. Authentication and measurement timestamps still use real time. Restart the backend with `.\START.cmd` after upgrading so the [account migration](apps/api/migrations/versions/a70c21b6e439_account_routine.py) runs. Older partial days no longer earn streak credit.
 
-Try the [two-day meal example](docs/sprints/SPRINT_3.md#demo-walkthrough) with a new account. It includes a failed budget search and the expected totals with the original catalog.
+Try the [two-day meal example](specs/acceptance-criteria/README.md#daily-goals) with a new account. It includes a failed budget search and the expected totals with the original catalog.
 
 ## Local backup and recovery
 

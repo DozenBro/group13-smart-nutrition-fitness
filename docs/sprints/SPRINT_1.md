@@ -4,7 +4,7 @@
 
 **Outcome** — All eight stories are implemented. The sprint review is complete. The project lead reported a successful Member/Admin walkthrough on Thắng’s machine. The [remaining checks](#human-review-record) cover specific errors and independent reviews.
 
-[Tasks](#tasks-and-assignments) · [Acceptance criteria](#user-stories-and-acceptance-criteria) · [Demo steps](../testing/TRACEABILITY.md#member-walkthrough) · [Test results](#testing-and-acceptance)
+[Assignments](#tasks-and-assignments) · [Stories and criteria](../../specs/001-accounts-health/spec.md) · [Technical tasks](../../specs/001-accounts-health/tasks.md) · [Test evidence](../testing/TRACEABILITY.md#sprint-1)
 
 ## Tasks and Assignments
 
@@ -24,98 +24,7 @@ Tá Anh coordinated Sprint 1 from 6 November to the review on 21 November 2026. 
 | S1-10 | Local installation and Sprint 1 Member/Admin smoke test | Hưng / Bảo | — | Passed (lead report) | [Test record](../testing/TRACEABILITY.md#verification-record) |
 | S1-11 | Sprint 1 review, feedback, and improvements | Tá Anh + Hưng / whole team | W11 · 1.9 | Done | [Review record](#human-review-record) |
 
-## User Stories and Acceptance Criteria
-
-Each story lists the expected behavior. Task status above reflects delivery. [Definition of Done](../PROJECT_SPEC.md#definition-of-done) · [Known limitations](../testing/TRACEABILITY.md#known-limitations)
-
-### US-A01 Register an Account
-
-As a new user, I want to create a Member account so I can sign in. [Registration tests](../../apps/api/tests/test_auth.py)
-
-- **AC1 · Verified** — A valid registration creates a usable Member account.
-- **AC2 · Verified** — Duplicate emails are rejected regardless of letter case.
-- **AC3 · Verified in API tests** — Store only password hashes. Registration and login validation responses omit rejected input values. Keep credentials out of logs.
-- **AC4 · Verified** — Registration cannot grant Admin privileges.
-
-### US-A02 Log In and Log Out
-
-As a Member, I want to access my records and end my session when finished.
-
-- **AC1 · Verified on refresh** — Valid credentials start a session that survives refresh within its seven-day lifetime.
-- **AC2 · Verified** — Invalid credentials produce a consistent error.
-- **AC3 · Verified** — Logout revokes the session. If the request is interrupted, the app clears the tab and warns that server revocation is unconfirmed.
-- **AC4 · Verified for Sprint 1 routes** — Protected routes reject unauthenticated requests with 401.
-- **AC5 · Verified in tests** — The server rejects Member calls to Admin routes, including food writes. See [US-AD03](SPRINT_3.md#us-ad03-manage-vietnamese-foods).
-
-### US-H01 Update a Profile
-
-As a Member, I want to save the inputs for my estimate. [Profile tests](../../apps/api/tests/test_profiles.py)
-
-- **AC1 · Specified** — Save an age from 19 to 78, a sex coefficient and one of the five activity levels in D-02.
-- **AC2 · Verified** — Refresh restores the signed-in Member’s saved profile.
-- **AC3 · Verified** — Invalid edits show an error and preserve the previous values.
-- **AC4 · Verified at the API** — A Member cannot read or edit another profile by submitting its ID.
-
-### US-H02 Record Body Measurements
-
-As a Member, I want to keep a history of my weight and height. [Measurement tests](../../apps/api/tests/test_measurements.py) · [Ownership tests](../../apps/api/tests/test_permissions.py)
-
-- **AC1 · Verified** — Each valid record has an owner and a server timestamp.
-- **AC2 · Verified** — Refresh and application restart preserve saved records.
-- **AC3 · Verified** — Zero height and out-of-range values create no record.
-- **AC4 · Verified** — The authenticated session determines ownership. A submitted user ID cannot override it.
-- **AC5 · Verified** — A failed save leaves previous rows intact. An unavailable estimate leaves the saved row visible.
-
-### US-H03 View BMI
-
-As a Member, I want to see BMI calculated from my latest measurements.
-
-- **AC1 · Verified** — 70 kg at 175 cm displays 22.86.
-- **AC2 · Verified** — The backend converts centimetres to metres and rounds as specified in S1-R02.
-- **AC3 · Verified in Edge** — Show the current Member’s BMI or prompt for the first record. Separate tabs retain their own signed-in accounts.
-- **AC4 · Independent check due** — Tests cover the agreed limits. Thắng checks H-01 and H-02 separately.
-
-### US-H04 View TDEE
-
-As a Member, I want to see my estimated daily energy use. [Calculation tests](../../apps/api/tests/test_health.py) · [Worked examples](../testing/TRACEABILITY.md#calculation-examples)
-
-- **AC1 · Verified** — D-02 documents the equation, source, applicable ages, inputs, factors and rounding.
-- **AC2 · Verified** — Unit tests compare the calculation with two worked examples.
-- **AC3 · Verified** — Show missing inputs for incomplete profiles. When resting energy is non-positive, keep BMI and history visible and ask the Member to check their inputs.
-- **AC4 · Verified** — The dashboard labels the result as an estimate in kcal/day.
-
-### US-H05 View History and Charts
-
-As a Member, I want to compare my recorded measurements over time.
-
-- **AC1 · Verified in Edge** — The table and chart follow the signed-in account in each tab.
-- **AC2 · Verified** — The table shows newest first. Charts show chronological order and units.
-- **AC3 · Verified** — Saving and reloading restores the persisted records and chart.
-- **AC4 · Verified** — Distinguish loading, empty and error states. Failed history reads display an error. Estimate failures preserve saved history.
-
-### US-AD01 Manage Account Status
-
-As an Admin, I want to control account access while preserving user records. [Admin tests](../../apps/api/tests/test_admin.py)
-
-- **AC1 · Verified** — An Admin can list accounts, see status, lock and unlock.
-- **AC2 · Verified** — Account administration returns 403 to a Member.
-- **AC3 · Verified** — Locking revokes existing sessions and prevents new logins. The [concurrent login test](../../apps/api/tests/test_admin.py) pauses password verification while the Admin locks the account.
-- **AC4 · Verified** — Unlocking allows a fresh login and restores access to saved data.
-- **AC5 · Verified** — Account lists omit passwords and hashes.
-
-## Sprint 1 Rules
-
-| ID | Rule |
-| --- | --- |
-| S1-R01 | Weight above 0 through 500 kg and height 50–250 cm inclusive, each with up to two decimal places. |
-| S1-R02 | BMI = weight in kg / height in metres squared. Round half up to two decimal places. |
-| S1-R03 | The server timestamps measurements in real time. D-05 governs demo activity dates. |
-| S1-R04 | The authenticated account owns its profile and measurements. |
-| S1-R05 | Only Admins manage accounts. Locking revokes existing sessions and blocks login until unlock. |
-| S1-R06 | Return 401 for a missing or invalid session, 403 for insufficient permissions and 422 for invalid fields. |
-| S1-R07 | Run database tests against `fitness_test` using [the project test command](../../README.md#development-and-testing). |
-
-**Database handover** — For S1-03, Tuấn Anh and Đạt check user, profile, session and measurement relationships on a fresh install and an upgrade. Confirm that existing measurements retain an owner and the history index matches the design. [Data model and migrations](../design/README.md#data-model) · [API contract](../design/README.md#api-reference) · [Decisions](../PROJECT_SPEC.md#decision-register)
+**Original rule IDs.** S1-R01–02 cover [measurements and BMI](../../specs/001-accounts-health/spec.md#us-h02). S1-R03–05 cover timestamps, ownership and [access control](../../specs/001-accounts-health/spec.md#us-ad01). See [API errors](../design/README.md#api-reference) for S1-R06 and [test isolation](../../README.md#development-and-testing) for S1-R07.
 
 ## Testing and Acceptance
 

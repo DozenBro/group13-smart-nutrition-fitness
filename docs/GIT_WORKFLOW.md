@@ -6,6 +6,20 @@ Use your own name and GitHub account. Follow the [setup guide](../README.md#inst
 
 Choose a task from [Sprint 1](sprints/SPRINT_1.md), [Sprint 2](sprints/SPRINT_2.md) or [Sprint 3](sprints/SPRINT_3.md). Link an issue with the story ID, expected result, owner, reviewer and dependencies. Agree with affected teammates before changing shared rules, routes, schema or overlapping files.
 
+### Working with Spec Kit
+
+Open the [feature index](PROJECT_SPEC.md#business-rules). Each feature uses the Lean preset. The checked-in [Spec Kit](https://github.com/github/spec-kit/tree/ef49c03881f773da55019f50bc41156a6334ec43) files support Codex. Running the app or reading Markdown needs no Spec Kit installation.
+
+- **Existing feature.** Edit the owning `spec.md` first for a rule change. Update the technical approach in `plan.md`, dependency-ordered work in `tasks.md` and affected links in [Traceability](testing/TRACEABILITY.md). Sprint files own assignments and delivery evidence. Keep actual results in the workbook.
+- **New feature.** In Codex chat, give `$speckit-specify` an unused directory such as `specs/004-example` and the expected outcome. Review before `$speckit-plan`, then `$speckit-tasks`. Run `$speckit-analyze` on the selected feature and review findings before implementing an approved change. Never regenerate completed work just to reorganize documents.
+- **Check one feature.** In a fresh PowerShell terminal at the project root, select its directory for this session. The command checks file presence. Ask the agent to review the actual content separately, naming the same directory. The feature pointer is local and ignored by Git.
+
+```powershell
+$env:SPECIFY_FEATURE_DIRECTORY = 'specs/003-meals-daily-goals'
+$env:SPECIFY_FEATURE_NO_PERSIST = '1'
+.\.venv\Scripts\python.exe -B .specify/scripts/python/check_prerequisites.py --json --require-spec --require-tasks --include-tasks
+```
+
 ## 2. Create a branch
 
 Check `git status` first. Save unrelated work on its own branch. Start with a clean working tree. If the task depends on an unmerged PR, agree on the base branch before starting.
@@ -66,7 +80,7 @@ For conflicts, use `git status`, compare the affected lines with the other owner
 Keep shared code and documentation in English. Use fictional records. Remove secrets and private data from prompts, screenshots and commits. Never push directly to `main`.
 
 ```text
-Read docs/PROJECT_SPEC.md, the relevant sprint specification, and docs/GIT_WORKFLOW.md.
+Read AGENTS.md, docs/PROJECT_SPEC.md and the relevant specs/<feature>/ files.
 My name / role: [from the main roster]
 Task / issue / acceptance criteria: [IDs, links, and expected outcomes]
 Current branch / starting commit: [actual values]
