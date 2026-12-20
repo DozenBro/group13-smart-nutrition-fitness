@@ -1,0 +1,120 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Segoe UI, Arial, sans-serif
+    fontSize: 17px
+    lineColor: "#4B6680"
+    primaryColor: "#F4F8FA"
+    primaryTextColor: "#102C40"
+    primaryBorderColor: "#537384"
+    edgeLabelBackground: "#ffffff"
+    tertiaryColor: "#ffffff"
+  er:
+    diagramPadding: 20
+    entityPadding: 12
+    nodeSpacing: 40
+    rankSpacing: 60
+---
+erDiagram
+    direction TB
+
+    %% Accounts and health
+    users ||--o| profiles : has
+    users ||--o{ sessions : starts
+    users ||--o{ measurements : records
+    users {
+        int id PK
+        string role
+        date routine_started_on
+        date routine_completed_on
+        int routine_streak
+    }
+    profiles {
+        int user_id PK,FK
+        int age_years
+        string activity_level
+    }
+    sessions {
+        int id PK
+        int user_id FK
+        timestamp expires_at
+    }
+    measurements {
+        int id PK
+        int user_id FK
+        decimal weight_kg
+        decimal height_cm
+    }
+
+    %% Workouts
+    users ||--o{ workout_plans : owns
+    workout_plans ||--o{ workout_sessions : schedules
+    workout_sessions ||--o{ plan_items : includes
+    exercise_categories ||--o{ exercises : groups
+    exercises ||--o{ plan_items : supplies
+    users ||--o{ workout_logs : records
+    workout_sessions ||--o{ workout_logs : has
+    workout_plans {
+        int id PK
+        int user_id FK
+        string goal
+    }
+    workout_sessions {
+        int id PK
+        int plan_id FK
+        int day_number
+    }
+    plan_items {
+        int id PK
+        int session_id FK
+        int exercise_id FK
+    }
+    exercise_categories {
+        int id PK
+        string name
+        boolean is_active
+    }
+    exercises {
+        int id PK
+        int category_id FK
+        string name
+    }
+    workout_logs {
+        int id PK
+        int user_id FK
+        int session_id FK
+        date activity_date
+    }
+
+    %% Meals
+    users ||--o{ meal_plans : requests
+    meal_plans ||--o{ meal_plan_items : includes
+    foods ||--o{ meal_plan_items : supplies
+    meal_plan_items ||--o| meal_logs : has
+    foods {
+        int id PK
+        string name
+        decimal calories
+    }
+    meal_plans {
+        int id PK
+        int user_id FK
+        date service_date
+    }
+    meal_plan_items {
+        int id PK
+        int plan_id FK
+        int food_id FK
+    }
+    meal_logs {
+        int item_id PK,FK
+        date activity_date
+        timestamp completed_at
+    }
+    classDef accounts fill:#E8F0FD,stroke:#25589B,color:#102C40
+    classDef workout fill:#E4F5EE,stroke:#006B5D,color:#102C40
+    classDef meals fill:#FEF1DF,stroke:#A74A14,color:#102C40
+    class users,profiles,sessions,measurements accounts
+    class workout_plans,workout_sessions,plan_items,workout_logs,exercises,exercise_categories workout
+    class meal_plans,meal_plan_items,foods,meal_logs meals

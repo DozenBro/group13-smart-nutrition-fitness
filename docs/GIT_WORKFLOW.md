@@ -1,66 +1,28 @@
-# Git Workflow
+# Team Git workflow
 
-**Group 13 · Smart Nutrition & Fitness · 20 November 2026**
+Use your own name and GitHub account. Follow the [setup guide](../README.md#installation) once. Run commands in PowerShell at the repository root. Replace the example task, files and branch with yours.
 
-Use this guide when contributing code, tests, specifications, or other project files. Commands below use Windows PowerShell and run from the repository root unless stated otherwise.
+## 1. Agree on the task
 
-**Task → update main → create a branch → implement and test → commit and push → open a PR → review → merge → update the task.**
+Choose a task from [Sprint 1](../specs/001-accounts-health/tasks.md), [Sprint 2](../specs/002-workout/tasks.md) or [Sprint 3](../specs/003-meals-daily-goals/tasks.md). Link an issue with the story ID, expected result, owner, reviewer and dependencies. Agree with affected teammates before changing shared rules, routes, schema or overlapping files.
 
-## Quick Reference
+### Working with Spec Kit
 
-| Term | Meaning |
-| --- | --- |
-| `main` | The shared, integrated version of the project |
-| Branch | A separate line of work for one task |
-| Commit | A saved set of changes in your local Git history |
-| Push | Upload local commits to GitHub |
-| Pull request (PR) | A request to review and merge your branch into `main` |
-| Merge | Combine the reviewed changes with the shared version |
-| Conflict | Overlapping changes that need a person to resolve |
+Open the [feature index](../specs/README.md#feature-index). Each feature uses the Lean preset. The checked-in [Spec Kit](https://github.com/github/spec-kit/tree/ef49c03881f773da55019f50bc41156a6334ec43) files support Codex. Running the app or reading Markdown needs no Spec Kit installation.
 
-## 1. Set Up Once
-
-Accept the repository invitation using your own GitHub account. Install Git, then clone the repository into a folder you choose:
+- **Existing feature.** Edit the owning `spec.md` first for a rule change. Update the technical approach in `plan.md`, dependency-ordered work in `tasks.md` and affected links in [Traceability](testing/TRACEABILITY.md). Keep sprint IDs, owners, reviewer and PR evidence with the checklist in `tasks.md`. Record human acceptance in the [workbook](overall/GROUP_13_PLAN.xlsx).
+- **New feature.** In Codex chat, give `$speckit-specify` an unused directory such as `specs/004-example` and the expected outcome. Review before `$speckit-plan`, then `$speckit-tasks`. Run `$speckit-analyze` on the selected feature and review findings before implementing an approved change. Never regenerate completed work just to reorganize documents.
+- **Check one feature.** In a fresh PowerShell terminal at the project root, select its directory for this session. The command checks file presence. Ask the agent to review the actual content separately, naming the same directory. The feature pointer is local and ignored by Git.
 
 ```powershell
-git clone https://github.com/DozenBro/group13-smart-nutrition-fitness.git
-cd group13-smart-nutrition-fitness
+$env:SPECIFY_FEATURE_DIRECTORY = 'specs/003-meals-daily-goals'
+$env:SPECIFY_FEATURE_NO_PERSIST = '1'
+.\.venv\Scripts\python.exe -B .specify/scripts/python/check_prerequisites.py --json --require-spec --require-tasks --include-tasks
 ```
 
-If you already have a Git checkout, open that folder instead of cloning again.
+## 2. Create a branch
 
-Configure your own author identity for this repository. Replace both example values; use an email associated with your GitHub account, including its GitHub-provided private email if preferred.
-
-```powershell
-git config user.name "Your Name"
-git config user.email "your-github-email@example.com"
-git config --get user.name
-git config --get user.email
-```
-
-Follow the [README](../README.md#installation) to install the application dependencies.
-
-## 2. Take a Task
-
-Read the [main specification](PROJECT_SPEC.md) and the relevant [Sprint 1](sprints/SPRINT_1.md), [Sprint 2](sprints/SPRINT_2.md), or [Sprint 3](sprints/SPRINT_3.md) specification.
-
-Create or link an issue containing:
-
-- The task ID, such as `S1-07`, and related story IDs.
-- The owner and a different member who will review the work.
-- The expected result, acceptance criteria, and dependencies.
-
-Tell affected teammates before changing a shared API, schema, business rule, or a file they are also editing. Keep the task status accurate in its issue and sprint records.
-
-## 3. Update Main and Create a Branch
-
-Check the current branch and local changes:
-
-```powershell
-git status
-```
-
-Continue when the working tree is clean. If there are unfinished changes, save them in a commit on their task branch before switching. If unsure which task they belong to, ask a teammate before proceeding.
+Check `git status` first. Save unrelated work on its own branch. Start with a clean working tree. If the task depends on an unmerged PR, agree on the base branch before starting.
 
 ```powershell
 git switch main
@@ -68,120 +30,48 @@ git pull --ff-only origin main
 git switch -c feature/S1-07-tdee
 ```
 
-Replace the example branch name with your task. Create the branch once; on later work sessions, switch to the existing branch with `git switch feature/S1-07-tdee`.
+Use `feature/`, `fix/` or `docs/` and the task ID. On a later visit, switch to the existing branch without `-c`.
 
-| Change | Example branch |
-| --- | --- |
-| Feature | `feature/S1-04-login` |
-| Bug fix | `fix/S1-06-owner-check` |
-| Documentation | `docs/S1-01-acceptance-criteria` |
+## 3. Verify and publish
 
-Use one branch per task. Start the next task from an updated `main` after the previous work is merged. If a task depends on an unmerged branch, coordinate that dependency first.
-
-## 4. Implement and Verify
-
-Work in small steps. Update the relevant specification when the agreed behavior changes. Record significant AI assistance and what you personally checked.
-
-Run the checks relevant to your changes. Backend tests run from the repository root:
-
-```powershell
-.\.venv\Scripts\python.exe manage.py test
-```
-
-For frontend changes:
-
-```powershell
-npm.cmd --prefix apps/web test
-npm.cmd --prefix apps/web run build
-```
-
-For UI or integrated behavior, also run the application and try the relevant successful and failing user journeys. For documentation-only work, check the content, links, and consistency with the specification.
-
-Record actual results. If a check could not run, state the reason in the PR rather than recording it as passed.
-
-## 5. Commit and Push Your Branch
-
-Review the files and changes:
+Run the [relevant checks](../README.md#development-and-testing). For UI changes, build and try both success and failure in the browser. For documentation, verify links and compare claims against the code. Review the diff and stage only your task files.
 
 ```powershell
 git status
 git diff
-```
-
-Stage only files belonging to this task. The following is an example for a task that changed these two files; adapt the file list to your actual work, including any new files:
-
-```powershell
-git add apps/api/health/calculations.py apps/api/tests/test_measurements.py
+git add apps/api/health/calculations.py apps/api/tests/test_health.py
 git diff --staged
 git commit -m "feat(S1-07): add TDEE calculation"
 git push -u origin feature/S1-07-tdee
 ```
 
-Use a message that describes what the commit actually does. Examples: `fix(S1-06): reject cross-account access` or `docs(S1-01): clarify measurement limits`.
+A commit stays local until you push. A branch push updates the branch and any existing PR. Open a [pull request](https://github.com/DozenBro/group13-smart-nutrition-fitness/compare) into `main` and request the assigned review.
 
-For later changes on the same branch, review, stage, and commit again, then run:
+## 4. Record evidence and review
 
-```powershell
-git push
-```
-
-**A commit stays on your machine until you push it. Pushing a task branch does not merge it into `main`.**
-
-## 6. Open a Pull Request
-
-Open the [repository on GitHub](https://github.com/DozenBro/group13-smart-nutrition-fitness). Create a PR with **base: `main`** and **compare: your task branch**. Check the changed files and request the assigned reviewer's review. Use a Draft PR while the work is unfinished.
-
-Use a clear title, such as `S1-07: Add TDEE calculation`, and this description:
+Use one entry in the PR for each contributor. Link the PR under the corresponding sprint ID in `tasks.md`.
 
 ```text
-Task / story: [IDs]
-Issue: [link or issue number]
-
-Changes:
-- [behavior or documentation changed]
-
-Verification:
-- [command or manual steps]
-- [actual result; include checks not run and why]
-
-Spec / API / database changes:
-- [details, or none]
-
-Known issues:
-- [details, or none]
-
-AI assistance:
-- [what AI helped with and what I personally verified, or none]
+Member, date, task and story IDs:
+Issue, branch and commit:
+What changed and why:
+AI assistance and what I checked personally:
+Checks, actual outcomes and evidence:
+Skipped checks, risks and next steps:
+Reviewer and conclusion when available:
 ```
 
-When addressing feedback, commit and push to the same branch. The existing PR updates automatically.
+The reviewer checks the criteria, code, test evidence and failure cases. Push corrections to the same branch. Request another look at significant changes. Resolve feedback and conflicts, check CI and obtain another member’s approval before **Squash and merge**. Include the task ID. The author or agreed reviewer can merge. These are team rules. Check the [Definition of Done](#definition-of-done) before closing the story.
 
-## 7. Review, Merge, and Close the Task
+## Definition of Done
 
-The reviewer checks the requirements, changed code/docs, relevant failure cases, and verification results. The author answers questions and fixes issues before merging.
+Move a story through Not started → In progress → In review → Done. If blocked, record the issue, owner and next check.
 
-Use these team rules:
+Mark a **story** Done when its acceptance criteria have been checked, relevant tests pass on the recorded build, the UI, API and database work together, and another member has reviewed the change. Update the specification, migrations and setup instructions when affected. Record each person’s work and AI assistance. A completed work package in Excel can still require independent verification.
 
-- At least one other member approves the current changes.
-- Required task checks and the GitHub Actions build/test workflow pass.
-- Review comments are resolved and the branch has no merge conflicts.
-- New changes after approval are reviewed again where they affect the approval.
-- Use **Squash and merge** consistently, with the task ID in the final commit title. The author merges only after the review conditions are met; the reviewer can merge instead by agreement.
+## If main moves during review
 
-These are collaboration rules. This guide does not configure GitHub branch protection or automatic enforcement.
-
-After merging, record the PR/commit and actual checks in the sprint log. Mark the task Done only when the [Definition of Done](PROJECT_SPEC.md#definition-of-done) is met; merging alone does not establish acceptance of a complete story.
-
-Before starting another task:
-
-```powershell
-git switch main
-git pull --ff-only origin main
-```
-
-## 8. Bring Main into an Ongoing Task
-
-Use this when `main` has changed and your task branch needs the updated code, especially before final review. Commit your current work and confirm a clean working tree first. Stay on your task branch:
+On your clean task branch, update from the shared branch.
 
 ```powershell
 git branch --show-current
@@ -189,30 +79,15 @@ git fetch origin
 git merge --no-edit origin/main
 ```
 
-If the merge succeeds, rerun affected checks and push the updated branch. Use merging consistently for this beginner workflow so teammates do not need to rewrite shared branch history.
+For conflicts, use `git status`, compare the affected lines with the other owner, edit the agreed result, stage resolved files and finish with `git commit`. Repeat the checks and push. If uncertain, share the command, branch and sanitized error. Avoid force pushes, hard resets and deleting teammates’ branches.
 
-If there is a conflict:
+## Shared AI prompt
 
-1. Run `git status` to find the affected files.
-2. Contact the teammate who changed the overlapping section.
-3. Resolve each conflict using the agreed behavior. Review both versions; do not automatically accept every change from one side.
-4. Stage the resolved files, finish the merge with `git commit`, rerun affected checks, and push.
-
-If you are unsure, stop and share `git status` and the error with the group. Avoid destructive commands while guessing. If `git pull --ff-only` or a push is rejected, share the error and identify the branch divergence before retrying.
-
-## Shared Rules and AI Handover
-
-- Keep project documentation and code in English. Use each member's own Git/GitHub identity.
-- Make team changes through task branches and reviewed PRs. Do not push directly to `main`.
-- Keep credentials, `.env`, local database files, and private user data out of commits and AI prompts.
-- Do not use `push --force`, `reset --hard`, or delete another member's branch without coordinated review of the consequences.
-- When stuck, share the task ID, branch, command, exact error, and expected result. Remove credentials first.
-
-Give an AI assistant this context before it edits files:
+Keep shared code and documentation in English. Use fictional records. Remove secrets and private data from prompts, screenshots and commits. Never push directly to `main`.
 
 ```text
-Read docs/PROJECT_SPEC.md, the relevant sprint specification, and docs/GIT_WORKFLOW.md.
-My name / role: [from the main roster]
+Read AGENTS.md, specs/README.md and the relevant specs/<feature>/ files.
+My name / role: [from docs/DEMO.md, Six review assignments]
 Task / issue / acceptance criteria: [IDs, links, and expected outcomes]
 Current branch / starting commit: [actual values]
 Work only on this task branch. Preserve unrelated changes.
@@ -221,5 +96,3 @@ Before committing, show the changed files and actual verification results.
 Push only to the task branch when authorized. Do not merge or push to main.
 At handover, summarize changes, AI assistance, checks, blockers, and next steps.
 ```
-
-References: [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow), [Git pull](https://git-scm.com/docs/git-pull), and [Git merge](https://git-scm.com/docs/git-merge).

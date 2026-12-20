@@ -1,0 +1,27 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Segoe UI, Arial, sans-serif
+    fontSize: 18px
+    lineColor: "#526D80"
+    edgeLabelBackground: "#ffffff"
+  flowchart:
+    curve: linear
+    rankSpacing: 54
+---
+flowchart LR
+    UI["React<br/>Today and Progress<br/>Meal and workout plans<br/>Admin console"]
+    API["FastAPI<br/>Session and role checks<br/>Health and planning<br/>Daily goals"]
+    DB[("PostgreSQL<br/>Private records<br/>Catalogs<br/>Plans and logs")]
+    UI <-->|HTTP / JSON| API
+    API <-->|SQLAlchemy| DB
+    SETUP["Local setup<br/>Migrations and starter catalogs"] -->|Alembic and seed scripts| DB
+    classDef client fill:#E8F0FD,stroke:#25589B,color:#153C73,stroke-width:2px
+    classDef api fill:#E4F5EE,stroke:#006B5D,color:#075649,stroke-width:2px
+    classDef data fill:#FEF1DF,stroke:#A74A14,color:#7D3811,stroke-width:2px
+    classDef setup fill:#F4F8FA,stroke:#7893A7,color:#193C50
+    class UI client
+    class API api
+    class DB data
+    class SETUP setup

@@ -1,0 +1,34 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Segoe UI, Arial, sans-serif
+    fontSize: 18px
+    lineColor: "#526D80"
+    edgeLabelBackground: "#ffffff"
+  flowchart:
+    curve: stepBefore
+    nodeSpacing: 38
+    rankSpacing: 42
+---
+flowchart TB
+    Login["Log in"] --> Today["Today"]
+    Today <-.->|Admins only| Admin["Admin console<br/>Accounts and catalogs"]
+    Today --> Meals["Meals<br/>Save a profile and a measurement<br/>Choose a budget and preference"]
+    Today --> Workout["Workouts<br/>Pick a goal and generate a plan<br/>Open the next session"]
+    Meals --> Food["Log breakfast, lunch and dinner<br/>If no menu fits, adjust the search"]
+    Workout --> Session["Log one session on a training day<br/>Skip this step on a rest day"]
+    Food --> Done{"All daily goals met?"}
+    Session --> Done
+    Done -->|No| Stay["Keep the current day<br/>Finish the remaining goals"]
+    Done -->|Yes| Next["Add one streak day<br/>Start the next day at 0 logged kcal"]
+    classDef base fill:#102C40,stroke:#102C40,color:#ffffff
+    classDef account fill:#F4F8FA,stroke:#59738A,color:#102C40
+    classDef workout fill:#E8F0FD,stroke:#25589B,color:#153C73
+    classDef meal fill:#FEF1DF,stroke:#A74A14,color:#7D3811
+    classDef goal fill:#E4F5EE,stroke:#006B5D,color:#075649
+    class Today,Done base
+    class Login,Admin,Stay account
+    class Meals,Food meal
+    class Workout,Session workout
+    class Next goal

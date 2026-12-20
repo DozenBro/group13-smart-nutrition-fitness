@@ -148,6 +148,292 @@
         "Thanh long ruột trắng"
       ],
       "portion_desc": "300g brown rice, 150g salmon, 200g greens, 200g dragon fruit"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Yến mạch nấu sữa tươi không đường",
+        "Táo đỏ",
+        "Sữa chua Vinamilk ít đường",
+        "Đậu phộng rang"
+      ],
+      "portion_desc": "60g oats with 200ml milk, 1 apple, 100g yogurt, 30g peanuts"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Xôi xéo",
+        "Khoai lang mật luộc",
+        "Sữa chua Vinamilk ít đường",
+        "Sữa đậu nành Fami ít đường",
+        "Đậu phộng rang",
+        "Chuối tiêu chín"
+      ],
+      "portion_desc": "250g sticky rice, 150g sweet potato, 100g yogurt, 200ml soy milk, 30g peanuts, 1 banana"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Bánh mì trứng ốp la",
+        "Ổi nữ hoàng",
+        "Sữa đậu nành Fami ít đường"
+      ],
+      "portion_desc": "1 egg baguette, 1 guava, 200ml soy milk"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Yến mạch nấu sữa tươi không đường",
+        "Khoai lang mật luộc",
+        "Sữa chua Hy Lạp không đường",
+        "Thanh long ruột trắng"
+      ],
+      "portion_desc": "60g oats with 200ml milk, 150g sweet potato, 100g Greek yogurt, 200g dragon fruit"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Xôi xéo",
+        "Trứng rán ngải cứu",
+        "Đậu phộng rang",
+        "Chuối tiêu chín",
+        "Sữa đậu nành Fami ít đường"
+      ],
+      "portion_desc": "250g sticky rice, 2 herb eggs, 30g peanuts, 1 banana, 200ml soy milk"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Xôi gà xé",
+        "Trứng gà luộc",
+        "Đậu phộng rang",
+        "Sữa tươi TH True Milk không đường"
+      ],
+      "portion_desc": "300g chicken sticky rice, 2 eggs, 30g peanuts, 180ml milk"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Bánh giò nhân thịt",
+        "Trứng gà luộc",
+        "Chuối tiêu chín",
+        "Sữa đậu nành Fami ít đường"
+      ],
+      "portion_desc": "1 pork rice dumpling, 2 eggs, 1 banana, 200ml soy milk"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Bánh mì ức gà xé",
+        "Sữa chua Vinamilk ít đường",
+        "Táo đỏ"
+      ],
+      "portion_desc": "1 chicken baguette, 100g yogurt, 1 apple"
+    },
+    {
+      "meal_slot": "breakfast",
+      "components": [
+        "Cháo gà đậu xanh",
+        "Ngô ngọt luộc",
+        "Sữa tươi TH True Milk không đường"
+      ],
+      "portion_desc": "1 bowl of chicken porridge, 1 corn cob, 180ml milk"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Đậu phụ sốt cà chua",
+        "Rau muống xào tỏi",
+        "Đậu phộng rang",
+        "Sữa đậu nành Fami ít đường"
+      ],
+      "portion_desc": "300g rice, 200g tofu in tomato sauce, 200g greens, 30g peanuts, 200ml soy milk"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Cơm gạo lứt",
+        "Trứng rán ngải cứu",
+        "Rau muống xào tỏi",
+        "Ngô ngọt luộc",
+        "Đậu phộng rang"
+      ],
+      "portion_desc": "300g brown rice, 2 herb eggs, 200g greens, 1 corn cob, 30g peanuts"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Trứng gà luộc",
+        "Bông cải xanh luộc",
+        "Đậu phộng rang",
+        "Chuối tiêu chín"
+      ],
+      "portion_desc": "300g rice, 2 eggs, 150g broccoli, 30g peanuts, 1 banana"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Đậu phụ sốt cà chua",
+        "Bông cải xanh luộc",
+        "Khoai lang mật luộc"
+      ],
+      "portion_desc": "150g brown rice, 200g tofu in tomato sauce, 150g broccoli, 150g sweet potato"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Trứng rán ngải cứu",
+        "Rau muống xào tỏi",
+        "Ổi nữ hoàng"
+      ],
+      "portion_desc": "150g rice, 2 herb eggs, 200g greens, 1 guava"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Cơm gạo lứt",
+        "Đậu phụ sốt cà chua",
+        "Ngô ngọt luộc",
+        "Thanh long ruột trắng",
+        "Đậu phộng rang"
+      ],
+      "portion_desc": "300g brown rice, 200g tofu in tomato sauce, 1 corn cob, 200g dragon fruit, 30g peanuts"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Đậu phụ sốt cà chua",
+        "Trứng rán ngải cứu",
+        "Rau muống xào tỏi",
+        "Chuối tiêu chín"
+      ],
+      "portion_desc": "300g rice, 200g tofu in tomato sauce, 2 herb eggs, 200g greens, 1 banana"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Trứng gà luộc",
+        "Khoai lang mật luộc",
+        "Bông cải xanh luộc",
+        "Sữa chua Vinamilk ít đường"
+      ],
+      "portion_desc": "150g brown rice, 2 eggs, 150g sweet potato, 150g broccoli, 100g yogurt"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Đùi gà góc tư nướng mật ong",
+        "Rau muống xào tỏi",
+        "Chuối tiêu chín"
+      ],
+      "portion_desc": "300g rice, 1 honey chicken leg, 200g greens, 1 banana"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Ức gà áp chảo sốt tiêu đen",
+        "Bông cải xanh luộc",
+        "Ổi nữ hoàng"
+      ],
+      "portion_desc": "150g brown rice, 150g pepper chicken, 150g broccoli, 1 guava"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Thịt kho tàu trứng cút",
+        "Rau muống xào tỏi",
+        "Thanh long ruột trắng"
+      ],
+      "portion_desc": "300g rice, 150g pork with 3 quail eggs, 200g greens, 200g dragon fruit"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Cơm gạo lứt",
+        "Sườn xào chua ngọt",
+        "Bông cải xanh luộc",
+        "Ổi nữ hoàng"
+      ],
+      "portion_desc": "300g brown rice, 180g sweet and sour ribs, 150g broccoli, 1 guava"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Chả lá lốt",
+        "Canh bí đao nấu tôm"
+      ],
+      "portion_desc": "150g rice, 5 beef rolls, 300g shrimp and winter melon soup"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Cá basa kho tộ",
+        "Rau muống xào tỏi",
+        "Ngô ngọt luộc"
+      ],
+      "portion_desc": "300g rice, 150g braised basa, 200g greens, 1 corn cob"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Cá thu sốt cà chua",
+        "Bông cải xanh luộc",
+        "Sữa chua Vinamilk ít đường"
+      ],
+      "portion_desc": "150g brown rice, 150g mackerel in tomato sauce, 150g broccoli, 100g yogurt"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Bò lúc lắc",
+        "Rau muống xào tỏi",
+        "Đậu phộng rang"
+      ],
+      "portion_desc": "300g rice, 180g shaking beef, 200g greens, 30g peanuts"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm gạo lứt",
+        "Tôm sú hấp sả",
+        "Mực xào cần tỏi",
+        "Bông cải xanh luộc"
+      ],
+      "portion_desc": "150g brown rice, 150g prawns, 150g squid with vegetables, 150g broccoli"
+    },
+    {
+      "meal_slot": "lunch,dinner",
+      "components": [
+        "Cơm trắng",
+        "Cơm trắng",
+        "Thịt nạc vai luộc",
+        "Canh chua cá lóc",
+        "Ổi nữ hoàng"
+      ],
+      "portion_desc": "300g rice, 150g lean pork, 300g sour fish soup, 1 guava"
     }
   ]
 }

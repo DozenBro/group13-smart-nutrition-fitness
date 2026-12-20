@@ -1,0 +1,38 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Segoe UI, Arial, sans-serif
+    actorBkg: "#E4F5EE"
+    actorBorder: "#006B5D"
+    actorTextColor: "#102C40"
+    actorLineColor: "#9CB1BF"
+    noteBkgColor: "#E8F0FD"
+    noteTextColor: "#153C73"
+    noteBorderColor: "#98B8D8"
+    signalColor: "#006B5D"
+    signalTextColor: "#102C40"
+  sequence:
+    mirrorActors: false
+    actorMargin: 65
+    messageMargin: 36
+    useMaxWidth: true
+---
+sequenceDiagram
+    participant M as Member
+    participant R as React
+    participant A as FastAPI
+    participant P as PostgreSQL
+    Note over M,P: Training day · Two meals and one workout logged. Dinner is the final goal.
+    autonumber
+    M->>R: Mark complete
+    R->>A: Send POST request
+    A->>P: Check session and lock account row
+    A->>P: Verify item and prior log
+    Note over M,R: A retry waits for the first save.<br/>It returns 200 without a second credit.
+    A->>P: Log meal and check goals
+    A->>P: Update streak and commit
+    A-->>R: 201 · Day advanced
+    R-->>M: Show next day
+    %% POST /api/meal-plan-items/{item_id}/complete
+    %% Other outcomes are documented separately in docs/design/README.md.

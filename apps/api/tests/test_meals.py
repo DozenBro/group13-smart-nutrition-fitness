@@ -61,13 +61,31 @@ def test_exclude_ineligible_dishes(reason):
 def test_catalog_sources_portions_and_preference_metadata():
     from apps.api.nutrition.foods import FoodInput
     rows = planning_catalog()
-    assert len({r['name'] for r in rows}) == len(rows) >= 60
+    assert len({r['name'] for r in rows}) == len(rows)
+    meals = [r for r in rows if r['is_meal']]
+    assert len(meals) >= 60
+    assert len({tuple(sorted(r['name'].split(' + '))) for r in meals}) == len(meals)
     for row in rows:
         FoodInput(**row)
         if 'fdc_id=' in row['nutrition_source'] or 'mắm tôm/xì dầu' in row['name']:
             assert not row['is_meal']
             assert not {'vegetarian', 'vegan'}.intersection((row['preference_tags'] or '').split(','))
-    assert any(r['is_meal'] and r['preference_tags'] == 'vegetarian' for r in rows)
+    assert sum('vegetarian' in (r['preference_tags'] or '').split(',') for r in meals) >= 24
+
+
+@pytest.mark.parametrize('target', [Decimal('2875.25'), Decimal('3199.88')])
+def test_high_energy_catalog_supports_two_distinct_days(target):
+    foods = [SimpleNamespace(**row, id=i, is_active=True)
+             for i, row in enumerate(planning_catalog(), 1)]
+    yesterday = set()
+    for _ in range(2):
+        menu = select_meals(foods, target, 150000, 'none', yesterday=yesterday)
+        assert menu is not None
+        ids = {food.id for food in menu}
+        assert len(ids) == 3 and ids.isdisjoint(yesterday)
+        assert sum(food.price_vnd for food in menu) <= 150000
+        assert abs(sum(food.calories for food in menu) - target) <= target / 10
+        yesterday = ids
 
 
 @pytest.fixture
@@ -189,10 +207,11 @@ def test_day_change_rejects_old_slots_and_never_repeats_yesterdays_menu(ready, c
         assert client.post(completion(old['items'][0]), headers=ready).status_code == 201
         day += timedelta(days=1)
         assert client.post(completion(old['items'][1]), headers=ready).status_code == 409
-        first = client.post(PLAN, headers=ready, json=BUDGET)
+        first = client.post(PLAN, headers=ready, json=BUDGET | {'budget_vnd': 100000})
         assert first.json()['status'] == 'no_match'
         assert len(client.get(PLAN, headers=ready).json()) == 1
-        newer = client.post(PLAN, headers=ready, json=BUDGET | {'budget_vnd': 200000}).json()
+        newer = client.post(PLAN, headers=ready, json=BUDGET).json()
+        assert newer['total_price_vnd'] <= BUDGET['budget_vnd']
         assert {i['food_id'] for i in old['items']}.isdisjoint(i['food_id'] for i in newer['items'])
         assert newer['service_date'] == day.isoformat()
     finally:

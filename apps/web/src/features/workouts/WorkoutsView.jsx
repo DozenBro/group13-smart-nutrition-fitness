@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Check, Flame, Play, SlidersHorizontal } from 'lucide-react';
 import { workoutApi } from '../../shared/api';
 import RoutineStatus, { completionMessage } from '../../shared/RoutineStatus';
-import { canTrain } from '../../shared/routine';
+import { canTrain, selectWorkoutSession } from '../../shared/routine';
 import { useRefreshOnFocus } from '../../shared/useSnapshot';
 import Modal from '../../shared/Modal';
 import {
@@ -55,17 +55,14 @@ export default function WorkoutsView({ user }) {
         workoutApi.getStreak(),
         workoutApi.listCategories(),
       ]);
-      setStreak(streakData);
       setCategories(catData);
 
       try {
         const current = await workoutApi.getCurrentPlan();
         setPlan(current);
         setGoal(current.goal);
-        setSelectedDay(prev => {
-          if (prev === 'all' || current.sessions.some(session => session.id === prev)) return prev;
-          return current.sessions.find(session => !session.completed)?.id ?? 'all';
-        });
+        const dayChanged = streak?.as_of !== streakData.as_of;
+        setSelectedDay(prev => selectWorkoutSession(current.sessions, prev, dayChanged));
       } catch (e) {
         if (e.status === 404) {
           setPlan(null);
@@ -74,6 +71,8 @@ export default function WorkoutsView({ user }) {
           throw e;
         }
       }
+      if (streak && streak.as_of !== streakData.as_of) setMessage('');
+      setStreak(streakData);
     } catch (e) {
       setLoadFailed(true);
       setError(e.message || 'Unable to load workout data.');
