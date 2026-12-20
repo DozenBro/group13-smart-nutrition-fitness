@@ -2,13 +2,15 @@
 // Replaced plans remain readable but must not inflate the active counter.
 export async function todaysMeals(readHistory) {
   const plan = (await readHistory()).find(row => row.can_complete) ?? null;
-  const logged = plan?.items.reduce((sum, item) => sum + (item.completed ? item.calories : 0), 0) ?? 0;
-  return { plan, logged };
+  return { plan, logged: loggedCalories(plan) };
+}
+
+export function loggedCalories(plan) {
+  return plan?.items.reduce((sum, item) => sum + (item.completed ? item.calories : 0), 0) ?? 0;
 }
 
 export function canReplace(plan) {
-  const count = plan.items.filter(item => item.completed).length;
-  return count === 0 || count === plan.items.length;
+  return !plan.items.some(item => item.completed);
 }
 
 export function canTrain(state) {

@@ -42,7 +42,7 @@ An Admin checks the portion and updates a food or archives it. Reject conflictin
 
 **Plan meals** · [BR-003](../business-requirements/README.md#br-003) · [US-M01](../003-meals-daily-goals/spec.md#us-m01)
 
-A Member with an estimate sets a preference and daily budget, then reviews three portions. If no menu fits, keep the existing one. A partial menu blocks replacement.
+A Member with an estimate sets a preference and daily budget, then reviews three portions. If no menu fits, keep the existing one. The first meal log locks the menu until the account day changes.
 
 ## UC-008
 

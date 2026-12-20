@@ -193,10 +193,10 @@ def test_replacement_rules_and_stale_plan(ready, client):
         assert client.get(PLAN, headers=ready).json()[0]['id'] == current['id']
     done = client.post(completion(current['items'][2]), headers=ready).json()
     assert done['current_streak'] == 0 and not done['day_advanced']
-    replacement = generate(client, ready)
-    assert all(not item['completed'] for item in replacement['items'])
-    assert all(item['completed'] for item in client.get(PLAN, headers=ready).json()[1]['items'])
-    assert client.get('/api/streak', headers=ready).json()['meals_completed'] == 0
+    assert client.post(PLAN, headers=ready, json=BUDGET).status_code == 409
+    history = client.get(PLAN, headers=ready).json()
+    assert [row['id'] for row in history] == [current['id'], old['id']]
+    assert all(item['completed'] for item in history[0]['items'])
 
 
 def test_day_change_rejects_old_slots_and_never_repeats_yesterdays_menu(ready, client):
@@ -309,7 +309,7 @@ def test_two_tabs_finish_last_rest_day_meal_once(ready, client):
         app.dependency_overrides.pop(get_today, None)
 
 
-def test_demo_calorie_target_and_full_day_menu_rotation(ready, client):
+def test_finished_menu_stays_locked_until_daily_goals_are_met(ready, client):
     client.put('/api/profile', headers=ready, json={
         'age_years': 22, 'sex_for_equation': 'male', 'activity_level': 'sedentary',
     })
@@ -318,7 +318,12 @@ def test_demo_calorie_target_and_full_day_menu_rotation(ready, client):
     assert plan['total_kcal'] == 1882
     for item in plan['items']:
         assert client.post(completion(item), headers=ready).status_code == 201
-    new = client.post(PLAN, headers=ready, json=BUDGET | {'budget_vnd': 151000}).json()
-    assert {i['food_id'] for i in plan['items']}.isdisjoint(i['food_id'] for i in new['items'])
-    assert not any(i['completed'] for i in new['items'])
-    assert client.get('/api/streak', headers=ready).json()['current_streak'] == 0
+    for preference in ('none', 'vegetarian'):
+        attempt = client.post(PLAN, headers=ready, json={'preference': preference, 'budget_vnd': 151000})
+        assert attempt.status_code == 409
+    state = client.get('/api/streak', headers=ready).json()
+    assert state['current_streak'] == 0 and state['meals_completed'] == 3
+    assert state['as_of'] == plan['service_date'] and not state['workout_completed']
+    [saved] = client.get(PLAN, headers=ready).json()
+    assert saved['id'] == plan['id'] and saved['can_complete']
+    assert sum(i['calories'] for i in saved['items'] if i['completed']) == 1882

@@ -4,6 +4,8 @@
 
 ## Verification record
 
+**Meals regression · [9b7f9c0](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/9b7f9c0615c63154344d5ad64e5c2eb165b1408a)**. All 177 Python and six Node tests passed. Vite built successfully and Alembic reported no drift. In Edge, the [meals-first check](../DEMO.md#meals-before-training) preserved three logged meals through a reload. The [API check](../../apps/api/tests/test_meals.py#L312) rejects replacement attempts until the account day changes.
+
 **20 December 2026 · [4c39bdc](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/4c39bdc7283f019fc43097affc9d7a7fa8921a8e)**. All 177 Python cases and 6 Node tests passed, including [two high-energy targets](../../apps/api/tests/test_meals.py#L77) on consecutive days and [workout selection](../../apps/web/tests/daily-summary.test.js). The Vite build passed. Alembic detected no drift. One Starlette deprecation warning remains.
 
 An isolated upgrade added 27 rows to 767 existing records and zero on a second import. A fresh Edge session completed the U07–U09 flow using the expanded catalog. Returning to a second Workouts tab on day 3 selected Session 2 and showed Mark complete. Locking and unlocking the account revoked both sessions and preserved both menus. External media were blocked. Record independent acceptance separately.
@@ -52,7 +54,7 @@ The [original reports at 0197b98](https://github.com/DozenBro/group13-smart-nutr
 
 ## Member walkthrough
 
-Start with a fresh fictional Member and the [local Admin fixture](../../README.md#demo-accounts-and-data).
+Start with a fresh fictional Member and the [local Admin fixture](../DEMO.md#demo-accounts-and-data).
 
 | Run | Readings at 175 cm | Expected history |
 | --- | --- | --- |
@@ -88,7 +90,7 @@ For a database-free check, run `.\.venv\Scripts\python.exe -m pytest --noconftes
 
 ## Reading the matrix
 
-Open a UC to see the business need and alternative flow. Open a story ID to read its criteria. The matrix links the **15 in-scope stories** to representative tests of application `4c39bdc`. Use [the workbook](../overall/GROUP_13_PLAN.xlsx) to record actual human results in the Acceptance sheet. A passing automated check does not sign off a story. See [manual checks](#member-walkthrough) for U11 and U12.
+Open a UC to see the business need and alternative flow. Open a story ID to read its criteria. The matrix links the **15 in-scope stories** to representative tests of application `9b7f9c0`. Use [the workbook](../overall/GROUP_13_PLAN.xlsx) to record actual human results in the Acceptance sheet. A passing automated check does not sign off a story. See [manual checks](#member-walkthrough) for U11 and U12.
 
 The test links open the corresponding functions on GitHub at the recorded source lines. When moving tests, update the links with the code. Run the full suite from the repository root with `.\.venv\Scripts\python.exe manage.py test`. To isolate a case on Windows, set `$env:PYTEST_ADDOPTS = '-k test_two_tabs_finish_last_rest_day_meal_once'`, run the same command, then remove that temporary filter with `Remove-Item Env:PYTEST_ADDOPTS`. Use only the isolated test database.
 

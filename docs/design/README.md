@@ -63,7 +63,7 @@ Each route below starts with `/api`. Only registration, login and food browsing 
 | Account | `POST /workout-sessions/{session_id}/complete` | 201 for a new log, 200 on an eligible retry, 409 for a replaced plan or blocked session. |
 | Public | `GET /foods` | Search active foods. Filter by slot, price, tag or `is_meal`. Use `offset` and `limit` (default 100, maximum 200). |
 | Admin | `POST /foods`, `PUT /foods/{food_id}`, `DELETE /foods/{food_id}` | Create (201), edit (200) or archive (204). Duplicate names return 409. |
-| Account | `POST /meal-plans` | Try `{"budget_vnd":150000,"preference":"vegetarian"}`. 201 saves a menu, 200 with `no_match` preserves it, 409 blocks partial replacement, 422 indicates invalid or missing inputs. |
+| Account | `POST /meal-plans` | Try `{"budget_vnd":150000,"preference":"vegetarian"}`. 201 saves a menu, 200 with `no_match` preserves it, 409 blocks replacement after any meal log, 422 indicates invalid or missing inputs. |
 | Account | `GET /meal-plans`, `GET /meal-plans/{plan_id}` | Read the ten latest plans, use `before_id` for earlier results or request one by ID. |
 | Account | `POST /meal-plan-items/{item_id}/complete` | 201 for a new log, 200 for a retry. 404 for an unknown or unowned item, 409 for an unlogged item on an outdated menu, 503 if the save fails. |
 | Account | `GET /streak` | Compare `real_date` and `as_of`. Check day type, meal count, workout completion and current streak. |
