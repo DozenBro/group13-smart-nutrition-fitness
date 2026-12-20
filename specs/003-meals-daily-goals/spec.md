@@ -8,7 +8,7 @@ Members need an affordable menu and one reliable measure of daily progress. US-S
 
 - **FR-301 · S3-D03** — Allow public food lookup and Admin maintenance of priced, sourced portions. Preserve saved menu values.
 - **FR-302 · S3-D01/02** — Select three distinct active whole meals with positive calories, one per matching slot. Compare decimal totals before display rounding. Stay within budget and 90–110% of current TDEE inclusive. With no preference, accept any eligible dish. Vegetarian requires the exact `vegetarian` tag and excludes `seafood` and `non-vegetarian`.
-- **FR-303** — Only the owner may log the latest menu for the demo day. Count only its logged portions. Allow replacement after zero or three meals. After one or two, return 409. Replacing a finished menu before the workout resets today’s calories and meal count, preserving history.
+- **FR-303** — Only the owner may log the latest menu for the demo day. Count only its logged portions. Allow replacement only before the first meal log. After that, return 409 until the account day changes. If the workout is still due, keep all three meals and their calories visible.
 - **FR-304 · D-05** — Each account has its own calendar. The first saved menu or workout plan starts day 1. Odd days are training days and even days are rest days, including across weeks. Use the later of today's Vietnam date and the day after the last complete day.
 
 ## User scenarios
@@ -30,7 +30,7 @@ Members need an affordable menu and one reliable measure of daily progress. US-S
 - **AC1** — Given another account’s item or an unlogged item on an obsolete menu, when I submit it, then no log is created.
 - **AC2** — A retry, even from another tab, leaves one log. Failed writes leave progress unchanged.
 - **AC3** — Apply US-S01 after each completion, regardless of which activity comes last.
-- **AC4** — If the final meal completes the day, verify [US-S01 AC3](#us-s01) even when two tabs submit it. Otherwise the current menu remains subject to FR-303.
+- **AC4** — If the final meal completes the day, verify [US-S01 AC3](#us-s01) even when two tabs submit it. If training is pending, keep 3/3 meals logged after reload, block a new menu and offer a link to Workouts.
 - **AC5 · Excluded** — No undo or backdating in this release.
 
 ### US-S01

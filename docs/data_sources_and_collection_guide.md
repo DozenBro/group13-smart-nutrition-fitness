@@ -75,4 +75,4 @@ Use **Food checks** and **Exercise checks** in the [workbook](overall/GROUP_13_P
 | Food | [S3-02 · T308](../specs/003-meals-daily-goals/tasks.md#s3-02-food-api-schema-and-seed) | Review the curated records and the 39 derived portions separately. Check serving, nutrients, ingredients, tags, dated price and source. Flag any uncertainty. |
 | Exercise | [S2-03 · T208](../specs/002-workout/tasks.md#s2-03-admin-catalog-and-exercise-review) | Apply [SC-203](../specs/002-workout/spec.md#success-criteria) to the [exercise CSV](../data/exercises_seed.csv). Check instructions, suitability, tags and linked media. |
 
-The launcher fills an empty exercise catalog. Later runs preserve renamed exercises. The [generator](../scripts/build_exercises_seed.py) defaults to pending for new records. See [startup options](../README.md#demo-accounts-and-data).
+The launcher fills an empty exercise catalog. Later runs preserve renamed exercises. The [generator](../scripts/build_exercises_seed.py) defaults to pending for new records. See [startup options](DEMO.md#demo-accounts-and-data).

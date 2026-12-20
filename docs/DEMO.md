@@ -1,6 +1,6 @@
 # Group 13 demo and release review
 
-**Application build [4c39bdc](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/4c39bdc7283f019fc43097affc9d7a7fa8921a8e)**
+**Application build [9b7f9c0](https://github.com/DozenBro/group13-smart-nutrition-fitness/commit/9b7f9c0615c63154344d5ad64e5c2eb165b1408a)**
 
 [Report](overall/PROJECT_REPORT.docx) · [Design and diagram sources](design/README.md) · [Test matrix](testing/TRACEABILITY.md) · [Workbook](overall/GROUP_13_PLAN.xlsx)
 
@@ -9,7 +9,7 @@
 ## Before presenting
 
 1. Use the agreed submission commit and follow the [installation instructions](../README.md#installation). Record `git rev-parse HEAD` and the machine in the Acceptance sheet. Back up existing local data before upgrading. Use a clean test installation for exact meal totals.
-2. Launch with `.\START.cmd`. Open [the app](http://127.0.0.1:8013) and [Swagger](http://127.0.0.1:8013/docs). Create the [local Admin](../README.md#demo-accounts-and-data) and open a second tab directly from the address bar. Use fictional accounts only.
+2. Launch with `.\START.cmd`. Open [the app](http://127.0.0.1:8013) and [Swagger](http://127.0.0.1:8013/docs). Create the [local Admin](#demo-accounts-and-data) and open a second tab directly from the address bar. Use fictional accounts only.
 3. Close unrelated tabs. Check media before the talk. For a fallback, open [the screen walkthrough](testing/walkthrough.html) in a local browser after cloning. Keep its screens folder beside it. Two meal captures show the updated menu. The other 13 illustrate the earlier build. Use the current acceptance criteria for meal totals. The original UI prototype remains unlinked. Use the arrow keys to step through the captured interface or choose a view from the menu.
 4. Use a fresh Member for the numbers below. The optional showcase script uses a **different** profile and has already completed breakfast and one workout. Keep it for a short alternative demo.
 
@@ -27,6 +27,10 @@ These are proposed speaking assignments. Each speaker should explain the relevan
 | 5:25–6:50 | Hưng | Today, [completion sequence](design/diagrams/completion.png), [concurrency test](../apps/api/tests/test_meals.py#L286) | Finish lunch and dinner. Show the new date, streak and calorie count. Complete [U09](../specs/acceptance-criteria/README.md#daily-goals) and explain how two requests give one credit. |
 | 6:50–7:30 | Tuấn Anh | [Admin console](testing/screens/admin.png) | Lock the fictional Member from the other tab, then reload the Member tab. Unlock and sign in again. The old session remains revoked and history survives. |
 | 7:30–8:00 | Tá Anh | [Test matrix](testing/TRACEABILITY.md) and [CI](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/runs/50494913319) | Trace [UC-008](../specs/use-cases/README.md#uc-008) through US-S01 to a test. State one limit of the demo clock and one limit of the catalog. Identify the remaining human checks. |
+
+### Meals before training
+
+On a fresh account, repeat the same setup but leave the workout unfinished. The Meals bar starts at 0 of 2,595 kcal. Log all three meals, then refresh. Preferences stays disabled and all 2,595 kcal remain logged. Choose **Go to workouts** and complete the session. Day 2 starts at zero with a streak of one.
 
 ## Engineering discussion
 
@@ -71,3 +75,43 @@ Use the [PR record](GIT_WORKFLOW.md#4-record-evidence-and-review) to document ac
 - In **Acceptance**, use Pass only after observing the expected behavior. For failures include the steps, actual outcome, issue link and rerun on the corrected commit. Record the tester and environment.
 - In **Food checks** and **Exercise checks**, record source, serving or movement, reviewer, date and findings. Check the original link before claiming a video works.
 - Capture the independent PR review and CI result on the final SHA. Tá Anh records a release decision with Hưng. Record the acceptance result separately from the Git merge.
+
+## Demo accounts and data
+
+You can use a new Member account immediately. To try account administration or use prefilled measurements, open a second PowerShell terminal in the same repository folder. If you set `$env:POSTGRES_BIN` for a custom installation, set it again in this terminal before running the commands. The same applies when you start a new terminal for tests.
+
+```powershell
+.\.venv\Scripts\python.exe manage.py seed-demo
+.\.venv\Scripts\python.exe manage.py create-admin
+```
+
+| Local fixture | Email | Password | On a fresh database |
+| --- | --- | --- | --- |
+| Member | `member@example.com` | `Member123!` | Three measurements at 175 cm, weighing 70, 71 and 72 kg |
+| Demo Member | `demo@example.com` | `Demo123!` | `seed-demo` sets the migration account’s placeholder password. This account owns any measurements carried over from the earlier schema. |
+| Admin | `admin@example.com` | `Admin123!` | Open **Admin console** from the account area. |
+
+These are local fixtures. `seed-demo` sets the demo placeholder and creates sample measurements only for an empty fixture history. `create-admin` reports a locked or non-Admin account at the sample address. It never changes that account’s role or password. Each machine stores its own `fitness_demo` database on `127.0.0.1:55432`. [Food data guide](data_sources_and_collection_guide.md)
+
+The launcher and `seed-demo` populate an empty exercise catalog. On later starts they fill missing media links and preserve renamed exercises. For an incomplete catalog, `.\.venv\Scripts\python.exe manage.py seed-demo --fill-missing-exercises` adds missing entries by original name, which can restore a renamed sample under its old name. External pictures and videos require internet access. Exercise instructions are available locally.
+
+Stop the web server with `Ctrl+C` in the launching terminal. To stop the project’s PostgreSQL instance as well, run `.\.venv\Scripts\python.exe manage.py stop-db`.
+
+For a populated demo, keep the local server running and run this optional command in a second terminal.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\create_showcase.py
+```
+
+Each run creates **one new fictional Member** and prints its login details. Save them locally. The script uses the running API for a 22-year-old example, seven consecutive readings, a Maintenance plan and a vegetarian menu. It records the first session and breakfast. All entries use the actual server time. No existing account is updated. See [meal illustrations and photo sources](data_sources_and_collection_guide.md#images-and-videos).
+
+## Local backup and recovery
+
+Run these commands in the project folder. The first prints the backup filename. Replace the example filename in the second command with the name printed for your trusted local backup.
+
+```powershell
+.\.venv\Scripts\python.exe manage.py backup
+.\.venv\Scripts\python.exe manage.py restore-copy --file fitness_demo_example.dump
+```
+
+The project uses PostgreSQL tools from the configured bin directory. Keep database dumps private under `.local/backups`. A restore creates a new `fitness_restore_...` database and displays its name. Inspect the copy before deciding how to recover data. The app keeps using `fitness_demo`.

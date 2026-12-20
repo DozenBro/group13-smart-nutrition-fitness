@@ -37,7 +37,7 @@ The meal flow is implemented. WBS 3.1–3.7 includes the food review. WBS 4.1–
 - [x] T306 [US-S01] Exercise SC-301 and SC-302 using `apps/api/tests/test_meals.py` and `apps/web/tests/daily-summary.test.js`.
 
 ## S3-07. Setup and demo
-**Hưng + Tá Anh / Bảo** · [Setup and recovery instructions](../../README.md#local-backup-and-recovery) tested locally.
+**Hưng + Tá Anh / Bảo** · [Setup and recovery instructions](../../docs/DEMO.md#local-backup-and-recovery) tested locally.
 
 - [x] T307 [US-M01] Document local setup and rehearsal in `README.md` and `docs/DEMO.md`.
 
