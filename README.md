@@ -2,27 +2,21 @@
 
 [![Build and test](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/workflows/ci.yml/badge.svg)](https://github.com/DozenBro/group13-smart-nutrition-fitness/actions/workflows/ci.yml)
 
-Group 13’s Software Engineering project. A Member can record weight and height, see a BMI and estimated daily energy expenditure (TDEE), and follow their measurements on a chart. An Admin can list, lock, and unlock accounts. The Workout planner creates a schedule from an imported exercise catalog and records completion. The Meal planner selects three daily portions using the current TDEE, dietary preference and VND budget. Meals and workouts share an activity streak.
+Group 13’s Software Engineering project combines measurement history, goal-based workouts and Vietnamese meal planning in one local web application. Members track daily goals. Admins manage accounts and catalogs.
 
-For the project brief and work to assign, see the [original course description](<docs/Project Description.docx>), [problem and scope](docs/PROJECT_SPEC.md#problem-statement), and [decisions and checks for each member](docs/PROJECT_SPEC.md#what-each-member-can-take-next).
-
-| I want to… | Where to start |
-| --- | --- |
-| Run the app on my machine | [Installation](#installation) and [Running the application](#running-the-application) |
-| Try Sprint 1 and explain what I see | [Member and Admin walkthrough](docs/testing/SPRINT_1_TEST_PLAN.md#member-walkthrough) |
-| Pick up my task | [Sprint 1 assignments](docs/sprints/SPRINT_1.md#tasks-and-assignments) and [team Git workflow](docs/GIT_WORKFLOW.md) |
-| See what works and what needs fixing | [Implementation status and known defects](docs/PROJECT_STATUS.md) |
+**Start here** · [Install](#installation) · [Run](#running-the-application) · [Demo](docs/DEMO.md) · [Test](#development-and-testing)
 
 ## Course submission
 
-[PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) contains the integrated course build. The application snapshot is `a9d2a5f`. Use the PR head for the latest supporting files. Record the exact SHA you test.
-
-| For | Open |
+| What do you need? | Open |
 | --- | --- |
-| Presenters | [Eight-minute demo and retrospective](docs/DEMO.md) and [Word report](docs/PROJECT_REPORT.docx) |
-| Reviewers | [Story-to-test matrix](docs/testing/TRACEABILITY.md) and [plan with acceptance and source checks](docs/GROUP_13_PLAN.xlsx) |
-| Design | [Architecture](docs/design/architecture.png), [full ERD](docs/design/schema.png), [completion sequence](docs/design/completion.png) and [navigation](docs/design/journey.png) |
-| Offline rehearsal | After cloning, open [walkthrough.html](docs/testing/walkthrough.html) locally. The 15 captured states use fictional accounts. |
+| Understand the problem and the agreed scope | [Original brief](<docs/overall/Project Description.docx>) · [Specification and business rules](docs/PROJECT_SPEC.md) |
+| Find an assignment or review a story | [Plan and acceptance workbook](docs/overall/GROUP_13_PLAN.xlsx) · [Sprint 1](docs/sprints/SPRINT_1.md) · [Sprint 2](docs/sprints/SPRINT_2.md) · [Sprint 3](docs/sprints/SPRINT_3.md) · [Git workflow](docs/GIT_WORKFLOW.md) |
+| Explain how the app works | [Architecture, ERD and API](docs/design/README.md) · [Catalog and media sources](docs/data_sources_and_collection_guide.md) |
+| Check the evidence and remaining work | [Results, limitations and story tests](docs/testing/TRACEABILITY.md) · [Manual checks](docs/testing/TRACEABILITY.md#member-walkthrough) |
+| Present the project | [Report](docs/overall/PROJECT_REPORT.docx) · [Eight-minute demo](docs/DEMO.md) · [Offline walkthrough](docs/testing/walkthrough.html) |
+
+[PR #20](https://github.com/DozenBro/group13-smart-nutrition-fitness/pull/20) contains the integrated build. The reported checks refer to application snapshot `a9d2a5f`. Record the commit you actually test. To use the offline walkthrough, open the HTML file locally with its adjacent `screens` folder.
 
 ## Repository layout
 
@@ -46,6 +40,8 @@ These commands use Windows PowerShell. Install Git, Python 3.14, Node.js 24 with
 git clone https://github.com/DozenBro/group13-smart-nutrition-fitness.git
 cd group13-smart-nutrition-fitness
 ```
+
+For the review build, switch to `feature/dashboard-and-planner-redesign` before installing dependencies if your clone is on an earlier `main`. Check `git status` first to protect local edits.
 
 Install the Python packages and build the interface from the repository root. If you already have a `.venv`, skip the first line. After switching from the earlier folder layout, run both npm commands to set up `apps/web`.
 
@@ -72,7 +68,7 @@ The launcher runs `.\.venv\Scripts\python.exe manage.py run`. It prepares Postgr
 | --- | --- |
 | A message asking you to build the frontend | Run the two `npm.cmd` commands under Installation, then launch again. |
 | A message asking for PostgreSQL | Point `$env:POSTGRES_BIN` to the directory containing `pg_ctl.exe`, for example `C:\Program Files\PostgreSQL\18\bin`. Run the launcher in the same terminal. |
-| The setup prompt on **Today** | Add a measurement. Complete **Health profile** to enable the TDEE estimate. The walkthrough includes two records and their expected results. |
+| The setup prompt on **Today** | Add a measurement. Complete **Health profile** to enable the TDEE estimate. See the [two-reading example](docs/testing/TRACEABILITY.md#member-walkthrough). |
 
 ### Demo accounts and data
 
@@ -112,7 +108,7 @@ For a populated demo, keep the local server running and run this optional comman
 .\.venv\Scripts\python.exe scripts\create_showcase.py
 ```
 
-Each run creates **one new fictional Member** and prints its login details. Save them locally. The script uses the running API for a 22-year-old example, seven consecutive readings, a Maintenance plan and a vegetarian menu. It records the first session and breakfast. All entries use the actual server time. No existing account is updated. Twelve bundled meal combinations have local illustrations. Other photos and embedded videos can require internet access.
+Each run creates **one new fictional Member** and prints its login details. Save them locally. The script uses the running API for a 22-year-old example, seven consecutive readings, a Maintenance plan and a vegetarian menu. It records the first session and breakfast. All entries use the actual server time. No existing account is updated. See [meal illustrations and photo sources](docs/data_sources_and_collection_guide.md#images-and-videos).
 
 ## Tech stack
 
@@ -121,15 +117,9 @@ Each run creates **one new fictional Member** and prints its login details. Save
 | Interface | React, Vite, JavaScript, CSS, Lucide and locally bundled Plus Jakarta Sans |
 | API and storage | FastAPI, Pydantic, SQLAlchemy, PostgreSQL and Alembic migrations |
 | Login | Bearer sessions, SHA-256 token digests and Passlib bcrypt_sha256 for new passwords. Existing bcrypt accounts are supported. |
-| Checks | pytest, FastAPI TestClient and GitHub Actions |
+| Checks | pytest, FastAPI TestClient, Node tests and GitHub Actions |
 
-Accounts, profiles, health records and workouts use the same Bearer sessions. Each tab keeps its own login through refresh. Open a new tab from the address bar to sign in separately as Admin. Everyone can browse Foods. Only Admins can add, edit or archive a food. [Module status](docs/PROJECT_STATUS.md)
-
-## How one measurement reaches the screen
-
-1. **Save measurement** sends weight in kg and height in cm to `POST /api/measurements`. React sends the signed-in Member’s token. [Form](apps/web/src/features/health/LogMeasurement.jsx) · [API client](apps/web/src/shared/api.js)
-2. FastAPI validates the values, identifies the Member from the session, and stores the measurement with its owner and timestamp in PostgreSQL. It returns the saved row and BMI. [Measurement routes](apps/api/health/measurements.py) · [Models](apps/api/core/models.py)
-3. Progress also asks `GET /api/health/estimate` for the latest measurement and current profile. For the course example of 70 kg, 175 cm, age 25, male and moderately active, the displayed results are **BMI 22.86** and **estimated TDEE 2,594 kcal/day** (2594.31 under **Calculation details**). The table shows newest first. The chart reads oldest to newest. [Estimate route](apps/api/health/estimates.py) · [Formulas](apps/api/health/calculations.py) · [API contract](docs/design/SPRINT_1_API.md)
+Accounts, profiles, health records and workouts use the same Bearer sessions. Each tab keeps its own login through refresh. Open a new tab from the address bar to sign in separately as Admin. The food listing API is public. Only Admins can add, edit or archive a food.
 
 ## Demo days and streaks
 
@@ -139,11 +129,7 @@ The last required action immediately earns one streak day, starts the next day a
 
 The demo date is the later of the current Vietnam date and the day after the latest completed day. A full missed day breaks the streak. Authentication and measurement timestamps still use real time. Restart the backend with `.\START.cmd` after upgrading so the [account migration](apps/api/migrations/versions/a70c21b6e439_account_routine.py) runs. Older partial days no longer earn streak credit.
 
-## Try the meal planner
-
-After saving a profile and measurement, open **Meals**. For a fictional Member aged 25, male, moderately active, 70 kg and 175 cm, try **Vegetarian** with **150000 VND**. A fresh catalog returns three meals for 135,000 VND. Before completing a meal, try **1 VND** under **Preferences**. The previous plan stays saved. Finish one meal to check the partial-plan lock.
-
-Only the current demo day’s latest plan accepts new completions. Review the [Sprint 3 walkthrough](docs/sprints/SPRINT_3.md#demo-walkthrough) and [food data assumptions](docs/data_sources_and_collection_guide.md) before the demo.
+Try the [two-day meal example](docs/sprints/SPRINT_3.md#demo-walkthrough) with a new account. It includes a failed budget search and the expected totals with the original catalog.
 
 ## Local backup and recovery
 
@@ -164,17 +150,8 @@ The project uses PostgreSQL tools from the configured bin directory. Keep databa
 | Refresh the built interface on port 8013 | `npm.cmd --prefix apps/web run build` |
 | Check menu replacement, session eligibility, calories and dates | `npm.cmd --prefix apps/web test` |
 | Run backend tests on `fitness_test` | `.\.venv\Scripts\python.exe manage.py test` |
-| Check the user journey | Follow the [Sprint 1 test plan](docs/testing/SPRINT_1_TEST_PLAN.md) and record the commit and actual results. |
+| Check the user journey | Follow the [manual checks](docs/testing/TRACEABILITY.md#member-walkthrough) and record the commit and actual results. |
 
 On Linux and macOS the launcher checks `PATH` and `POSTGRES_BIN` for PostgreSQL tools. With the Python environment active, the equivalent commands are `python manage.py run` and `python manage.py test`. The walkthrough linked here was run on Windows.
 
 Run the full suite through `manage.py test`. It selects `fitness_test` and applies migrations. A shared pytest guard checks the target before any module can clear test data. [Database guard](apps/api/tests/conftest.py)
-
-## Project documents
-
-| Question | Reference |
-| --- | --- |
-| Who owns each module, and when is a story Done? | [Main specification, roles and decisions](docs/PROJECT_SPEC.md) |
-| What is each sprint delivering? | [Sprint 1 · Accounts and health](docs/sprints/SPRINT_1.md) · [Sprint 2 · Workouts](docs/sprints/SPRINT_2.md) · [Sprint 3 · Meals and release](docs/sprints/SPRINT_3.md) |
-| Which tables and API calls support Sprint 1? | [Entity relationship diagram](docs/design/SPRINT_1_ERD.md) · [API contract](docs/design/SPRINT_1_API.md) |
-| Which features still have limitations? | [Current evidence, defects and owners](docs/PROJECT_STATUS.md) |
