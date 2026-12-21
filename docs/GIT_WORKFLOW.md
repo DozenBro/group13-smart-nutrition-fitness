@@ -10,7 +10,7 @@ Choose a task from [Sprint 1](../specs/001-accounts-health/tasks.md), [Sprint 2]
 
 Open the [feature index](../specs/README.md#feature-index). Each feature uses the Lean preset. The checked-in [Spec Kit](https://github.com/github/spec-kit/tree/ef49c03881f773da55019f50bc41156a6334ec43) files support Codex. Running the app or reading Markdown needs no Spec Kit installation.
 
-- **Existing feature.** Edit the owning `spec.md` first for a rule change. Update the technical approach in `plan.md`, dependency-ordered work in `tasks.md` and affected links in [Traceability](testing/TRACEABILITY.md). Keep sprint IDs, owners, reviewer and PR evidence with the checklist in `tasks.md`. Record human acceptance in the [workbook](overall/GROUP_13_PLAN.xlsx).
+- **Existing feature.** Edit the owning `spec.md` first for a rule change. Update the technical approach in `plan.md`, dependency-ordered work in `tasks.md` and affected links in [Traceability](TRACEABILITY.md). Keep sprint IDs, owners, reviewer and PR evidence with the checklist in `tasks.md`. Record human acceptance in the [workbook](overall/GROUP_13_PLAN.xlsx).
 - **New feature.** In Codex chat, give `$speckit-specify` an unused directory such as `specs/004-example` and the expected outcome. Review before `$speckit-plan`, then `$speckit-tasks`. Run `$speckit-analyze` on the selected feature and review findings before implementing an approved change. Never regenerate completed work just to reorganize documents.
 - **Check one feature.** In a fresh PowerShell terminal at the project root, select its directory for this session. The command checks file presence. Ask the agent to review the actual content separately, naming the same directory. The feature pointer is local and ignored by Git.
 
@@ -87,7 +87,7 @@ Keep shared code and documentation in English. Use fictional records. Remove sec
 
 ```text
 Read AGENTS.md, specs/README.md and the relevant specs/<feature>/ files.
-My name / role: [from docs/DEMO.md, Six review assignments]
+My name / role: [from docs/demo/DEMO.md, Six review assignments]
 Task / issue / acceptance criteria: [IDs, links, and expected outcomes]
 Current branch / starting commit: [actual values]
 Work only on this task branch. Preserve unrelated changes.

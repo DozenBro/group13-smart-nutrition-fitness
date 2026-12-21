@@ -53,4 +53,4 @@ The backend test command uses a separate `fitness_test` database. Local accounts
 - [data](data) and [scripts](scripts) — food and exercise catalogs, imports and sample data
 - [specs](specs/README.md) and [docs](docs) — requirements, architecture and operating guides
 
-[Architecture](docs/design/README.md) · [Demo guide](docs/DEMO.md) · [Contributing](docs/GIT_WORKFLOW.md)
+[Architecture](docs/design/README.md) · [Demo guide](docs/demo/DEMO.md) · [Contributing](docs/GIT_WORKFLOW.md)

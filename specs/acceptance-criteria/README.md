@@ -4,9 +4,9 @@ The numbered criteria live with [accounts and health](../001-accounts-health/spe
 
 ## Daily goals
 
-[BR-004](../business-requirements/README.md#br-004) → [UC-008](../use-cases/README.md#uc-008) → [US-S01](../003-meals-daily-goals/spec.md#us-s01) and [US-M02](../003-meals-daily-goals/spec.md#us-m02) → [tests](../../docs/testing/TRACEABILITY.md#sprint-3)
+[BR-004](../business-requirements/README.md#br-004) → [UC-008](../use-cases/README.md#uc-008) → [US-S01](../003-meals-daily-goals/spec.md#us-s01) and [US-M02](../003-meals-daily-goals/spec.md#us-m02) → [tests](../../docs/TRACEABILITY.md#sprint-3)
 
-Start with a fresh fictional account on the `4c39bdc` seed. Run U06 once, then continue U07–U09 on the same account. Use H-01 from the [worked examples](../../docs/testing/TRACEABILITY.md#calculation-examples). The following totals are fixture expectations. Edits to the catalog can change them.
+Start with a fresh fictional account on the `4c39bdc` seed. Run U06 once, then continue U07–U09 on the same account. Use H-01 from the [worked examples](../../docs/TRACEABILITY.md#calculation-examples). The following totals are fixture expectations. Edits to the catalog can change them.
 
 | Case | Action | Expected result |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Start with a fresh fictional account on the `4c39bdc` seed. Run U06 once, then c
 
 | Quality | Observable acceptance condition | Check |
 | --- | --- | --- |
-| Privacy | No cross-account readings, menu details or completion writes. A revoked token cannot regain access after unlock. | U04, U10 and [ownership tests](../../docs/testing/TRACEABILITY.md#sprint-1) |
+| Privacy | No cross-account readings, menu details or completion writes. A revoked token cannot regain access after unlock. | U04, U10 and [ownership tests](../../docs/TRACEABILITY.md#sprint-1) |
 | Recovery | A failed estimate leaves saved readings visible. Restarting the API and database retains completed records. | U03, U11 |
 | Usability | On a phone, a Member can open Progress, read chart units and distinguish a failed load from an empty history. | U03 |
 | Release | A second tester records build, machine and actual outcome. The reviewer records unresolved risks before a release decision. | U11, U12 |
