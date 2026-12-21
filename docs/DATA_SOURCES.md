@@ -68,6 +68,8 @@ The SHA-256 values of the compared source files are `b80817294b8850530aaedf2e515
 
 ## Record the independent review
 
+Hưng reviewed both catalogs on 20 December 2026. The team lead reported an overall pass for each. The [verification record](TRACEABILITY.md#submission-review) distinguishes these results from automated checks of each record. The following checklist describes the review procedure for future updates.
+
 Use **Food checks** and **Exercise checks** in the [workbook](overall/GROUP_13_PLAN.xlsx). Record who checked each entry, when, the original reference, findings and corrections.
 
 | Review | Assignment | Evidence to record |
@@ -75,4 +77,4 @@ Use **Food checks** and **Exercise checks** in the [workbook](overall/GROUP_13_P
 | Food | [S3-02 · T308](../specs/003-meals-daily-goals/tasks.md#s3-02-food-api-schema-and-seed) | Review the curated records and the 39 derived portions separately. Check serving, nutrients, ingredients, tags, dated price and source. Flag any uncertainty. |
 | Exercise | [S2-03 · T208](../specs/002-workout/tasks.md#s2-03-admin-catalog-and-exercise-review) | Apply [SC-203](../specs/002-workout/spec.md#success-criteria) to the [exercise CSV](../data/exercises_seed.csv). Check instructions, suitability, tags and linked media. |
 
-The launcher fills an empty exercise catalog. Later runs preserve renamed exercises. The [generator](../scripts/build_exercises_seed.py) defaults to pending for new records. See [startup options](DEMO.md#demo-accounts-and-data).
+The launcher fills an empty exercise catalog. Later runs preserve renamed exercises. The [generator](../scripts/build_exercises_seed.py) defaults to pending for new records. See [startup options](demo/DEMO.md#demo-accounts-and-data).

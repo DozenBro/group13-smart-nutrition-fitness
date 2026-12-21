@@ -50,7 +50,7 @@ Members need an affordable menu and one reliable measure of daily progress. US-S
 - **AC1** — Given a Member or signed-out caller, when they attempt a catalog write, then deny it. Admins can create, edit and archive.
 - **AC2** — Reimporting unchanged seed data adds no duplicate entries.
 - **AC3** — Validate serving, nutrients, price, sources, slot and conflicting tags. Filter by exact tag.
-- **AC4** — Review at least 60 food records individually for the team’s internal check. Track the separate WBS 3.2 target of 60 **dishes** in the [data review](../../docs/data_sources_and_collection_guide.md#source-comparison).
+- **AC4** — Review at least 60 food records individually for the team’s internal check. Track the separate WBS 3.2 target of 60 **dishes** in the [data review](../../docs/DATA_SOURCES.md#source-comparison).
 - **AC5** — Renaming, repricing or archiving a food leaves the original menu intact.
 
 ## Success criteria

@@ -1,6 +1,6 @@
 # Use cases
 
-Each case describes the normal path and an alternative. Open its story IDs for the exact acceptance criteria. [Domain terms](../entities/README.md) · [Tests and results](../../docs/testing/TRACEABILITY.md#reading-the-matrix)
+Each case describes the normal path and an alternative. Open its story IDs for the exact acceptance criteria. [Domain terms](../entities/README.md) · [Tests and results](../../docs/TRACEABILITY.md#reading-the-matrix)
 
 ## UC-001
 

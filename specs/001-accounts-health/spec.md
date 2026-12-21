@@ -69,7 +69,7 @@ Each Given/When/Then example is an independent check using fictional accounts.
 **P1 · FR-106** — Members need TDEE to generate menus.
 
 - **AC1** — Apply [D-02 inputs, Mifflin–St Jeor equation, factors and rounding](#calculation-rules).
-- **AC2** — Unit tests must reproduce [H-01 and H-02](../../docs/testing/TRACEABILITY.md#calculation-examples).
+- **AC2** — Unit tests must reproduce [H-01 and H-02](../../docs/TRACEABILITY.md#calculation-examples).
 - **AC3** — Given a reading, when profile inputs are missing or resting energy is nonpositive, then retain BMI and history, withhold TDEE and explain what to check.
 - **AC4** — Label the estimate in kcal/day.
 

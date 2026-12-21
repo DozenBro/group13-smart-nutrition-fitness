@@ -11,4 +11,4 @@
 
 ## Verification
 
-Use [meal tests](../../docs/testing/TRACEABILITY.md#sprint-3) and [streak tests](../../docs/testing/TRACEABILITY.md#sprint-2). Check both completion orders, rollback, concurrent requests and isolation. Review fixture sources separately. S3-D04 keeps acceptance local.
+Use [meal tests](../../docs/TRACEABILITY.md#sprint-3) and [streak tests](../../docs/TRACEABILITY.md#sprint-2). Check both completion orders, rollback, concurrent requests and isolation. Review fixture sources separately. S3-D04 keeps acceptance local.
