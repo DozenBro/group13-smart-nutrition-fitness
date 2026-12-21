@@ -136,3 +136,25 @@ def test_logout_revokes_current_session_only(client):
     client.post('/api/auth/logout', headers=auth_header(token_a))
     assert client.get('/api/auth/me', headers=auth_header(token_a)).status_code == 401
     assert client.get('/api/auth/me', headers=auth_header(token_b)).status_code == 200
+
+
+def test_seven_day_session_expires_at_the_exact_boundary(client, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from apps.api.accounts import auth
+    from apps.api.core import dependencies
+
+    instant = datetime.now(timezone.utc)
+
+    class Clock:
+        @staticmethod
+        def now(tz):
+            return instant.astimezone(tz)
+
+    monkeypatch.setattr(auth, 'datetime', Clock)
+    monkeypatch.setattr(dependencies, 'datetime', Clock)
+    register(client)
+    headers = auth_header(login(client).json()['token'])
+    expiry = instant + timedelta(days=7)
+    for offset, status in [(-1, 200), (0, 401), (1, 401)]:
+        instant = expiry + timedelta(microseconds=offset)
+        assert client.get('/api/auth/me', headers=headers).status_code == status

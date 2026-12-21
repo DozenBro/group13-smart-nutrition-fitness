@@ -398,3 +398,29 @@ def test_goal_filter_applies_before_limit(client):
 def test_logout_removes_workout_access(client):
     assert client.post('/api/auth/logout', headers=MEMBER).is_success
     assert client.get('/api/streak', headers=MEMBER).status_code == 401
+
+
+def test_shipped_catalog_templates_without_profile(client):
+    catalog = json.loads((manage.ROOT / 'data/exercises_seed.json').read_text(encoding='utf-8-sig'))
+    response = client.post('/api/admin/exercises/import', headers=ADMIN, json=catalog)
+    assert response.status_code == 200, response.text
+    rows = client.get('/api/admin/exercises?limit=200', headers=ADMIN).json()
+    exercises = {row['id']: row for row in rows}
+    assert len(exercises) == len(catalog['exercises'])
+    # The member fixture has no profile. Expectations come from SC-201, independent of the planner.
+    for goal, days, size, sets, reps, seconds, rest in [
+        ('weight_loss', 4, 5, 3, 15, 40, 30),
+        ('muscle_gain', 4, 6, 4, 8, 30, 90),
+        ('maintenance', 3, 5, 3, 12, 30, 60),
+    ]:
+        plan = make_plan(client, goal)
+        assert len(plan['sessions']) == days
+        for day in plan['sessions']:
+            assert len(day['items']) == len({item['exercise_id'] for item in day['items']}) == size
+            for item in day['items']:
+                exercise = exercises[item['exercise_id']]
+                assert exercise['is_active'] and exercise['review_status'] == 'approved'
+                assert goal in exercise['goal_tags']
+                assert (item['sets'], item['rest_seconds']) == (sets, rest)
+                expected = (reps, None) if exercise['activity_unit'] == 'reps' else (None, seconds)
+                assert (item['reps'], item['duration_seconds']) == expected
